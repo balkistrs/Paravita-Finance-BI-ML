@@ -1,0 +1,140 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "py_03_families_donut",
+  "position": {
+    "x": 212,
+    "y": 478,
+    "z": 102,
+    "height": 404,
+    "width": 670,
+    "tabOrder": 102
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Products_Families"
+                    }
+                  },
+                  "Property": "kind"
+                }
+              },
+              "queryRef": "BI_Products_Families.kind",
+              "nativeQueryRef": "kind"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Products_Families"
+                    }
+                  },
+                  "Property": "name"
+                }
+              },
+              "queryRef": "BI_Products_Families.name",
+              "nativeQueryRef": "name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Products_Families"
+                    }
+                  },
+                  "Property": "rev"
+                }
+              },
+              "queryRef": "BI_Products_Families.rev",
+              "nativeQueryRef": "rev"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'import matplotlib.pyplot as plt\n\nfams = dataset[dataset[''kind''] == ''Family''].sort_values(''rev'', ascending=False).head(6)\nfig, ax = plt.subplots(figsize=(6.8, 3.9), dpi=130)\ncolors = [''#059669'', ''#2563EB'', ''#0891B2'', ''#D97706'', ''#E11D48'', ''#7C3AED'']\nwedges, texts, autotexts = ax.pie(\n    fams[''rev''], labels=fams[''name''].str.slice(0, 16), autopct=''%1.1f%%'',\n    startangle=140, pctdistance=0.78, colors=colors[:len(fams)],\n    wedgeprops={''width'': 0.42, ''edgecolor'': ''white'', ''linewidth'': 2}\n)\nax.set_title(\"Part du CA par Famille Parapharmacie (Python)\", fontsize=11, fontweight=''bold'', color=''#0F172A'')\nplt.tight_layout()\nplt.show()'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Répartition CA par Famille (Donut)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

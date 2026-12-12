@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Panier &amp; Simulation de Marge — Paravita{% endblock %}
+{% block page_title %}Panier &amp; Contrôle de Marge Commerciale{% endblock %}
+
+{% block content %}
+{% if is_finance_manager and below_cost_items %}
+<div class="alert alert-warning">
+  <strong>Alerte Tarification (Règle BI) :</strong> La remise appliquée ({{ discount_rate }}%) fait passer <strong>{{ below_cost_items|length }}</strong> article(s) sous leur coût d'achat catalogue : {{ below_cost_items|join:", " }}.
+</div>
+{% endif %}
+
+{% if items %}
+<div class="grid-2" style="grid-template-columns:2fr 1fr;">
+  <div class="card-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+      <h2 style="margin:0;">Articles sélectionnés</h2>
+      <form method="post" action="{% url 'shop:cart_clear' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm">Vider le panier</button>
+      </form>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Produit</th><th>PU HT</th><th>Qté</th><th>Net HT</th><th>TTC</th>{% if is_finance_manager %}<th>Marge Cat.</th>{% endif %}<th></th></tr>
+        </thead>
+        <tbody>
+          {% for row in items %}
+          <tr>
+            <td style="display:flex;align-items:center;gap:0.65rem;">
+              <img src="{% static row.product.image_static_path %}" alt="{{ row.product.designation }}" style="width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #E2E8F0;flex-shrink:0;" />
+              <div>
+                <strong>{{ row.product.designation|truncatechars:40 }}</strong><br/>
+                <span style="font-size:0.74rem;color:#64748B;">{{ row.product.family.name }} · TVA {{ row.product.taux_tva|floatformat:0 }}%</span>
+              </div>
+            </td>
+            <td>{{ row.product.prix_vente_ht|floatformat:2 }}</td>
+            <td>
+              <form method="post" action="{% url 'shop:cart_update' row.product.pk %}" style="display:flex;gap:0.25rem;">
+                {% csrf_token %}
+                <input type="number" name="qty" value="{{ row.qty }}" min="1" style="width:58px;padding:0.25rem;" />
+                <button type="submit" class="btn btn-outline btn-sm">OK</button>
+              </form>
+            </td>
+            <td>{{ row.line_net_ht|floatformat:2 }}</td>
+            <td style="font-weight:700;">{{ row.line_ttc|floatformat:2 }}</td>
+            {% if is_finance_manager %}
+            <td>
+              {% if row.line_margin is not None %}
+                {% if row.is_below_cost %}
+                  <span class="tag tag-rose">{{ row.line_margin|floatformat:2 }}</span>
+                {% else %}
+                  <span class="tag tag-emerald">+{{ row.line_margin|floatformat:2 }}</span>
+                {% endif %}
+              {% else %}
+                <span class="tag tag-amber">N/D</span>
+              {% endif %}
+            </td>
+            {% endif %}
+            <td>
+              <form method="post" action="{% url 'shop:cart_remove' row.product.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">✕</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card-panel">
+    <h2>Récapitulatif Commande</h2>
+    {% if is_finance_manager %}
+    <form method="post" action="{% url 'shop:cart_discount' %}" style="display:flex;gap:0.5rem;align-items:center;margin-bottom:1rem;background:#F8FAFC;padding:0.75rem;border-radius:10px;">
+      {% csrf_token %}
+      <label style="font-size:0.82rem;font-weight:600;">Remise % :</label>
+      <input type="number" name="discount_rate" value="{{ discount_rate|floatformat:0 }}" min="0" max="30" step="1" style="width:72px;" />
+      <button type="submit" class="btn btn-outline btn-sm">Appliquer</button>
+    </form>
+    {% endif %}
+
+    <table class="data-table" style="margin-bottom:1rem;">
+      <tbody>
+        <tr><td>Brut HT</td><td style="text-align:right;">{{ brut_ht|floatformat:2 }}</td></tr>
+        {% if remise_total > 0 or is_finance_manager %}<tr><td>Remise ({{ discount_rate }}%)</td><td style="text-align:right;color:#E11D48;">-{{ remise_total|floatformat:2 }}</td></tr>{% endif %}
+        <tr><td>Net HT</td><td style="text-align:right;">{{ net_ht|floatformat:2 }}</td></tr>
+        <tr><td>TVA</td><td style="text-align:right;">{{ tva_total|floatformat:2 }}</td></tr>
+        <tr><th>Total à payer (TTC)</th><th style="text-align:right;font-size:1.15rem;color:#059669;">{{ ttc_total|floatformat:2 }}</th></tr>
+        {% if is_finance_manager %}
+        <tr>
+          <td>Marge Brute Catalogue</td>
+          <td style="text-align:right;">
+            {% if margin_pct is not None %}<strong>{{ margin_covered|floatformat:2 }}</strong> ({{ margin_pct }}%){% else %}N/D{% endif %}
+          </td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+
+    <a href="{% url 'shop:checkout' %}" class="btn btn-primary" style="width:100%;">Finaliser &amp; Générer la Facture →</a>
+    <a href="{% url 'shop:catalogue' %}" class="btn btn-outline" style="width:100%;margin-top:0.5rem;">Continuer mes achats</a>
+  </div>
+</div>
+{% else %}
+<div class="card-panel" style="text-align:center;padding:3rem 1.5rem;">
+  <h2>Votre panier est vide</h2>
+  <p style="color:#64748B;">Parcourez nos {{ total_skus|default:"8 120" }} produits pharmaceutiques issus du Data Warehouse.</p>
+  <a href="{% url 'shop:catalogue' %}" class="btn btn-primary">Ouvrir le Catalogue</a>
+</div>
+{% endif %}
+{% endblock %}

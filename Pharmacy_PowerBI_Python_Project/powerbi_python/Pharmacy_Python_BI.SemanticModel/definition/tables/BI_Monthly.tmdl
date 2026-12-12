@@ -1,0 +1,82 @@
+table BI_Monthly
+	lineageTag: 3fd56ab0-f359-4959-ad8b-7d1b8dd7f589
+
+	column month
+		dataType: string
+		lineageTag: bb4996b1-d4ec-4453-986f-65b3b23818c3
+		summarizeBy: none
+		sourceColumn: month
+
+	column revenue_ttc
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: b993e8e2-686c-46f6-9568-acfc97437013
+		summarizeBy: none
+		sourceColumn: revenue_ttc
+
+	column revenue_ht
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: b7717803-f99b-40a8-8268-42ad5bd4204a
+		summarizeBy: none
+		sourceColumn: revenue_ht
+
+	column payments
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: d28a702f-649c-4953-b74c-07688768294a
+		summarizeBy: none
+		sourceColumn: payments
+
+	column inflows
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: afc64637-60a7-4a63-a318-90c68837928d
+		summarizeBy: none
+		sourceColumn: inflows
+
+	column outflows
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: f71f3bd3-9be7-47d4-b0e8-46948a9d47e7
+		summarizeBy: none
+		sourceColumn: outflows
+
+	column net_cash
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 071f23c2-ef95-45fe-897b-7254cd85541c
+		summarizeBy: none
+		sourceColumn: net_cash
+
+	column cum_cash
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 3b8c333e-645d-42e8-a957-e10d04e1e52c
+		summarizeBy: none
+		sourceColumn: cum_cash
+
+	column collection_rate
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: f5d0e845-2d5e-486a-b8bf-c6be42f2f178
+		summarizeBy: none
+		sourceColumn: collection_rate
+
+	partition BI_Monthly = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [month = text, revenue_ttc = number, revenue_ht = number, payments = number, inflows = number, outflows = number, net_cash = number, cum_cash = number, collection_rate = number], {
+				        {"2024-09", 7225.31, 6109.78, 7226.31, 0.0, 0.0, 0.0, 0.0, 100.0},
+				        {"2024-10", 111937.95, 94550.36, 111633.92, 63575.35, 43393.2, 20182.15, 20182.15, 99.7},
+				        {"2024-11", 184174.64, 156028.45, 181929.39, 184760.14, 61760.04, 123000.1, 143182.25, 98.8},
+				        {"2024-12", 159836.27, 135300.67, 158055.73, 158055.73, 149327.04, 8728.69, 151910.94, 98.9},
+				        {"2025-01", 169043.85, 143175.28, 107023.83, 104743.35, 71323.43, 33419.92, 185330.86, 63.3},
+				        {"2025-02", 100388.24, 85035.26, 101454.42, 101454.42, 48397.41, 53057.01, 238387.87, 101.1},
+				        {"2025-03", 149815.79, 126945.69, 147902.09, 147802.09, 76741.54, 71060.55, 309448.42, 98.7},
+				        {"2025-04", 171842.87, 145511.93, 126310.9, 126260.9, 208507.69, -82246.79, 227201.63, 73.5},
+				        {"2026-12", 405.88, 369.24, 405.88, 405.88, 0.0, 405.88, 227607.51, 100.0}
+				    })
+				in
+				    Source

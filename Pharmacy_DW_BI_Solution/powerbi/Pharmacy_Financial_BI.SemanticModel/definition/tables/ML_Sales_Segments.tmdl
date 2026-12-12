@@ -1,0 +1,73 @@
+table ML_Sales_Segments
+	lineageTag: 41e337a5-1d7c-478f-9eb8-82338ddc4365
+
+	column Segment
+		dataType: string
+		lineageTag: 492c3446-0889-4d36-bbe5-968d63954a29
+		summarizeBy: none
+		sourceColumn: Segment
+		sortByColumn: SortOrder
+
+	column Documents
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 4d327cb9-07df-4d4b-a72e-78df0c99a9e8
+		summarizeBy: sum
+		sourceColumn: Documents
+
+	column Share_Documents
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 64a555e7-8530-4f30-8f8c-2b8b7fd7cd37
+		summarizeBy: sum
+		sourceColumn: Share_Documents
+
+	column Share_Revenue
+		dataType: double
+		formatString: 0.0%
+		lineageTag: e2f6d209-ed14-4f8b-a9ae-ea3cc9896372
+		summarizeBy: sum
+		sourceColumn: Share_Revenue
+
+	column Average_Ticket_HT
+		dataType: double
+		formatString: #,##0
+		lineageTag: bba0a5e2-9607-43e4-8a72-b809abe30a64
+		summarizeBy: average
+		sourceColumn: Average_Ticket_HT
+
+	column Typical_Hour
+		dataType: string
+		lineageTag: 34247a58-9f0e-4ae2-8445-43f84f4611c7
+		summarizeBy: none
+		sourceColumn: Typical_Hour
+
+	column Typical_Day
+		dataType: string
+		lineageTag: 27ea952a-62b8-44f4-ba1a-ace0fc583599
+		summarizeBy: none
+		sourceColumn: Typical_Day
+
+	column SortOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: 71f580cd-b8ee-48d7-908f-1d5ca34de11a
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition ML_Sales_Segments = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Segment = text, Documents = Int64.Type, Share_Documents = number, Share_Revenue = number, Average_Ticket_HT = number, Typical_Hour = text, Typical_Day = text, SortOrder = Int64.Type], {
+				        {"Large invoices (B2B, stamp duty)", 742, 0.0595, 0.5152, 1628.93, "11h28", "Wed", 1},
+				        {"Medium baskets", 2174, 0.1742, 0.2419, 261.11, "12h34", "Wed", 2},
+				        {"Morning purchases (end of week)", 2689, 0.2155, 0.1266, 110.45, "9h51", "Fri", 3},
+				        {"Afternoon small purchases", 2923, 0.2343, 0.0683, 54.86, "14h52", "Tue", 4},
+				        {"Micro counter tickets", 3949, 0.3165, 0.048, 28.49, "12h11", "Wed", 5}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

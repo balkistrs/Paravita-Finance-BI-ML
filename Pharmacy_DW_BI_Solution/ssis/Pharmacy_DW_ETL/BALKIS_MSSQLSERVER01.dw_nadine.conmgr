@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<DTS:ConnectionManager xmlns:DTS="www.microsoft.com/SqlServer/Dts" DTS:ObjectName="BALKIS_MSSQLSERVER01.dw_nadine" DTS:DTSID="{8F006384-66CD-4F8A-8386-019FFC92997C}" DTS:CreationName="OLEDB">
+  <DTS:ObjectData><DTS:ConnectionManager DTS:ConnectRetryCount="1" DTS:ConnectRetryInterval="5" DTS:ConnectionString="Data Source=BALKIS\MSSQLSERVER01;Initial Catalog=dw_nadine;Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;Application Name=SSIS-Pharmacy_DW_ETL;" /></DTS:ObjectData>
+</DTS:ConnectionManager>

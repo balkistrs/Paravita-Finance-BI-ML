@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Nouveau Projet Power BI Python (.py) — Paravita{% endblock %}
+{% block page_title %}Nouveau Projet · Power BI Desktop 100 % Python (<code>pythonVisual</code> + Matplotlib){% endblock %}
+
+{% block content %}
+<div class="insight-banner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+  <div>
+    <strong>Nouveau Projet Indépendant :</strong> <code>{{ pbip_path }}</code><br />
+    Chaque graphique ci-dessous est un vrai script <strong>Python (<code>matplotlib</code> / <code>pandas</code>)</strong> identique aux visuels <code>pythonVisual</code> intégrés dans votre nouveau projet Power BI Desktop.<br />
+    <span style="font-size:0.78rem;color:#475569;">Répertoire Python pour Power BI Desktop (<em>Options → Script Python</em>) : <code>{{ py_home_dir }}</code></span>
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <form method="post" style="display:inline;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="rebuild_pbip" />
+      <button type="submit" class="btn btn-primary btn-sm">↻ Ré-extraire Paravita DW &amp; Régénérer .pbip</button>
+    </form>
+    <a href="{% url 'finance:powerbi_gallery' %}" class="btn btn-outline btn-sm">← Galerie Power BI (6p)</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  {% for c in charts %}
+  <div class="card-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.45rem;flex-wrap:wrap;">
+      <h2 style="margin:0;">{{ c.title }}</h2>
+      <span class="tag tag-emerald">{{ c.page }} · {{ c.table }}</span>
+    </div>
+    <p class="bi-desc">Script exécuté avec Python (<code>{{ c.id }}.py</code>) &amp; visuel <code>pythonVisual</code> dans Power BI Desktop.</p>
+    <img src="{% url 'finance:python_bi_img' c.id %}?t={{ cache_ts }}" alt="{{ c.title }}" class="bi-chart-img" />
+    <details style="margin-top:0.75rem;">
+      <summary style="cursor:pointer;font-weight:700;color:#059669;font-size:0.84rem;">&lt;&gt; Tester / Modifier le code Python (<code>{{ c.id }}.py</code>)</summary>
+      <form method="post" style="margin-top:0.55rem;display:flex;flex-direction:column;gap:0.45rem;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="run_chart" />
+        <input type="hidden" name="chart_id" value="{{ c.id }}" />
+        <textarea name="code" rows="11" style="width:100%;background:#0B1120;color:#A7F3D0;border:1px solid #334155;border-radius:10px;padding:0.7rem;font-family:Consolas,monospace;font-size:0.76rem;line-height:1.45;">{{ c.file_code }}</textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <span style="font-size:0.72rem;color:#64748B;">Fichier : <code>{{ c.py_file_path }}</code></span>
+          <button type="submit" class="btn btn-primary btn-sm">▶ Enregistrer &amp; Exécuter .py</button>
+        </div>
+      </form>
+    </details>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

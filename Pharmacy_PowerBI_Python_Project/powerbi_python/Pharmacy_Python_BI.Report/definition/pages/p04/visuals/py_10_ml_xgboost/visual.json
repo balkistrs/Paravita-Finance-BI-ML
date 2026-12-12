@@ -1,0 +1,182 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "py_10_ml_xgboost",
+  "position": {
+    "x": 212,
+    "y": 72,
+    "z": 100,
+    "height": 395,
+    "width": 1372,
+    "tabOrder": 100
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Supervised"
+                    }
+                  },
+                  "Property": "source"
+                }
+              },
+              "queryRef": "ML_Supervised.source",
+              "nativeQueryRef": "source"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Supervised"
+                    }
+                  },
+                  "Property": "name"
+                }
+              },
+              "queryRef": "ML_Supervised.name",
+              "nativeQueryRef": "name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Supervised"
+                    }
+                  },
+                  "Property": "f1_train"
+                }
+              },
+              "queryRef": "ML_Supervised.f1_train",
+              "nativeQueryRef": "f1_train"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Supervised"
+                    }
+                  },
+                  "Property": "f1_cv"
+                }
+              },
+              "queryRef": "ML_Supervised.f1_cv",
+              "nativeQueryRef": "f1_cv"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Supervised"
+                    }
+                  },
+                  "Property": "f1_test"
+                }
+              },
+              "queryRef": "ML_Supervised.f1_test",
+              "nativeQueryRef": "f1_test"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Supervised"
+                    }
+                  },
+                  "Property": "gap"
+                }
+              },
+              "queryRef": "ML_Supervised.gap",
+              "nativeQueryRef": "gap"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'import matplotlib.pyplot as plt\nimport numpy as np\n\nnb = dataset[dataset[''source''] == ''Notebook''].copy()\nx = np.arange(len(nb))\nfig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 3.8), dpi=130)\nax1.bar(x - 0.24, nb[''f1_train''], width=0.24, color=''#94A3B8'', label=''F1 Train'')\nax1.bar(x, nb[''f1_cv''], width=0.24, color=''#2563EB'', label=''F1 CV (5-plis)'')\nax1.bar(x + 0.24, nb[''f1_test''], width=0.24, color=''#059669'', label=''F1 Test'')\nax1.set_xticks(x); ax1.set_xticklabels(nb[''name''], rotation=20, fontsize=8.5)\nax1.set_title(\"Benchmark 6 Modèles ML : XGBoost Champion CV\", fontsize=11, fontweight=''bold'')\nax1.legend(frameon=False); ax1.grid(axis=''y'', linestyle=''--'', alpha=0.3)\n\ncols = [''#E11D48'' if g > 0.15 else (''#D97706'' if g > 0.08 else ''#059669'') for g in nb[''gap'']]\nax2.barh(nb[''name''], nb[''gap''], color=cols, height=0.55)\nax2.axvline(0, color=''#475569'')\nax2.set_title(\"Surapprentissage (Écart Train - Test)\", fontsize=11, fontweight=''bold'')\nplt.tight_layout()\nplt.show()'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Benchmark XGBoost vs 6 Modèles & Surapprentissage'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

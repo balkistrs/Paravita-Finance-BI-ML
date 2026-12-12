@@ -1,0 +1,85 @@
+table ML_Forecast_Activity
+	lineageTag: 9f4e21a3-6b14-4d88-9a21-3c7b5e2f9001
+
+	column PeriodLabel
+		dataType: string
+		lineageTag: 9f4e21a3-6b14-4d88-9a21-3c7b5e2f9002
+		summarizeBy: none
+		sourceColumn: PeriodLabel
+		sortByColumn: SortOrder
+
+	column Phase
+		dataType: string
+		lineageTag: 9f4e21a3-6b14-4d88-9a21-3c7b5e2f9003
+		summarizeBy: none
+		sourceColumn: Phase
+
+	column ActualRev
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9f4e21a3-6b14-4d88-9a21-3c7b5e2f9004
+		summarizeBy: sum
+		sourceColumn: ActualRev
+
+	column ActualPay
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9f4e21a3-6b14-4d88-9a21-3c7b5e2f9005
+		summarizeBy: sum
+		sourceColumn: ActualPay
+
+	column PredRev
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9f4e21a3-6b14-4d88-9a21-3c7b5e2f9006
+		summarizeBy: sum
+		sourceColumn: PredRev
+
+	column PredPay
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9f4e21a3-6b14-4d88-9a21-3c7b5e2f9007
+		summarizeBy: sum
+		sourceColumn: PredPay
+
+	column LowRev
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9f4e21a3-6b14-4d88-9a21-3c7b5e2f9008
+		summarizeBy: sum
+		sourceColumn: LowRev
+
+	column HighRev
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9f4e21a3-6b14-4d88-9a21-3c7b5e2f9009
+		summarizeBy: sum
+		sourceColumn: HighRev
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9f4e21a3-6b14-4d88-9a21-3c7b5e2f9010
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition ML_Forecast_Activity = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [PeriodLabel = text, Phase = text, ActualRev = number, ActualPay = number, PredRev = number, PredPay = number, LowRev = number, HighRev = number, SortOrder = Int64.Type], {
+				        {"2024-10", "Present", 111937.95, 111633.92, 143513.91, 111633.92, 143513.91, 143513.91, 1},
+				        {"2024-11", "Present", 184174.64, 181929.39, 147363.66, 181929.39, 147363.66, 147363.66, 2},
+				        {"2024-12", "Present", 159836.27, 158055.73, 149338.86, 158055.73, 149338.86, 149338.86, 3},
+				        {"2025-01", "Present", 169043.85, 107023.83, 150068.84, 107023.83, 150068.84, 150068.84, 4},
+				        {"2025-02", "Present", 100388.24, 101454.42, 150516.57, 101454.42, 150516.57, 150516.57, 5},
+				        {"2025-03", "Present", 149815.79, 147902.09, 151720.68, 147902.09, 151720.68, 151720.68, 6},
+				        {"2025-04", "Present", 171842.87, 126310.90, 154517.09, 126310.90, 154517.09, 154517.09, 7},
+				        {"2025-05 (M+1)", "Future", 0.0, 0.0, 159315.09, 126589.97, 133871.53, 184758.64, 8},
+				        {"2025-06 (M+2)", "Future", 0.0, 0.0, 165987.63, 128631.68, 139478.43, 192496.83, 9},
+				        {"2025-07 (M+3)", "Future", 0.0, 0.0, 173905.40, 131415.35, 146131.68, 201679.11, 10}
+				    })
+				in
+				    Source
+

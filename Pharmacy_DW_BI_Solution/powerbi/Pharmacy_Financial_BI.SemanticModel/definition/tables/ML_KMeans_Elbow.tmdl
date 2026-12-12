@@ -1,0 +1,45 @@
+table ML_KMeans_Elbow
+	lineageTag: 1b898d85-a6e8-5728-91bd-066889260645
+
+	column K_Label
+		dataType: string
+		lineageTag: 95be562d-2547-5cda-adff-2e5f3b42f7a6
+		summarizeBy: none
+		sourceColumn: K_Label
+		sortByColumn: K_Val
+
+	column K_Val
+		dataType: int64
+		formatString: 0
+		lineageTag: 8bcb886e-ae99-5912-9c40-d2b4b9f8a059
+		summarizeBy: none
+		sourceColumn: K_Val
+
+	column Inertie
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: e5a436c1-a9f1-53ef-8cf0-25a61562fd15
+		summarizeBy: sum
+		sourceColumn: Inertie
+
+	partition ML_KMeans_Elbow = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [K_Label = text, K_Val = Int64.Type, Inertie = number], {
+				        {"k=02", 2, 18765.1},
+				        {"k=03", 3, 10805.7},
+				        {"k=04", 4, 8597.6},
+				        {"k=05*", 5, 7065.6},
+				        {"k=06", 6, 6209.7},
+				        {"k=07", 7, 5566.5},
+				        {"k=08", 8, 4988.7},
+				        {"k=09", 9, 4532.0},
+				        {"k=10", 10, 4050.2},
+				        {"k=12", 12, 3493.4},
+				        {"k=15", 15, 2873.1},
+				        {"k=20", 20, 2245.2}
+				    })
+				in
+				    Source
+

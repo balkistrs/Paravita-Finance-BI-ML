@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Accès Restreint — Paravita | Balkis Trabelsi{% endblock %}
+{% block page_title %}Accès Confidentiel Restreint{% endblock %}
+
+{% block content %}
+<div class="card-panel" style="max-width:660px;margin:2rem auto;text-align:center;border:2px solid #FECDD3;background:#FFF1F2;">
+  <span class="tag tag-rose" style="margin-bottom:0.75rem;">HTTP 403 · Contrôle d'Accès (RBAC)</span>
+  <h2 style="color:#9F1239;margin:0.35rem 0 0.75rem;">Espace réservé aux Managers Finance &amp; Administrateurs</h2>
+  <p style="color:#475569;font-size:0.92rem;line-height:1.55;">
+    Votre compte actif (<strong>{{ request.user.username }}</strong> — rôle <strong>{{ user_role_label }}</strong>) dispose uniquement des droits <strong>E-Commerce Boutique</strong>.
+    Le Pilotage Financier BI, les marges confidentielles, les factures globales, la trésorerie et le Rapport d'Étude des Failles sont strictement protégés.
+  </p>
+  <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin-top:1.25rem;">
+    <a href="{% url 'shop:home' %}" class="btn btn-primary">Retour à la Boutique</a>
+    <a href="{% url 'shop:catalogue' %}" class="btn btn-outline">Explorer le Catalogue</a>
+    <form method="post" action="{% url 'shop:logout' %}" style="display:inline;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary">Changer de Compte (Manager / Admin)</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

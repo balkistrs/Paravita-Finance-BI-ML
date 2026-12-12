@@ -1,0 +1,709 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Pilotage Financier &amp; Prévisions Stratégiques — Paravita | Balkis Trabelsi{% endblock %}
+{% block page_title %}Cockpit Financier Exécutif — Pilotage Commercial, Trésorerie &amp; Prévisions{% endblock %}
+
+{% block extra_head %}
+<style>
+  .bi-ml-row { display: grid; grid-template-columns: 1.85fr 1fr; gap: 1.1rem; align-items: stretch; }
+  .corner-note {
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #059669;
+    border-radius: 12px; padding: 0.95rem 1rem; display: flex; flex-direction: column;
+    justify-content: space-between; font-size: 0.84rem; color: #334155; line-height: 1.55;
+  }
+  .corner-note h3 { margin: 0 0 0.45rem; font-size: 0.92rem; color: #0F172A; display: flex; align-items: center; justify-content: space-between; }
+  .corner-quote { margin-top: 0.7rem; padding: 0.58rem 0.75rem; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 8px; font-size: 0.8rem; color: #065F46; }
+  .pres-toolbar {
+    background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 0.75rem 1rem; margin-bottom: 1.15rem;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.65rem;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+  }
+  .pres-pills { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+  .pres-pill-btn {
+    border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; font-family: inherit;
+    font-size: 0.76rem; font-weight: 700; padding: 0.36rem 0.72rem; border-radius: 999px; cursor: pointer; transition: all 0.16s ease;
+  }
+  .pres-pill-btn:hover { border-color: #059669; color: #059669; }
+  .pres-pill-btn.active { background: linear-gradient(135deg, #10B981, #059669); color: #FFFFFF; border-color: #059669; box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25); }
+  .pres-deck.slide-mode .pres-slide { display: none; }
+  .pres-deck.slide-mode .pres-slide.active-slide { display: block; animation: pageFadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .cluster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 0.85rem; margin-top: 0.85rem; }
+  .cluster-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 0.85rem 0.95rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.45rem; }
+  .cfo-q8-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(305px, 1fr)); gap: 0.85rem; }
+  .cfo-q8-item { background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #059669; border-radius: 10px; padding: 0.78rem 0.9rem; font-size: 0.82rem; color: #334155; line-height: 1.5; }
+  @media (max-width: 980px) { .bi-ml-row { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="insight-banner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+  <div>
+    <strong>Note de Synthèse Direction Financière ({{ report.cfo_report.period_label }}) :</strong>
+    {{ report.cfo_report.executive_summary_sentence }}
+  </div>
+  <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+    <button type="button" id="btnRetrainLiveML" class="btn btn-primary btn-sm" onclick="refreshAllMLCharts(true)">↻ Actualiser Données &amp; Prévisions</button>
+    <a href="{% url 'finance:failure_report' %}" class="btn btn-secondary btn-sm">📄 Audit Factures &amp; Plan CFO</a>
+    <a href="{% url 'finance:data_entry' %}" class="btn btn-outline btn-sm">+ Ajouter Écritures</a>
+  </div>
+</div>
+
+<!-- 6 Indicateurs Clés Exécutifs (sans confusion CA / Marge / Trésorerie) -->
+<div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+  <div class="kpi-card" style="--accent:#30CF75;">
+    <div class="kpi-label">Chiffre d'Affaires Réalisé</div>
+    <div class="kpi-value">{{ kpis.total_rev_ttc|floatformat:0 }} TTC</div>
+    <div class="kpi-sub">Dernier mois ({{ kpis.latest_month.month }}) : {{ kpis.latest_month.revenue_ttc|floatformat:0 }} (+{{ kpis.mom_delta_pct }} %)</div>
+  </div>
+  <div class="kpi-card" style="--accent:#0BC3E2;">
+    <div class="kpi-label">CA Prévisionnel (3 Prochains Mois)</div>
+    <div class="kpi-value">{{ report.forecast.next3_rev_total|floatformat:0 }} TTC</div>
+    <div class="kpi-sub">Mois prochain ({{ report.forecast.future.0.ym }}) : {{ report.forecast.future.0.pred_rev|floatformat:0 }} · +{{ report.forecast.trend_pct }} %</div>
+  </div>
+  <div class="kpi-card" style="--accent:#2563EB;">
+    <div class="kpi-label">Clients Actifs &amp; Panier Moyen</div>
+    <div class="kpi-value">{{ report.client_liq.active_customers_count }} Clients</div>
+    <div class="kpi-sub">Panier moyen : {{ report.client_liq.avg_cust_basket|floatformat:2 }} TTC · Fréq. {{ report.client_liq.avg_frequency }} cmd</div>
+  </div>
+  <div class="kpi-card" style="--accent:#7C3AED;">
+    <div class="kpi-label">Paiements &amp; Recouvrement</div>
+    <div class="kpi-value">{{ kpis.total_payments|floatformat:0 }}</div>
+    <div class="kpi-sub">Taux encaissé : <strong>{{ kpis.collection_rate }} %</strong> · Reste : {{ kpis.uncollected_balance|floatformat:0 }}</div>
+  </div>
+  <div class="kpi-card" style="--accent:{% if kpis.net_cash_flow >= 0 %}#10B981{% else %}#E11D48{% endif %};">
+    <div class="kpi-label">Solde Net de Trésorerie</div>
+    <div class="kpi-value" style="color:{% if kpis.net_cash_flow >= 0 %}#059669{% else %}#E11D48{% endif %};">{{ kpis.net_cash_flow|floatformat:0 }}</div>
+    <div class="kpi-sub">Entrées {{ kpis.total_inflows|floatformat:0 }} − Sorties {{ kpis.total_outflows|floatformat:0 }}</div>
+  </div>
+  <div class="kpi-card" style="--accent:#F59E0B;">
+    <div class="kpi-label">Marge Brute Renseignée</div>
+    <div class="kpi-value">{{ kpis.margin_pct }} %</div>
+    <div class="kpi-sub">Couverture coûts : {{ kpis.cost_coverage_pct }} % (distinct de la trésorerie)</div>
+  </div>
+</div>
+
+<!-- Navigation : 5 Dashboards Métiers + Rapport CFO -->
+<div class="pres-toolbar">
+  <div class="pres-pills" id="mlSlidePills">
+    <button type="button" class="pres-pill-btn active" onclick="goMlSlide(0)">Dashboard 1 — Prévision CA</button>
+    <button type="button" class="pres-pill-btn" onclick="goMlSlide(1)">Dashboard 2 — Performance Produits</button>
+    <button type="button" class="pres-pill-btn" onclick="goMlSlide(2)">Dashboard 3 — Segmentation Produits</button>
+    <button type="button" class="pres-pill-btn" onclick="goMlSlide(3)">Dashboard 4 — Analyse Clients</button>
+    <button type="button" class="pres-pill-btn" onclick="goMlSlide(4)">Dashboard 5 — Pilotage Financier</button>
+    <button type="button" class="pres-pill-btn" onclick="goMlSlide(5)">Financial Executive Report</button>
+  </div>
+  <div style="display:flex;gap:0.45rem;align-items:center;">
+    <span id="mlSlideCounter" style="font-size:0.78rem;font-weight:700;color:#64748B;">Vue Complète</span>
+    <button type="button" id="btnPrevSlide" class="btn btn-outline btn-sm" onclick="stepMlSlide(-1)" style="display:none;">← Précédent</button>
+    <button type="button" id="btnNextSlide" class="btn btn-outline btn-sm" onclick="stepMlSlide(1)" style="display:none;">Suivant →</button>
+    <button type="button" id="btnToggleSlideMode" class="btn btn-secondary btn-sm" onclick="toggleMlSlideMode()">🎬 Mode Présentation</button>
+  </div>
+</div>
+
+<div id="mlPresDeck" class="pres-deck">
+
+  <!-- DASHBOARD 1 — PRÉVISION DU CHIFFRE D'AFFAIRES -->
+  <div class="card-panel pres-slide active-slide">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
+      <div>
+        <h2 style="margin:0;">Dashboard 1 — Prévision du Chiffre d’Affaires</h2>
+        <div style="font-size:0.82rem;color:#64748B;margin-top:0.15rem;">
+          Ventes historiques ({{ report.cfo_report.period_label }}) et prévisions futures ({{ report.forecast.future.0.ym }} → {{ report.forecast.future.2.ym }}) · Unité : TTC
+        </div>
+      </div>
+      <span class="tag tag-emerald">Tendance Prévue : Hausse attendue (+{{ report.forecast.trend_pct }} %)</span>
+    </div>
+
+    {% if report.forecast.available %}
+    <div class="bi-ml-row" style="margin-bottom:0.95rem;">
+      <div class="ml-chart-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+          <span style="font-weight:700;font-size:0.86rem;">Courbe Temporelle : Chiffre d’Affaires Historique vs Prévisions Futures (TTC)</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportMlCanvasPng('mlActivityForecast','dashboard1_prevision_ca')">⬇ PNG</button>
+        </div>
+        <canvas id="mlActivityForecast" height="275"></canvas>
+      </div>
+      <div class="corner-note" style="border-left-color:#30CF75;">
+        <div>
+          <h3><span>Synthèse Prévisionnelle</span><span class="tag tag-emerald">Hausse</span></h3>
+          <ul style="margin:0;padding-left:1.1rem;">
+            <li><strong>Chiffre d’affaires réalisé :</strong> <code>{{ kpis.total_rev_ttc|floatformat:2 }} TTC</code> (dernier mois <code>{{ kpis.latest_month.month }}</code> : <strong>{{ kpis.latest_month.revenue_ttc|floatformat:2 }}</strong>).</li>
+            <li><strong>Prévision mois prochain ({{ report.forecast.future.0.ym }}) :</strong> <strong>{{ report.forecast.future.0.pred_rev|floatformat:2 }} TTC</strong> (<code>{{ report.cfo_report.m1_vs_latest_pct }} %</code> vs avril après le pic exceptionnel d'avril).</li>
+            <li><strong>Prévision des 3 prochains mois :</strong> <strong>{{ report.forecast.next3_rev_total|floatformat:2 }} TTC</strong>, soit une progression moyenne attendue de <strong>+{{ report.forecast.trend_pct }} %</strong> par rapport à la moyenne historique.</li>
+          </ul>
+        </div>
+        <div class="corner-quote">
+          <strong>Recommandation Stock &amp; Achats :</strong> la famille <strong>{{ kpis.best_family.name }}</strong> porte l'activité ; anticiper les réapprovisionnements avant la montée en charge de fin de trimestre.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="ml-chart-box">
+        <h3 style="margin:0 0 0.45rem;font-size:0.9rem;">Comparaison Mensuelle Historique vs Prévisionnel</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Période</th><th style="text-align:right;">CA Prévu (TTC)</th><th style="text-align:right;">Fourchette Estimée</th><th style="text-align:right;">Encaissements Attendus</th></tr></thead>
+            <tbody>
+              {% for f in report.forecast.future %}
+              <tr>
+                <td><strong>{{ f.label }}</strong></td>
+                <td style="text-align:right;font-weight:700;color:#059669;">{{ f.pred_rev|floatformat:2 }}</td>
+                <td style="text-align:right;color:#64748B;">[{{ f.low_rev|floatformat:0 }} – {{ f.high_rev|floatformat:0 }}]</td>
+                <td style="text-align:right;font-weight:700;color:#0284C7;">{{ f.pred_pay|floatformat:2 }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="ml-chart-box">
+        <h3 style="margin:0 0 0.45rem;font-size:0.9rem;">Rythme Hebdomadaire Cible ({{ report.forecast.future.0.ym }})</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Semaine</th><th style="text-align:right;">CA Prévu (TTC)</th><th>Suivi Commercial</th></tr></thead>
+            <tbody>
+              {% for w in report.forecast.weekly_forecast %}
+              <tr>
+                <td><strong>{{ w.label }}</strong></td>
+                <td style="text-align:right;font-weight:700;color:#059669;">{{ w.pred_rev|floatformat:2 }}</td>
+                <td style="font-size:0.79rem;color:#475569;">Objectif de caisse hebdomadaire</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- DASHBOARD 2 — PERFORMANCE DES PRODUITS -->
+  <div class="card-panel pres-slide">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
+      <div>
+        <h2 style="margin:0;">Dashboard 2 — Performance des Produits &amp; Familles</h2>
+        <div style="font-size:0.82rem;color:#64748B;margin-top:0.15rem;">
+          Classement Top 10 CA &amp; Quantités · Produits en progression vs en diminution · Contribution par famille ({{ report.product_ml.total_sold_products }} références actives)
+        </div>
+      </div>
+      <span class="tag tag-blue">Famille N°1 : {{ kpis.best_family.name }} ({{ kpis.best_family.rev|floatformat:0 }} TTC)</span>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:0.95rem;">
+      <div class="ml-chart-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+          <span style="font-weight:700;font-size:0.82rem;">Top 10 Produits par Chiffre d’Affaires (TTC)</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportMlCanvasPng('top10RevChart','top10_produits_ca')">⬇ PNG</button>
+        </div>
+        <canvas id="top10RevChart" height="250"></canvas>
+      </div>
+      <div class="ml-chart-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+          <span style="font-weight:700;font-size:0.82rem;">Top 10 Produits par Quantité Vendue</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportMlCanvasPng('top10QtyChart','top10_produits_quantite')">⬇ PNG</button>
+        </div>
+        <canvas id="top10QtyChart" height="250"></canvas>
+      </div>
+      <div class="ml-chart-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+          <span style="font-weight:700;font-size:0.82rem;">Contribution des Familles : Réel vs Demande Estimée</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportMlCanvasPng('famRevenueChart','comparaison_familles')">⬇ PNG</button>
+        </div>
+        <canvas id="famRevenueChart" height="250"></canvas>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="ml-chart-box">
+        <h3 style="margin:0 0 0.45rem;font-size:0.88rem;color:#059669;">Produits dont les Ventes Progressent (Potentiel)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Produit</th><th style="text-align:right;">CA Réel</th><th style="text-align:right;">Demande Prévue</th><th style="text-align:right;">Hausse</th></tr></thead>
+            <tbody>
+              {% for rp in report.product_ml.rising_products %}
+              <tr>
+                <td><strong>{{ rp.designation|truncatechars:24 }}</strong><br /><span style="font-size:0.72rem;color:#64748B;">{{ rp.family }}</span></td>
+                <td style="text-align:right;">{{ rp.actual_rev|floatformat:0 }}</td>
+                <td style="text-align:right;font-weight:700;color:#059669;">{{ rp.pred_rev|floatformat:0 }}</td>
+                <td style="text-align:right;"><span class="tag tag-emerald">+{{ rp.delta_pct }} %</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ml-chart-box">
+        <h3 style="margin:0 0 0.45rem;font-size:0.88rem;color:#E11D48;">Produits dont les Ventes Diminuent (Vigilance)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Produit</th><th style="text-align:right;">CA Actuel</th><th style="text-align:right;">Tendance Attendue</th><th style="text-align:right;">Écart</th></tr></thead>
+            <tbody>
+              {% for dp in report.product_ml.declining_products %}
+              <tr>
+                <td><strong>{{ dp.designation|truncatechars:24 }}</strong><br /><span style="font-size:0.72rem;color:#64748B;">{{ dp.family }}</span></td>
+                <td style="text-align:right;">{{ dp.actual_rev|floatformat:0 }}</td>
+                <td style="text-align:right;">{{ dp.pred_rev|floatformat:0 }}</td>
+                <td style="text-align:right;"><span class="tag tag-rose">{{ dp.delta_pct }} %</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ml-chart-box">
+        <h3 style="margin:0 0 0.45rem;font-size:0.88rem;color:#64748B;">Produits à Faible Performance Commerciale</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Produit</th><th>Famille</th><th style="text-align:right;">Prix TTC</th><th style="text-align:right;">CA Réalisé</th></tr></thead>
+            <tbody>
+              {% for lp in report.product_ml.low_perf_products %}
+              <tr>
+                <td><strong>{{ lp.designation|truncatechars:24 }}</strong></td>
+                <td>{{ lp.family|truncatechars:14 }}</td>
+                <td style="text-align:right;">{{ lp.prix_ttc|floatformat:2 }}</td>
+                <td style="text-align:right;color:#9F1239;font-weight:700;">{{ lp.actual_rev|floatformat:2 }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD 3 — SEGMENTATION COMMERCIALE DES PRODUITS -->
+  <div class="card-panel pres-slide">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
+      <div>
+        <h2 style="margin:0;">Dashboard 3 — Segmentation Commerciale des Produits</h2>
+        <div style="font-size:0.82rem;color:#64748B;margin-top:0.15rem;">
+          Regroupement financier des {{ report.product_clustering.n_products }} produits actifs selon leur contribution réelle, prix et rotation
+        </div>
+      </div>
+      <span class="tag tag-emerald">4 Groupes Commerciaux Stratégiques</span>
+    </div>
+
+    <div class="bi-ml-row" style="margin-bottom:0.95rem;">
+      <div class="ml-chart-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+          <span style="font-weight:700;font-size:0.85rem;">Contribution au Chiffre d’Affaires (%) vs Part du Catalogue (%)</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportMlCanvasPng('prodClusterRevChart','segmentation_commerciale_produits')">⬇ PNG</button>
+        </div>
+        <canvas id="prodClusterRevChart" height="250"></canvas>
+      </div>
+      <div class="corner-note" style="border-left-color:#059669;">
+        <div>
+          <h3><span>Lecture Stratégique du Portefeuille</span><span class="tag tag-emerald">Action Stock</span></h3>
+          <ul style="margin:0;padding-left:1.1rem;">
+            <li><strong>Déséquilibre sain mais exigeant :</strong> les <em>Produits à forte performance</em> pèsent <strong>{{ report.product_clustering.clusters.0.rev_share_pct }} %</strong> du CA avec seulement <strong>{{ report.product_clustering.clusters.0.pct_skus }} %</strong> des articles.</li>
+            <li><strong>Relais de croissance :</strong> les <em>Produits à fort potentiel</em> affichent une marge moyenne élevée ({{ report.product_clustering.clusters.1.avg_margin_pct|default:"25,7" }} %).</li>
+            <li><strong>Trésorerie bloquée :</strong> les <em>Produits à faible rotation</em> mobilisent un quart du catalogue pour moins de 5 % des ventes.</li>
+          </ul>
+        </div>
+        <div class="corner-quote">
+          <strong>Décision :</strong> transférer la trésorerie libérée sur les rotations lentes vers le stock de sécurité des produits moteurs.
+        </div>
+      </div>
+    </div>
+
+    <div class="cluster-grid">
+      {% for cl in report.product_clustering.clusters %}
+      <div class="cluster-card" style="border-top:4px solid {% if cl.badge == 'emerald' %}#30CF75{% elif cl.badge == 'blue' %}#0BC3E2{% elif cl.badge == 'amber' %}#F59E0B{% else %}#F3727D{% endif %};">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
+            <strong style="font-size:0.92rem;">{{ cl.name }}</strong>
+            <span class="tag tag-{{ cl.badge }}">{{ cl.count }} produits</span>
+          </div>
+          <div style="font-size:0.75rem;color:#0284C7;font-weight:700;margin-top:0.15rem;">Évolution : {{ cl.trend_label }}</div>
+          <div style="display:flex;gap:0.75rem;margin:0.45rem 0;font-size:0.82rem;">
+            <div>CA : <strong>{{ cl.total_rev_ttc|floatformat:0 }}</strong> (<strong>{{ cl.rev_share_pct }} %</strong>)</div>
+            <div>Marge : {% if cl.avg_margin_pct is not None %}<strong>{{ cl.avg_margin_pct }} %</strong>{% else %}—{% endif %}</div>
+          </div>
+          <div style="font-size:0.76rem;color:#64748B;"><strong>Principaux produits :</strong> {{ cl.top_examples|join:", " }}</div>
+          <div style="font-size:0.76rem;color:#334155;margin-top:0.25rem;"><strong>Interprétation :</strong> {{ cl.interpretation }}</div>
+        </div>
+        <div style="padding:0.45rem 0.6rem;border-radius:8px;background:#F8FAFC;font-size:0.77rem;color:#0F172A;border-left:3px solid #059669;">
+          <strong>Recommandation :</strong> {{ cl.decision }}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- DASHBOARD 4 — ANALYSE DES CLIENTS -->
+  <div class="card-panel pres-slide">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
+      <div>
+        <h2 style="margin:0;">Dashboard 4 — Analyse du Comportement des Clients</h2>
+        <div style="font-size:0.82rem;color:#64748B;margin-top:0.15rem;">
+          <strong>{{ report.client_liq.active_customers_count }}</strong> clients actifs · <strong>{{ report.client_liq.regular_customers_count }}</strong> réguliers (&ge; 3 achats) · <strong>{{ report.client_liq.occasional_customers_count }}</strong> occasionnels · Fréquence moyenne : <strong>{{ report.client_liq.avg_frequency }}</strong> · Panier moyen : <strong>{{ report.client_liq.avg_cust_basket|floatformat:2 }} TTC</strong>
+        </div>
+      </div>
+      <span class="tag tag-blue">Part Comptoir Anonyme : {{ report.client_liq.comptoir_share_pct }} %</span>
+    </div>
+
+    <div class="bi-ml-row" style="margin-bottom:0.95rem;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.85rem;">
+        <div class="ml-chart-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+            <span style="font-weight:700;font-size:0.84rem;">Profils Clients : Chiffre d’Affaires vs Soldes Ouverts (TTC)</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportMlCanvasPng('mlLiveClientClusters','clients_profils_paravita')">⬇ PNG</button>
+          </div>
+          <canvas id="mlLiveClientClusters" height="245"></canvas>
+        </div>
+        <div class="ml-chart-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+            <span style="font-weight:700;font-size:0.84rem;">Meilleurs Clients par Chiffre d’Affaires (TTC)</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportMlCanvasPng('mlLiveTopCust','meilleurs_clients_ca')">⬇ PNG</button>
+          </div>
+          <canvas id="mlLiveTopCust" height="245"></canvas>
+        </div>
+      </div>
+
+      <div class="corner-note" style="border-left-color:#2563EB;">
+        <div>
+          <h3><span>Habitudes &amp; Fidélisation</span><span class="tag tag-blue">Relation Client</span></h3>
+          <ul style="margin:0;padding-left:1.1rem;">
+            <li><strong>Concentration élevée :</strong> le Top 10 réalise <strong>{{ report.client_liq.top10_share_pct }} %</strong> du CA, avec une forte proportion de ventes comptoir non identifiées (<strong>{{ report.client_liq.comptoir_share_pct }} %</strong>).</li>
+            <li><strong>Réguliers vs Occasionnels :</strong> {{ report.client_liq.regular_customers_count }} clients achètent régulièrement (fréquence moyenne {{ report.client_liq.avg_frequency }} commandes) contre {{ report.client_liq.occasional_customers_count }} clients occasionnels à réactiver.</li>
+            <li><strong>Évolution à surveiller :</strong> les comptes à crédit cumulent <strong>{{ report.client_liq.total_receivables|floatformat:2 }}</strong> de soldes ouverts.</li>
+          </ul>
+        </div>
+        <div class="corner-quote">
+          <strong>Opportunités de fidélisation :</strong> instaurer une carte de fidélité en caisse pour transformer les acheteurs comptoir en clients identifiés et relancer les occasionnels à panier élevé.
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Client</th><th>Ville</th><th>Profil Fidélité</th><th style="text-align:right;">Nb Achats</th><th style="text-align:right;">Panier Moyen</th><th style="text-align:right;">CA Total TTC</th><th style="text-align:right;">Solde Dû</th></tr></thead>
+        <tbody>
+          {% for tc in report.client_liq.top_cust_details %}
+          <tr>
+            <td><strong>{{ tc.nom|truncatechars:32 }}</strong></td>
+            <td>{{ tc.ville }}</td>
+            <td><span class="tag {% if tc.status == 'Régulier' %}tag-emerald{% else %}tag-amber{% endif %}">{{ tc.status }}</span></td>
+            <td style="text-align:right;">{{ tc.orders }}</td>
+            <td style="text-align:right;">{{ tc.avg_basket|floatformat:2 }}</td>
+            <td style="text-align:right;font-weight:700;color:#059669;">{{ tc.rev_ttc|floatformat:2 }}</td>
+            <td style="text-align:right;color:{% if tc.solde > 0 %}#E11D48{% else %}#64748B{% endif %};font-weight:700;">{{ tc.solde|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DASHBOARD 5 — PILOTAGE FINANCIER -->
+  <div class="card-panel pres-slide">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
+      <div>
+        <h2 style="margin:0;">Dashboard 5 — Pilotage Financier (Revenus, Encaissements, Trésorerie &amp; Alertes)</h2>
+        <div style="font-size:0.82rem;color:#64748B;margin-top:0.15rem;">
+          Distinction rigoureuse : <strong>CA TTC ({{ kpis.total_rev_ttc|floatformat:0 }})</strong> ≠ <strong>Paiements encaissés ({{ kpis.total_payments|floatformat:0 }})</strong> ≠ <strong>Marge brute renseignée ({{ kpis.margin_pct }} %)</strong> ≠ <strong>Solde trésorerie ({{ kpis.net_cash_flow|floatformat:0 }})</strong>
+        </div>
+      </div>
+      <span class="tag tag-rose">Écart non encaissé : {{ kpis.uncollected_balance|floatformat:2 }}</span>
+    </div>
+
+    <div class="bi-ml-row" style="margin-bottom:0.95rem;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.85rem;">
+        <div class="ml-chart-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+            <span style="font-weight:700;font-size:0.84rem;">Comparaison Mensuelle : CA Facturé vs Encaissements &amp; Trésorerie Nette</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportMlCanvasPng('finMonthlyChart','pilotage_financier_mensuel')">⬇ PNG</button>
+          </div>
+          <canvas id="finMonthlyChart" height="250"></canvas>
+        </div>
+        <div class="ml-chart-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+            <span style="font-weight:700;font-size:0.84rem;">Simulation Marge Commerciale selon Niveau de Remise (0 % → -30 %)</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportMlCanvasPng('mlLiveStress','seuil_remise_marge')">⬇ PNG</button>
+          </div>
+          <canvas id="mlLiveStress" height="250"></canvas>
+        </div>
+      </div>
+
+      <div class="corner-note" style="border-left-color:#E11D48;">
+        <div>
+          <h3><span>Alertes Financières Actives</span><span class="tag tag-rose">Contrôle CFO</span></h3>
+          <ul style="margin:0;padding-left:1.1rem;">
+            <li><strong>Tension mensuelle récente :</strong> en <code>{{ kpis.latest_month.month }}</code>, le CA progresse (+{{ kpis.mom_delta_pct }} %), mais le recouvrement descend à <strong>{{ kpis.latest_month.collection_rate }} %</strong> avec un flux net de <strong>{{ kpis.latest_month.net_cash|floatformat:2 }}</strong>.</li>
+            <li><strong>Seuil d’alerte remise :</strong> accorder <strong>-25 % de remise moyenne</strong> fait basculer la marge catalogue en perte globale.</li>
+            <li><strong>Opérations atypiques :</strong> <strong>{{ report.treasury.iforest_total_flagged }}</strong> écritures inhabituelles et <strong>{{ inv.credit_pending_count }}</strong> factures en attente à contrôler (<a href="{% url 'finance:failure_report' %}">voir l’audit factures</a>).</li>
+          </ul>
+        </div>
+        <div class="corner-quote">
+          <strong>Règle de gestion :</strong> ne pas utiliser le chiffre d'affaires comme indicateur de cash disponible ; piloter séparément l'encaissement réel et la marge.
+        </div>
+      </div>
+    </div>
+
+    <div class="ml-chart-box">
+      <div style="font-weight:700;font-size:0.86rem;margin-bottom:0.4rem;">Évolution Mensuelle Comparée (CA TTC, Encaissements, Trésorerie Nette &amp; Taux de Recouvrement)</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Mois</th><th style="text-align:right;">CA TTC</th><th style="text-align:right;">Paiements Encaissés</th><th style="text-align:right;">Taux Recouvr.</th><th style="text-align:right;">Flux Net Trésorerie</th><th style="text-align:right;">Trésorerie Cumulée</th></tr></thead>
+          <tbody>
+            {% for m in kpis.months %}
+            <tr>
+              <td><strong>{{ m.month }}</strong></td>
+              <td style="text-align:right;">{{ m.revenue_ttc|floatformat:2 }}</td>
+              <td style="text-align:right;">{{ m.payments|floatformat:2 }}</td>
+              <td style="text-align:right;font-weight:700;color:{% if m.collection_rate < 80 %}#E11D48{% else %}#059669{% endif %};">{{ m.collection_rate }} %</td>
+              <td style="text-align:right;font-weight:700;color:{% if m.net_cash < 0 %}#E11D48{% else %}#059669{% endif %};">{{ m.net_cash|floatformat:2 }}</td>
+              <td style="text-align:right;">{{ m.cum_cash|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RAPPORT DU DIRECTEUR FINANCIER -->
+  <div class="card-panel pres-slide">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;flex-wrap:wrap;gap:0.5rem;">
+      <div>
+        <div style="font-size:0.74rem;font-weight:800;text-transform:uppercase;color:#059669;">Direction Financière Paravita · Document Destiné à l'Administrateur</div>
+        <h2 style="margin:0.15rem 0 0;">Financial Executive Report — Rapport financier et recommandations</h2>
+      </div>
+      <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+        <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">🖨 Imprimer Rapport</button>
+        <a href="{% url 'finance:failure_report' %}" class="btn btn-outline btn-sm">Audit Détaillé des Factures →</a>
+      </div>
+    </div>
+
+    <!-- Les 8 Réponses Directes du Directeur Financier -->
+    <div class="cfo-q8-grid" style="margin-bottom:1rem;">
+      {% for qitem in report.cfo_report.eight_questions %}
+      <div class="cfo-q8-item">
+        <div style="font-weight:800;color:#0F172A;margin-bottom:0.25rem;">{{ qitem.q }}</div>
+        <div>{{ qitem.a }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Plan d'Action Recommandé par Priorité -->
+    <div class="ml-chart-box" style="margin-bottom:0.85rem;">
+      <h3 style="margin:0 0 0.6rem;font-size:0.94rem;color:#0F172A;">Décisions Recommandées par Ordre de Priorité (Justifiées par les Données)</h3>
+      <div class="grid-2" style="font-size:0.81rem;">
+        <div style="padding:0.7rem;border-radius:8px;border-left:4px solid #E11D48;background:#FFF1F2;">
+          <strong style="color:#9F1239;">Priorité 1 — Actions Immédiates</strong>
+          <ul style="margin:0.35rem 0 0;padding-left:1rem;">{% for a in report.cfo_report.action_plan.immediate %}<li><strong>{{ a.action }}</strong><br /><span style="color:#64748B;">Donnée justificative : {{ a.justification }}</span></li>{% endfor %}</ul>
+        </div>
+        <div style="padding:0.7rem;border-radius:8px;border-left:4px solid #F59E0B;background:#FFFBEB;">
+          <strong style="color:#92400E;">Priorité 2 — Actions Court Terme (30 jours)</strong>
+          <ul style="margin:0.35rem 0 0;padding-left:1rem;">{% for a in report.cfo_report.action_plan.short_term %}<li><strong>{{ a.action }}</strong><br /><span style="color:#64748B;">Donnée justificative : {{ a.justification }}</span></li>{% endfor %}</ul>
+        </div>
+        <div style="padding:0.7rem;border-radius:8px;border-left:4px solid #0BC3E2;background:#EFF6FF;">
+          <strong style="color:#1E40AF;">Priorité 3 — Actions Moyen Terme (Trimestre)</strong>
+          <ul style="margin:0.35rem 0 0;padding-left:1rem;">{% for a in report.cfo_report.action_plan.medium_term %}<li><strong>{{ a.action }}</strong><br /><span style="color:#64748B;">Donnée justificative : {{ a.justification }}</span></li>{% endfor %}</ul>
+        </div>
+        <div style="padding:0.7rem;border-radius:8px;border-left:4px solid #059669;background:#ECFDF5;">
+          <strong style="color:#065F46;">Priorité 4 — Décisions Stratégiques</strong>
+          <ul style="margin:0.35rem 0 0;padding-left:1rem;">{% for a in report.cfo_report.action_plan.long_term %}<li><strong>{{ a.action }}</strong><br /><span style="color:#64748B;">Donnée justificative : {{ a.justification }}</span></li>{% endfor %}</ul>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:0.65rem 0.85rem;border-radius:8px;background:#F8FAFC;font-size:0.81rem;color:#475569;border:1px solid #E2E8F0;">
+      <strong>Fiabilité &amp; Données manquantes :</strong> les prévisions reposent exclusivement sur les séries historiques observées. La marge brute n'est calculée que sur les {{ report.margin.covered_skus }} produits ayant un prix d'achat saisi ({{ report.cfo_report.missing_cost_skus }} articles sans coût d'achat). Les charges fixes (salaires, loyers) ne figurant pas dans la base, ce rapport ne calcule pas de bénéfice net comptable.
+    </div>
+  </div>
+</div>
+
+<script>
+let slideModeOn = false;
+let currentSlideIdx = 0;
+
+function updateSlideUI() {
+  const deck = document.getElementById('mlPresDeck');
+  const slides = Array.from(document.querySelectorAll('#mlPresDeck .pres-slide'));
+  const pills = Array.from(document.querySelectorAll('#mlSlidePills .pres-pill-btn'));
+  const counter = document.getElementById('mlSlideCounter');
+  const prevBtn = document.getElementById('btnPrevSlide');
+  const nextBtn = document.getElementById('btnNextSlide');
+  const modeBtn = document.getElementById('btnToggleSlideMode');
+
+  slides.forEach((s, i) => s.classList.toggle('active-slide', i === currentSlideIdx));
+  pills.forEach((p, i) => p.classList.toggle('active', i === currentSlideIdx));
+
+  if (slideModeOn) {
+    deck.classList.add('slide-mode');
+    counter.textContent = `Section ${currentSlideIdx + 1} / ${slides.length}`;
+    prevBtn.style.display = 'inline-flex';
+    nextBtn.style.display = 'inline-flex';
+    modeBtn.textContent = '⊞ Vue Complète';
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 40);
+  } else {
+    deck.classList.remove('slide-mode');
+    counter.textContent = 'Vue Complète';
+    prevBtn.style.display = 'none';
+    nextBtn.style.display = 'none';
+    modeBtn.textContent = '🎬 Mode Présentation';
+  }
+}
+
+function toggleMlSlideMode() { slideModeOn = !slideModeOn; updateSlideUI(); }
+function goMlSlide(idx) {
+  const slides = document.querySelectorAll('#mlPresDeck .pres-slide');
+  currentSlideIdx = Math.max(0, Math.min(slides.length - 1, idx));
+  if (slideModeOn) { updateSlideUI(); }
+  else { slides[currentSlideIdx].scrollIntoView({ behavior: 'smooth', block: 'start' }); updateSlideUI(); }
+}
+function stepMlSlide(delta) {
+  const slides = document.querySelectorAll('#mlPresDeck .pres-slide');
+  currentSlideIdx = (currentSlideIdx + delta + slides.length) % slides.length;
+  updateSlideUI();
+}
+
+function drawLiveMLSections(bi, risk) {
+  // Dashboard 1 : Courbe temporelle Historique vs Prévision
+  const fc = risk.forecast || {};
+  if (fc.available && Array.isArray(fc.history) && Array.isArray(fc.future)) {
+    const hist = fc.history, fut = fc.future;
+    const fcLabels = [...hist.map(h => h.ym), ...fut.map(f => f.label)];
+    const realRev = [...hist.map(h => h.rev), ...fut.map(() => null)];
+    const realPay = [...hist.map(h => h.pay), ...fut.map(() => null)];
+    const lastR = hist.length ? hist[hist.length - 1].rev : null;
+    const lastP = hist.length ? hist[hist.length - 1].pay : null;
+    const predRev = [...hist.map((_, i) => i === hist.length - 1 ? lastR : null), ...fut.map(f => f.pred_rev)];
+    const predPay = [...hist.map((_, i) => i === hist.length - 1 ? lastP : null), ...fut.map(f => f.pred_pay)];
+
+    PharmaCharts.renderLineChart('mlActivityForecast', {
+      labels: fcLabels,
+      highlightLabel: fut.length ? fut[fut.length - 1].label : null,
+      bandLow: [...hist.map((_, i) => i === hist.length - 1 ? lastR : null), ...fut.map(f => f.low_rev)],
+      bandHigh: [...hist.map((_, i) => i === hist.length - 1 ? lastR : null), ...fut.map(f => f.high_rev)],
+      datasets: [
+        { label: 'CA Réalisé (TTC)', data: realRev, color: '#30CF75' },
+        { label: 'Encaissements Réels', data: realPay, color: '#374649' },
+        { label: 'CA Prévisionnel (TTC)', data: predRev, color: '#0BC3E2', dashed: true },
+        { label: 'Encaissements Prévus', data: predPay, color: '#F3727D', dashed: true },
+      ]
+    });
+  }
+
+  // Dashboard 2 : Top 10 CA, Top 10 Quantité, Familles
+  const pml = risk.product_ml || {};
+  const t10r = pml.top10_by_rev || [];
+  if (t10r.length > 0) {
+    PharmaCharts.renderBarChart('top10RevChart', {
+      labels: t10r.map(p => p.designation.slice(0, 22)),
+      horizontal: true,
+      datasets: [{ label: 'CA TTC', data: t10r.map(p => p.actual_rev), color: '#30CF75' }]
+    });
+  }
+  const t10q = pml.top10_by_qty || [];
+  if (t10q.length > 0) {
+    PharmaCharts.renderBarChart('top10QtyChart', {
+      labels: t10q.map(p => p.designation.slice(0, 22)),
+      horizontal: true,
+      datasets: [{ label: 'Quantité vendue', data: t10q.map(p => p.qty), color: '#0BC3E2' }]
+    });
+  }
+  const ff = (pml.family_forecasts || []).slice(0, 6);
+  if (ff.length > 0) {
+    PharmaCharts.renderBarChart('famRevenueChart', {
+      labels: ff.map(f => f.family),
+      horizontal: true,
+      datasets: [
+        { label: 'CA Réel', data: ff.map(f => f.actual_rev), color: '#30CF75' },
+        { label: 'Demande Estimée', data: ff.map(f => f.pred_rev), color: '#0BC3E2' },
+      ]
+    });
+  }
+
+  // Dashboard 3 : Segmentation Produits
+  const pc = risk.product_clustering || {};
+  if (pc.available && Array.isArray(pc.clusters)) {
+    PharmaCharts.renderBarChart('prodClusterRevChart', {
+      labels: pc.clusters.map(c => c.name + ' (' + c.count + ')'),
+      horizontal: true,
+      suffix: ' %',
+      datasets: [
+        { label: 'Contribution CA %', data: pc.clusters.map(c => c.rev_share_pct), color: '#30CF75' },
+        { label: 'Part Catalogue %', data: pc.clusters.map(c => c.pct_skus), color: '#0BC3E2' },
+      ]
+    });
+  }
+
+  // Dashboard 4 : Clients
+  const cls = risk.client_liq.clusters || [];
+  PharmaCharts.renderBarChart('mlLiveClientClusters', {
+    labels: cls.map(c => c.profile + ' (' + c.count + ')'),
+    horizontal: true,
+    datasets: [
+      { label: 'CA TTC', data: cls.map(c => c.total_rev_ttc), color: '#059669' },
+      { label: 'Solde Ouvert', data: cls.map(c => c.open_balance), color: '#E11D48' },
+    ]
+  });
+  const topC = (bi.top_customers || []).slice(0, 8);
+  PharmaCharts.renderBarChart('mlLiveTopCust', {
+    labels: topC.map(c => c.name + ' (' + c.ville + ')'),
+    horizontal: true,
+    datasets: [{ label: 'CA TTC', data: topC.map(c => c.rev), color: '#2563EB' }]
+  });
+
+  // Dashboard 5 : Pilotage financier mensuel + Stress remise
+  const ms = (bi.months || []).slice(-8);
+  if (ms.length > 0) {
+    PharmaCharts.renderComboChart('finMonthlyChart', {
+      labels: ms.map(m => m.month),
+      barData: ms.map(m => m.revenue_ttc),
+      lineData: ms.map(m => m.payments),
+      barLabel: 'CA Facturé TTC',
+      lineLabel: 'Paiements Encaissés',
+      lineSuffix: ''
+    });
+  }
+  const sl = risk.margin.stress_levels || [];
+  PharmaCharts.renderComboChart('mlLiveStress', {
+    labels: sl.map(s => '-' + s.discount_pct + '%'),
+    barData: sl.map(s => s.sim_margin_ht),
+    lineData: sl.map(s => s.negative_skus),
+    barLabel: 'Marge HT Simulée',
+    lineLabel: 'Articles en Perte',
+    lineSuffix: ''
+  });
+}
+
+function exportMlCanvasPng(canvasId, filename) {
+  const src = document.getElementById(canvasId);
+  if (!src) return;
+  const out = document.createElement('canvas');
+  out.width = src.width; out.height = src.height;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(src, 0, 0);
+  const a = document.createElement('a');
+  a.href = out.toDataURL('image/png');
+  a.download = (filename || canvasId) + '.png';
+  a.click();
+}
+
+function refreshAllMLCharts(retrain) {
+  const btn = document.getElementById('btnRetrainLiveML');
+  if (btn) btn.textContent = '⏳ Actualisation...';
+  const url = "{% url 'finance:api_bi_charts' %}" + (retrain ? '?retrain=1' : '');
+  fetch(url)
+    .then(r => r.json())
+    .then(payload => {
+      drawLiveMLSections(payload.bi, payload.risk);
+      if (btn) {
+        btn.textContent = '✓ Données & Prévisions à jour';
+        setTimeout(() => { btn.textContent = '↻ Actualiser Données & Prévisions'; }, 2000);
+      }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  drawLiveMLSections({{ kpis_json|safe }}, {{ risk_json|safe }});
+});
+</script>
+{% endblock %}

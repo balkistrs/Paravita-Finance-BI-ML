@@ -1,0 +1,38 @@
+table ML_KPI
+	lineageTag: aa5b7ccf-ff82-4e78-94f3-09e7978067c7
+
+	column Kpi
+		dataType: string
+		lineageTag: 6bcf5c0a-47cf-40ea-8d3b-ef230c0f30c4
+		summarizeBy: none
+		sourceColumn: Kpi
+
+	column Value
+		dataType: double
+		formatString: 0.00
+		lineageTag: 8abda4b4-950b-4cd2-8df0-0d9c0081e565
+		summarizeBy: sum
+		sourceColumn: Value
+
+	partition ML_KPI = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Kpi = text, Value = number], {
+				        {"Priority products", 578.0},
+				        {"Products scored", 2710.0},
+				        {"Family forecast error", 0.06},
+				        {"Naive family error", 0.239},
+				        {"Top margin precision", 0.5769},
+				        {"Unpaid recall", 0.9186},
+				        {"Unpaid precision", 0.908},
+				        {"Weekly cash error", 0.139},
+				        {"Brand rules", 441.0},
+				        {"Atypical documents", 1085.0},
+				        {"Segments", 5.0}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

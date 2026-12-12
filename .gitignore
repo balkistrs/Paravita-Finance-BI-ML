@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.sqlite3
+.env
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+_sauvegarde_avant_corrections_2026-12-11/
+_to_delete/

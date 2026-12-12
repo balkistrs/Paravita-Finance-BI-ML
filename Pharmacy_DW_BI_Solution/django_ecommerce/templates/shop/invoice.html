@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Facture {{ order.order_number }} — Paravita{% endblock %}
+{% block page_title %}Document Commercial — {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="card-panel" style="max-width:940px;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;border-bottom:2px solid #E2E8F0;padding-bottom:1rem;margin-bottom:1rem;">
+    <div>
+      <img src="{% static 'images/paravita_logo_color.png' %}?v=20261210" alt="Paravita Parapharmacie" style="height:44px;width:auto;object-fit:contain;margin-bottom:0.25rem;" />
+      <div style="font-size:0.84rem;color:#64748B;">PARAVITA PARAPHARMACIE · E-Commerce &amp; Finance BI · Balkis Trabelsi</div>
+      <div style="margin-top:0.5rem;">
+        <span class="tag tag-blue">{{ order.get_doc_type_display }}</span>
+        {% if order.status == 'PAYE' %}<span class="tag tag-emerald">Payé</span>
+        {% elif order.status == 'EN_ATTENTE' %}<span class="tag tag-amber">Crédit Client (En attente)</span>
+        {% else %}<span class="tag tag-slate">{{ order.status }}</span>{% endif %}
+        <span class="tag tag-slate">{{ order.get_source_display }}</span>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:1.25rem;font-weight:800;color:#059669;">{{ order.order_number }}</div>
+      <div style="font-size:0.84rem;color:#64748B;">Date : {{ order.order_date|date:"d/m/Y H:i" }}</div>
+      <div style="font-size:0.84rem;color:#64748B;">Mode : {{ order.payment_mode }} · {{ order.caisse_name }}</div>
+    </div>
+  </div>
+
+  <div style="background:#F8FAFC;padding:0.85rem 1rem;border-radius:10px;border:1px solid #E2E8F0;margin-bottom:1.1rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <div style="font-size:0.72rem;text-transform:uppercase;color:#64748B;font-weight:700;">Client</div>
+      <div style="font-weight:700;font-size:1rem;">{{ order.customer.nom_client }}</div>
+      <div style="font-size:0.84rem;color:#475569;">{{ order.customer.ville }} ({{ order.customer.region }}) — {{ order.customer.segment_client }}</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:0.72rem;text-transform:uppercase;color:#64748B;font-weight:700;">Code Client DW</div>
+      <div style="font-weight:700;">{{ order.customer.code_client }}</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Désignation</th><th>Qté</th><th>PU HT</th><th>Remise</th><th>Net HT</th><th>TVA %</th><th>Total TTC</th>{% if is_finance_manager %}<th>Marge Cat.</th>{% endif %}</tr>
+      </thead>
+      <tbody>
+        {% for item in order.items.all %}
+        <tr>
+          <td><strong>{{ item.designation_snapshot }}</strong></td>
+          <td>{{ item.quantite|floatformat:0 }}</td>
+          <td>{{ item.prix_unitaire_ht|floatformat:3 }}</td>
+          <td>{{ item.taux_remise|floatformat:0 }}%</td>
+          <td>{{ item.montant_net_ht|floatformat:2 }}</td>
+          <td>{{ item.taux_tva|floatformat:0 }}%</td>
+          <td style="font-weight:700;">{{ item.montant_ttc|floatformat:2 }}</td>
+          {% if is_finance_manager %}
+          <td>
+            {% if item.marge_brute is not None %}
+              {% if item.marge_brute < 0 %}<span class="tag tag-rose">{{ item.marge_brute|floatformat:2 }}</span>
+              {% else %}<span class="tag tag-emerald">+{{ item.marge_brute|floatformat:2 }}</span>{% endif %}
+            {% else %}—{% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display:flex;justify-content:flex-end;margin-top:1.1rem;">
+    <table class="data-table" style="max-width:340px;">
+      <tbody>
+        <tr><td>Total Brut HT</td><td style="text-align:right;">{{ order.montant_brut_ht|floatformat:2 }}</td></tr>
+        <tr><td>Remise</td><td style="text-align:right;color:#E11D48;">-{{ order.montant_remise|floatformat:2 }}</td></tr>
+        <tr><td>Total Net HT</td><td style="text-align:right;">{{ order.montant_net_ht|floatformat:2 }}</td></tr>
+        <tr><td>TVA</td><td style="text-align:right;">{{ order.montant_tva|floatformat:2 }}</td></tr>
+        <tr><th>Total TTC</th><th style="text-align:right;font-size:1.2rem;color:#059669;">{{ order.montant_ttc|floatformat:2 }}</th></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem;">
+    <button onclick="window.print()" class="btn btn-secondary">Imprimer la Facture</button>
+    {% if is_finance_manager %}
+      <a href="{% url 'finance:cockpit' %}" class="btn btn-primary">Voir l'Impact dans Finance BI</a>
+      <a href="{% url 'finance:treasury' %}" class="btn btn-outline">Vérifier en Trésorerie &amp; Audit</a>
+      <a href="{% url 'finance:failure_report' %}" class="btn btn-outline">Rapport Failles &amp; Factures</a>
+    {% else %}
+      <a href="{% url 'shop:orders_list' %}" class="btn btn-outline">Mes Factures</a>
+    {% endif %}
+    <a href="{% url 'shop:catalogue' %}" class="btn btn-outline">Nouvelle Commande</a>
+  </div>
+</div>
+{% endblock %}

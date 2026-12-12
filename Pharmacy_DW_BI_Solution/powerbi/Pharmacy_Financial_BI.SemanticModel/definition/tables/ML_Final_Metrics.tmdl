@@ -1,0 +1,73 @@
+table ML_Final_Metrics
+	lineageTag: 8a1e72c4-5d22-4f91-8b42-9c3a7e1f4d01
+
+	column ModelName
+		dataType: string
+		lineageTag: 8a1e72c4-5d22-4f91-8b42-9c3a7e1f4d02
+		summarizeBy: none
+		sourceColumn: ModelName
+		sortByColumn: SortOrder
+
+	column Kind
+		dataType: string
+		lineageTag: 8a1e72c4-5d22-4f91-8b42-9c3a7e1f4d03
+		summarizeBy: none
+		sourceColumn: Kind
+
+	column AccuracyPct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 8a1e72c4-5d22-4f91-8b42-9c3a7e1f4d04
+		summarizeBy: average
+		sourceColumn: AccuracyPct
+
+	column PrecisionPct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 8a1e72c4-5d22-4f91-8b42-9c3a7e1f4d05
+		summarizeBy: average
+		sourceColumn: PrecisionPct
+
+	column RecallPct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 8a1e72c4-5d22-4f91-8b42-9c3a7e1f4d06
+		summarizeBy: average
+		sourceColumn: RecallPct
+
+	column R2LogPct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 8a1e72c4-5d22-4f91-8b42-9c3a7e1f4d07
+		summarizeBy: average
+		sourceColumn: R2LogPct
+
+	column WapePct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 8a1e72c4-5d22-4f91-8b42-9c3a7e1f4d08
+		summarizeBy: average
+		sourceColumn: WapePct
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8a1e72c4-5d22-4f91-8b42-9c3a7e1f4d09
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition ML_Final_Metrics = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [ModelName = text, Kind = text, AccuracyPct = number, PrecisionPct = number, RecallPct = number, R2LogPct = number, WapePct = number, SortOrder = Int64.Type], {
+				        {"Régression logistique - Produits rentables (top 25 % marge)", "Classification", 78.58, 57.69, 54.22, 0.0, 0.0, 1},
+				        {"Gradient Boosting - Impayés clients (basculé)", "Classification", 98.96, 90.80, 91.86, 0.0, 0.0, 2},
+				        {"Ridge - CA produit trimestre suivant", "Regression", 0.0, 0.0, 0.0, 70.66, 72.12, 3},
+				        {"Référence naïve - CA produit (CA mensuel x 3)", "Regression", 0.0, 0.0, 0.0, 0.0, 80.48, 4},
+				        {"Naïf saisonnier - Encaissements journaliers", "Regression", 0.0, 0.0, 0.0, 0.0, 35.50, 5}
+				    })
+				in
+				    Source
+

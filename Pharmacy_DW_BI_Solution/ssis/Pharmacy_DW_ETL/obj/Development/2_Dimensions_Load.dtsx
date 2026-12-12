@@ -1,0 +1,3301 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/5/2026 5:00:00 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="BALKIS"
+  DTS:CreatorName="BALKIS\balki"
+  DTS:DTSID="{6A91624E-11FE-5E43-954E-87F7D7FEEC74}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.5467.0"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="2_Dimensions_Load"
+  DTS:PackageType="5"
+  DTS:ProtectionLevel="0"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{61EECCD4-EF4E-5273-967E-C68B209691D7}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{8F006384-66CD-4F8A-8386-019FFC92997C}"
+      DTS:ObjectName="BALKIS_MSSQLSERVER01.dw_nadine">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=BALKIS\MSSQLSERVER01;Initial Catalog=dw_nadine;Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;Application Name=SSIS-Pharmacy_DW_ETL;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables />
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\DFT_Load_Dim_Caisse"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:Description="Load Dimension Dim_Caisse"
+      DTS:DTSID="{218F8130-F101-5EB7-9010-37D48DC4BE74}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="DFT_Load_Dim_Caisse">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing"
+              componentClassID="Microsoft.Lookup"
+              description="Lookup surrogate key"
+              name="LKP_Check_Existing"
+              usesDispositions="true"
+              version="6">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CacheType"
+                  typeConverter="CacheType">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="NoMatchBehavior"
+                  typeConverter="NoMatchBehavior">1</property>
+                <property
+                  dataType="System.Int32"
+                  name="NoMatchCachePercentage">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="MaxMemoryUsage">25</property>
+                <property
+                  dataType="System.Int64"
+                  name="MaxMemoryUsage64">25</property>
+                <property
+                  dataType="System.String"
+                  name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="CaisseId" dataType="wstr" length="100" precision="0" scale="0" codePage="0"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">SELECT CaisseId FROM dbo.Dim_Caisse</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommandParam"></property>
+                <property
+                  dataType="System.Int32"
+                  name="ConnectionType"
+                  typeConverter="ConnectionType">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="TreatDuplicateKeysAsError">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Inputs[LKP_Input]"
+                  name="LKP_Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Inputs[LKP_Input].Columns[CaisseId]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="CaisseId"
+                      lineageId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Output].Columns[CaisseId]">
+                      <properties>
+                        <property
+                          dataType="System.String"
+                          name="JoinToReferenceColumn">CaisseId</property>
+                        <property
+                          dataType="System.Null"
+                          name="CopyFromReferenceColumn" />
+                      </properties>
+                    </inputColumn>
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Outputs[LKP_Match]"
+                  exclusionGroup="1"
+                  name="LKP_Match"
+                  synchronousInputId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Outputs[LKP_NoMatch]"
+                  exclusionGroup="1"
+                  name="LKP_NoMatch"
+                  synchronousInputId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Outputs[LKP_Error]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="LKP_Error"
+                  synchronousInputId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DFT_Load_Dim_Caisse\OLE_Dest"
+              componentClassID="Microsoft.OLEDBDestination"
+              description="OLE DB Destination"
+              name="OLE_Dest"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowset">[dbo].[Dim_Caisse]</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand"></property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode"
+                  typeConverter="AccessMode">3</property>
+                <property
+                  dataType="System.Boolean"
+                  name="FastLoadKeepIdentity">false</property>
+                <property
+                  dataType="System.Boolean"
+                  name="FastLoadKeepNulls">true</property>
+                <property
+                  dataType="System.String"
+                  name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                <property
+                  dataType="System.Int32"
+                  name="FastLoadMaxInsertCommitSize">2147483647</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Inputs[OLE_Dest_Input]"
+                  errorOrTruncationOperation="Insert"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="OLE_Dest_Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Inputs[OLE_Dest_Input].Columns[CaisseId]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="CaisseId"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CaisseId]"
+                      lineageId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Output].Columns[CaisseId]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Inputs[OLE_Dest_Input].Columns[NomCaisse]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="NomCaisse"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[NomCaisse]"
+                      lineageId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Output].Columns[NomCaisse]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CaisseId]"
+                      dataType="wstr"
+                      length="100"
+                      name="CaisseId" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[NomCaisse]"
+                      dataType="wstr"
+                      length="100"
+                      name="NomCaisse" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CaisseKey]"
+                      dataType="i4"
+                      name="CaisseKey" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[DateInsertion]"
+                      dataType="dbTimeStamp"
+                      name="DateInsertion" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Outputs[OLE_Dest_Error]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="OLE_Dest_Error"
+                  synchronousInputId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Inputs[OLE_Dest_Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DFT_Load_Dim_Caisse\OLE_Src"
+              componentClassID="Microsoft.OLEDBSource"
+              description="OLE DB Source"
+              name="OLE_Src"
+              usesDispositions="true"
+              version="7">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowset"></property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">SELECT DISTINCT CAST(UPPER(LTRIM(RTRIM(CaisseId))) AS NVARCHAR(100)) AS CaisseId, CAST(N'Caisse ' + LEFT(UPPER(LTRIM(RTRIM(CaisseId))), 8) AS NVARCHAR(100)) AS NomCaisse FROM (SELECT CaisseId FROM dbo.stg_caisse_operations WHERE NULLIF(LTRIM(RTRIM(CaisseId)),'') IS NOT NULL UNION SELECT CaisseId FROM dbo.stg_tresorerie_payments WHERE NULLIF(LTRIM(RTRIM(CaisseId)),'') IS NOT NULL) c</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommandVariable"></property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode"
+                  typeConverter="AccessMode">2</property>
+                <property
+                  dataType="System.String"
+                  name="ParameterMapping"></property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_Caisse\OLE_Src.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Output]"
+                  name="OLE_Src_Output">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Output].Columns[CaisseId]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[CaisseId]"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Output].Columns[CaisseId]"
+                      name="CaisseId"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Output].Columns[NomCaisse]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[NomCaisse]"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Output].Columns[NomCaisse]"
+                      name="NomCaisse"
+                      truncationRowDisposition="FailComponent" />
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[CaisseId]"
+                      dataType="wstr"
+                      length="100"
+                      name="CaisseId" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[NomCaisse]"
+                      dataType="wstr"
+                      length="100"
+                      name="NomCaisse" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Error]"
+                  isErrorOut="true"
+                  name="OLE_Src_Error">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Error].Columns[CaisseId]"
+                      dataType="wstr"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Error].Columns[CaisseId]"
+                      name="CaisseId" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Error].Columns[NomCaisse]"
+                      dataType="wstr"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Error].Columns[NomCaisse]"
+                      name="NomCaisse" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\DFT_Load_Dim_Caisse.Paths[Lkp_New_Rows]"
+              endId="Package\DFT_Load_Dim_Caisse\OLE_Dest.Inputs[OLE_Dest_Input]"
+              name="Lkp_New_Rows"
+              startId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Outputs[LKP_NoMatch]" />
+            <path
+              refId="Package\DFT_Load_Dim_Caisse.Paths[Src_to_Lkp]"
+              endId="Package\DFT_Load_Dim_Caisse\LKP_Check_Existing.Inputs[LKP_Input]"
+              name="Src_to_Lkp"
+              startId="Package\DFT_Load_Dim_Caisse\OLE_Src.Outputs[OLE_Src_Output]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\DFT_Load_Dim_Client"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:Description="Load Dimension Dim_Client"
+      DTS:DTSID="{9596DA20-62A1-53F8-94F9-66F77D4D8E78}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="DFT_Load_Dim_Client">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\DFT_Load_Dim_Client\LKP_Check_Existing"
+              componentClassID="Microsoft.Lookup"
+              description="Lookup surrogate key"
+              name="LKP_Check_Existing"
+              usesDispositions="true"
+              version="6">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CacheType"
+                  typeConverter="CacheType">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="NoMatchBehavior"
+                  typeConverter="NoMatchBehavior">1</property>
+                <property
+                  dataType="System.Int32"
+                  name="NoMatchCachePercentage">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="MaxMemoryUsage">25</property>
+                <property
+                  dataType="System.Int64"
+                  name="MaxMemoryUsage64">25</property>
+                <property
+                  dataType="System.String"
+                  name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="CodeClient" dataType="wstr" length="100" precision="0" scale="0" codePage="0"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">SELECT CodeClient FROM dbo.Dim_Client</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommandParam"></property>
+                <property
+                  dataType="System.Int32"
+                  name="ConnectionType"
+                  typeConverter="ConnectionType">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="TreatDuplicateKeysAsError">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Inputs[LKP_Input]"
+                  name="LKP_Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Inputs[LKP_Input].Columns[CodeClient]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="CodeClient"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[CodeClient]">
+                      <properties>
+                        <property
+                          dataType="System.String"
+                          name="JoinToReferenceColumn">CodeClient</property>
+                        <property
+                          dataType="System.Null"
+                          name="CopyFromReferenceColumn" />
+                      </properties>
+                    </inputColumn>
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Outputs[LKP_Match]"
+                  exclusionGroup="1"
+                  name="LKP_Match"
+                  synchronousInputId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Outputs[LKP_NoMatch]"
+                  exclusionGroup="1"
+                  name="LKP_NoMatch"
+                  synchronousInputId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Outputs[LKP_Error]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="LKP_Error"
+                  synchronousInputId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DFT_Load_Dim_Client\OLE_Dest"
+              componentClassID="Microsoft.OLEDBDestination"
+              description="OLE DB Destination"
+              name="OLE_Dest"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowset">[dbo].[Dim_Client]</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand"></property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode"
+                  typeConverter="AccessMode">3</property>
+                <property
+                  dataType="System.Boolean"
+                  name="FastLoadKeepIdentity">false</property>
+                <property
+                  dataType="System.Boolean"
+                  name="FastLoadKeepNulls">true</property>
+                <property
+                  dataType="System.String"
+                  name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                <property
+                  dataType="System.Int32"
+                  name="FastLoadMaxInsertCommitSize">2147483647</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_Client\OLE_Dest.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input]"
+                  errorOrTruncationOperation="Insert"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="OLE_Dest_Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].Columns[CodeClient]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="CodeClient"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CodeClient]"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[CodeClient]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].Columns[NomClient]"
+                      cachedDataType="wstr"
+                      cachedLength="255"
+                      cachedName="NomClient"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[NomClient]"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[NomClient]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Adresse]"
+                      cachedDataType="wstr"
+                      cachedLength="500"
+                      cachedName="Adresse"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Adresse]"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[Adresse]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].Columns[CodePostal]"
+                      cachedDataType="wstr"
+                      cachedLength="50"
+                      cachedName="CodePostal"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CodePostal]"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[CodePostal]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Ville]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="Ville"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Ville]"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[Ville]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Pays]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="Pays"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Pays]"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[Pays]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Email]"
+                      cachedDataType="wstr"
+                      cachedLength="255"
+                      cachedName="Email"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Email]"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[Email]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].Columns[SoldeInitial]"
+                      cachedDataType="numeric"
+                      cachedName="SoldeInitial"
+                      cachedPrecision="18"
+                      cachedScale="3"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[SoldeInitial]"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[SoldeInitial]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CodeClient]"
+                      dataType="wstr"
+                      length="100"
+                      name="CodeClient" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[NomClient]"
+                      dataType="wstr"
+                      length="255"
+                      name="NomClient" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Adresse]"
+                      dataType="wstr"
+                      length="500"
+                      name="Adresse" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CodePostal]"
+                      dataType="wstr"
+                      length="50"
+                      name="CodePostal" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Ville]"
+                      dataType="wstr"
+                      length="100"
+                      name="Ville" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Pays]"
+                      dataType="wstr"
+                      length="100"
+                      name="Pays" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Email]"
+                      dataType="wstr"
+                      length="255"
+                      name="Email" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[SoldeInitial]"
+                      dataType="numeric"
+                      name="SoldeInitial"
+                      precision="18"
+                      scale="3" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[ClientKey]"
+                      dataType="i4"
+                      name="ClientKey" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[DateInsertion]"
+                      dataType="dbTimeStamp"
+                      name="DateInsertion" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[RegionKey]"
+                      dataType="i4"
+                      name="RegionKey" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CompanyId]"
+                      dataType="i4"
+                      name="CompanyId" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[EstClientIdentifie]"
+                      dataType="bool"
+                      name="EstClientIdentifie" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[SegmentClient]"
+                      dataType="wstr"
+                      length="50"
+                      name="SegmentClient" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[SoldeActuel]"
+                      dataType="numeric"
+                      name="SoldeActuel"
+                      precision="18"
+                      scale="3" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_Client\OLE_Dest.Outputs[OLE_Dest_Error]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="OLE_Dest_Error"
+                  synchronousInputId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DFT_Load_Dim_Client\OLE_Src"
+              componentClassID="Microsoft.OLEDBSource"
+              description="OLE DB Source"
+              name="OLE_Src"
+              usesDispositions="true"
+              version="7">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowset"></property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">;WITH c AS (SELECT LTRIM(RTRIM(Code)) AS CodeClient, CAST(LTRIM(RTRIM(CASE WHEN CHARINDEX(N'—',Nom)&gt;0 THEN SUBSTRING(Nom,CHARINDEX(N'—',Nom)+1,LEN(Nom)) ELSE Nom END)) AS NVARCHAR(255)) AS NomClient, LTRIM(RTRIM(Adresse)) AS Adresse, LTRIM(RTRIM(Code_postal)) AS CodePostal, CAST(LTRIM(RTRIM(Ville)) AS NVARCHAR(100)) AS Ville, CAST(LTRIM(RTRIM(Pays)) AS NVARCHAR(100)) AS Pays, CAST(LTRIM(RTRIM(E_Mail)) AS NVARCHAR(255)) AS Email, ISNULL(TRY_CAST(REPLACE(Solde_initial,',','.') AS DECIMAL(18,3)),0) AS SoldeInitial, ROW_NUMBER() OVER (PARTITION BY LTRIM(RTRIM(Code)) ORDER BY Code) AS rn FROM dbo.stg_clients WHERE NULLIF(LTRIM(RTRIM(Code)),'') IS NOT NULL) SELECT CodeClient, NomClient, Adresse, CodePostal, Ville, Pays, Email, SoldeInitial FROM c WHERE rn = 1</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommandVariable"></property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode"
+                  typeConverter="AccessMode">2</property>
+                <property
+                  dataType="System.String"
+                  name="ParameterMapping"></property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_Client\OLE_Src.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output]"
+                  name="OLE_Src_Output">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[CodeClient]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[CodeClient]"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[CodeClient]"
+                      name="CodeClient"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[NomClient]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[NomClient]"
+                      length="255"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[NomClient]"
+                      name="NomClient"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[Adresse]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Adresse]"
+                      length="500"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[Adresse]"
+                      name="Adresse"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[CodePostal]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[CodePostal]"
+                      length="50"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[CodePostal]"
+                      name="CodePostal"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[Ville]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Ville]"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[Ville]"
+                      name="Ville"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[Pays]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Pays]"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[Pays]"
+                      name="Pays"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[Email]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Email]"
+                      length="255"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[Email]"
+                      name="Email"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[SoldeInitial]"
+                      dataType="numeric"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[SoldeInitial]"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].Columns[SoldeInitial]"
+                      name="SoldeInitial"
+                      precision="18"
+                      scale="3"
+                      truncationRowDisposition="FailComponent" />
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[CodeClient]"
+                      dataType="wstr"
+                      length="100"
+                      name="CodeClient" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[NomClient]"
+                      dataType="wstr"
+                      length="255"
+                      name="NomClient" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Adresse]"
+                      dataType="wstr"
+                      length="500"
+                      name="Adresse" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[CodePostal]"
+                      dataType="wstr"
+                      length="50"
+                      name="CodePostal" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Ville]"
+                      dataType="wstr"
+                      length="100"
+                      name="Ville" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Pays]"
+                      dataType="wstr"
+                      length="100"
+                      name="Pays" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Email]"
+                      dataType="wstr"
+                      length="255"
+                      name="Email" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[SoldeInitial]"
+                      dataType="numeric"
+                      name="SoldeInitial"
+                      precision="18"
+                      scale="3" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error]"
+                  isErrorOut="true"
+                  name="OLE_Src_Error">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[CodeClient]"
+                      dataType="wstr"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[CodeClient]"
+                      name="CodeClient" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[NomClient]"
+                      dataType="wstr"
+                      length="255"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[NomClient]"
+                      name="NomClient" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[Adresse]"
+                      dataType="wstr"
+                      length="500"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[Adresse]"
+                      name="Adresse" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[CodePostal]"
+                      dataType="wstr"
+                      length="50"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[CodePostal]"
+                      name="CodePostal" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[Ville]"
+                      dataType="wstr"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[Ville]"
+                      name="Ville" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[Pays]"
+                      dataType="wstr"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[Pays]"
+                      name="Pays" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[Email]"
+                      dataType="wstr"
+                      length="255"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[Email]"
+                      name="Email" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[SoldeInitial]"
+                      dataType="numeric"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[SoldeInitial]"
+                      name="SoldeInitial"
+                      precision="18"
+                      scale="3" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\DFT_Load_Dim_Client.Paths[Lkp_New_Rows]"
+              endId="Package\DFT_Load_Dim_Client\OLE_Dest.Inputs[OLE_Dest_Input]"
+              name="Lkp_New_Rows"
+              startId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Outputs[LKP_NoMatch]" />
+            <path
+              refId="Package\DFT_Load_Dim_Client.Paths[Src_to_Lkp]"
+              endId="Package\DFT_Load_Dim_Client\LKP_Check_Existing.Inputs[LKP_Input]"
+              name="Src_to_Lkp"
+              startId="Package\DFT_Load_Dim_Client\OLE_Src.Outputs[OLE_Src_Output]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\DFT_Load_Dim_ModePaiement"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:Description="Load Dimension Dim_ModePaiement"
+      DTS:DTSID="{5C585E4F-5390-5126-8252-E37B3F0AB649}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="DFT_Load_Dim_ModePaiement">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing"
+              componentClassID="Microsoft.Lookup"
+              description="Lookup surrogate key"
+              name="LKP_Check_Existing"
+              usesDispositions="true"
+              version="6">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CacheType"
+                  typeConverter="CacheType">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="NoMatchBehavior"
+                  typeConverter="NoMatchBehavior">1</property>
+                <property
+                  dataType="System.Int32"
+                  name="NoMatchCachePercentage">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="MaxMemoryUsage">25</property>
+                <property
+                  dataType="System.Int64"
+                  name="MaxMemoryUsage64">25</property>
+                <property
+                  dataType="System.String"
+                  name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="ModePaiementId" dataType="i4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">SELECT ModePaiementId FROM dbo.Dim_ModePaiement</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommandParam"></property>
+                <property
+                  dataType="System.Int32"
+                  name="ConnectionType"
+                  typeConverter="ConnectionType">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="TreatDuplicateKeysAsError">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Inputs[LKP_Input]"
+                  name="LKP_Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Inputs[LKP_Input].Columns[ModePaiementId]"
+                      cachedDataType="i4"
+                      cachedName="ModePaiementId"
+                      lineageId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Output].Columns[ModePaiementId]">
+                      <properties>
+                        <property
+                          dataType="System.String"
+                          name="JoinToReferenceColumn">ModePaiementId</property>
+                        <property
+                          dataType="System.Null"
+                          name="CopyFromReferenceColumn" />
+                      </properties>
+                    </inputColumn>
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Outputs[LKP_Match]"
+                  exclusionGroup="1"
+                  name="LKP_Match"
+                  synchronousInputId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Outputs[LKP_NoMatch]"
+                  exclusionGroup="1"
+                  name="LKP_NoMatch"
+                  synchronousInputId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Outputs[LKP_Error]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="LKP_Error"
+                  synchronousInputId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest"
+              componentClassID="Microsoft.OLEDBDestination"
+              description="OLE DB Destination"
+              name="OLE_Dest"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowset">[dbo].[Dim_ModePaiement]</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand"></property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode"
+                  typeConverter="AccessMode">3</property>
+                <property
+                  dataType="System.Boolean"
+                  name="FastLoadKeepIdentity">false</property>
+                <property
+                  dataType="System.Boolean"
+                  name="FastLoadKeepNulls">true</property>
+                <property
+                  dataType="System.String"
+                  name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                <property
+                  dataType="System.Int32"
+                  name="FastLoadMaxInsertCommitSize">2147483647</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Inputs[OLE_Dest_Input]"
+                  errorOrTruncationOperation="Insert"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="OLE_Dest_Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Inputs[OLE_Dest_Input].Columns[ModePaiementId]"
+                      cachedDataType="i4"
+                      cachedName="ModePaiementId"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[ModePaiementId]"
+                      lineageId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Output].Columns[ModePaiementId]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Inputs[OLE_Dest_Input].Columns[NomMode]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="NomMode"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[NomMode]"
+                      lineageId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Output].Columns[NomMode]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[ModePaiementId]"
+                      dataType="i4"
+                      name="ModePaiementId" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[NomMode]"
+                      dataType="wstr"
+                      length="100"
+                      name="NomMode" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[ModePaiementKey]"
+                      dataType="i4"
+                      name="ModePaiementKey" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[DateInsertion]"
+                      dataType="dbTimeStamp"
+                      name="DateInsertion" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CodeModeSysteme]"
+                      dataType="wstr"
+                      length="100"
+                      name="CodeModeSysteme" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Outputs[OLE_Dest_Error]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="OLE_Dest_Error"
+                  synchronousInputId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Inputs[OLE_Dest_Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DFT_Load_Dim_ModePaiement\OLE_Src"
+              componentClassID="Microsoft.OLEDBSource"
+              description="OLE DB Source"
+              name="OLE_Src"
+              usesDispositions="true"
+              version="7">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowset"></property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">SELECT DISTINCT ModeId AS ModePaiementId, CAST(MAX(NomMode) AS NVARCHAR(100)) AS NomMode FROM (SELECT TRY_CAST(PaymentMode_Id AS INT) AS ModeId, ISNULL(NULLIF(LTRIM(RTRIM(PaymentMethodName)),''), N'Mode ' + LTRIM(RTRIM(PaymentMode_Id))) AS NomMode FROM dbo.stg_payments_list WHERE TRY_CAST(PaymentMode_Id AS INT) IS NOT NULL UNION ALL SELECT TRY_CAST(PaymentMode_Id AS INT), N'Mode ' + LTRIM(RTRIM(PaymentMode_Id)) FROM dbo.stg_payments WHERE TRY_CAST(PaymentMode_Id AS INT) IS NOT NULL UNION ALL SELECT TRY_CAST(PaymentMode_Id AS INT), N'Mode ' + LTRIM(RTRIM(PaymentMode_Id)) FROM dbo.stg_documents WHERE TRY_CAST(PaymentMode_Id AS INT) IS NOT NULL) x GROUP BY ModeId</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommandVariable"></property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode"
+                  typeConverter="AccessMode">2</property>
+                <property
+                  dataType="System.String"
+                  name="ParameterMapping"></property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Output]"
+                  name="OLE_Src_Output">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Output].Columns[ModePaiementId]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[ModePaiementId]"
+                      lineageId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Output].Columns[ModePaiementId]"
+                      name="ModePaiementId"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Output].Columns[NomMode]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[NomMode]"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Output].Columns[NomMode]"
+                      name="NomMode"
+                      truncationRowDisposition="FailComponent" />
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[ModePaiementId]"
+                      dataType="i4"
+                      name="ModePaiementId" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[NomMode]"
+                      dataType="wstr"
+                      length="100"
+                      name="NomMode" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Error]"
+                  isErrorOut="true"
+                  name="OLE_Src_Error">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Error].Columns[ModePaiementId]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Error].Columns[ModePaiementId]"
+                      name="ModePaiementId" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Error].Columns[NomMode]"
+                      dataType="wstr"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Error].Columns[NomMode]"
+                      name="NomMode" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\DFT_Load_Dim_ModePaiement.Paths[Lkp_New_Rows]"
+              endId="Package\DFT_Load_Dim_ModePaiement\OLE_Dest.Inputs[OLE_Dest_Input]"
+              name="Lkp_New_Rows"
+              startId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Outputs[LKP_NoMatch]" />
+            <path
+              refId="Package\DFT_Load_Dim_ModePaiement.Paths[Src_to_Lkp]"
+              endId="Package\DFT_Load_Dim_ModePaiement\LKP_Check_Existing.Inputs[LKP_Input]"
+              name="Src_to_Lkp"
+              startId="Package\DFT_Load_Dim_ModePaiement\OLE_Src.Outputs[OLE_Src_Output]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\DFT_Load_Dim_Produit"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:Description="Load Dimension Dim_Produit"
+      DTS:DTSID="{B34A9483-0D6B-5626-8654-F1051E171C96}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="DFT_Load_Dim_Produit">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing"
+              componentClassID="Microsoft.Lookup"
+              description="Lookup surrogate key"
+              name="LKP_Check_Existing"
+              usesDispositions="true"
+              version="6">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CacheType"
+                  typeConverter="CacheType">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="NoMatchBehavior"
+                  typeConverter="NoMatchBehavior">1</property>
+                <property
+                  dataType="System.Int32"
+                  name="NoMatchCachePercentage">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="MaxMemoryUsage">25</property>
+                <property
+                  dataType="System.Int64"
+                  name="MaxMemoryUsage64">25</property>
+                <property
+                  dataType="System.String"
+                  name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="CodeProduit" dataType="wstr" length="100" precision="0" scale="0" codePage="0"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">SELECT CodeProduit FROM dbo.Dim_Produit</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommandParam"></property>
+                <property
+                  dataType="System.Int32"
+                  name="ConnectionType"
+                  typeConverter="ConnectionType">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="TreatDuplicateKeysAsError">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Inputs[LKP_Input]"
+                  name="LKP_Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Inputs[LKP_Input].Columns[CodeProduit]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="CodeProduit"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[CodeProduit]">
+                      <properties>
+                        <property
+                          dataType="System.String"
+                          name="JoinToReferenceColumn">CodeProduit</property>
+                        <property
+                          dataType="System.Null"
+                          name="CopyFromReferenceColumn" />
+                      </properties>
+                    </inputColumn>
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Outputs[LKP_Match]"
+                  exclusionGroup="1"
+                  name="LKP_Match"
+                  synchronousInputId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Outputs[LKP_NoMatch]"
+                  exclusionGroup="1"
+                  name="LKP_NoMatch"
+                  synchronousInputId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Outputs[LKP_Error]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="LKP_Error"
+                  synchronousInputId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DFT_Load_Dim_Produit\OLE_Dest"
+              componentClassID="Microsoft.OLEDBDestination"
+              description="OLE DB Destination"
+              name="OLE_Dest"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowset">[dbo].[Dim_Produit]</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand"></property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode"
+                  typeConverter="AccessMode">3</property>
+                <property
+                  dataType="System.Boolean"
+                  name="FastLoadKeepIdentity">false</property>
+                <property
+                  dataType="System.Boolean"
+                  name="FastLoadKeepNulls">true</property>
+                <property
+                  dataType="System.String"
+                  name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                <property
+                  dataType="System.Int32"
+                  name="FastLoadMaxInsertCommitSize">2147483647</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input]"
+                  errorOrTruncationOperation="Insert"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="OLE_Dest_Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].Columns[CodeProduit]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="CodeProduit"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CodeProduit]"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[CodeProduit]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Designation]"
+                      cachedDataType="wstr"
+                      cachedLength="500"
+                      cachedName="Designation"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Designation]"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[Designation]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Famille]"
+                      cachedDataType="wstr"
+                      cachedLength="255"
+                      cachedName="Famille"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Famille]"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[Famille]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Marque]"
+                      cachedDataType="wstr"
+                      cachedLength="255"
+                      cachedName="Marque"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Marque]"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[Marque]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].Columns[PrixAchatHT]"
+                      cachedDataType="numeric"
+                      cachedName="PrixAchatHT"
+                      cachedPrecision="18"
+                      cachedScale="3"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[PrixAchatHT]"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[PrixAchatHT]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].Columns[PrixVenteHT]"
+                      cachedDataType="numeric"
+                      cachedName="PrixVenteHT"
+                      cachedPrecision="18"
+                      cachedScale="3"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[PrixVenteHT]"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[PrixVenteHT]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].Columns[TauxTVA]"
+                      cachedDataType="numeric"
+                      cachedName="TauxTVA"
+                      cachedPrecision="18"
+                      cachedScale="2"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[TauxTVA]"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[TauxTVA]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].Columns[PrixVenteTTC]"
+                      cachedDataType="numeric"
+                      cachedName="PrixVenteTTC"
+                      cachedPrecision="18"
+                      cachedScale="3"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[PrixVenteTTC]"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[PrixVenteTTC]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Unite]"
+                      cachedDataType="wstr"
+                      cachedLength="50"
+                      cachedName="Unite"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Unite]"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[Unite]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CodeProduit]"
+                      dataType="wstr"
+                      length="100"
+                      name="CodeProduit" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Designation]"
+                      dataType="wstr"
+                      length="500"
+                      name="Designation" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Famille]"
+                      dataType="wstr"
+                      length="255"
+                      name="Famille" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Marque]"
+                      dataType="wstr"
+                      length="255"
+                      name="Marque" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[PrixAchatHT]"
+                      dataType="numeric"
+                      name="PrixAchatHT"
+                      precision="18"
+                      scale="3" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[PrixVenteHT]"
+                      dataType="numeric"
+                      name="PrixVenteHT"
+                      precision="18"
+                      scale="3" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[TauxTVA]"
+                      dataType="numeric"
+                      name="TauxTVA"
+                      precision="18"
+                      scale="2" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[PrixVenteTTC]"
+                      dataType="numeric"
+                      name="PrixVenteTTC"
+                      precision="18"
+                      scale="3" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Unite]"
+                      dataType="wstr"
+                      length="50"
+                      name="Unite" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[ProduitKey]"
+                      dataType="i4"
+                      name="ProduitKey" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[DateInsertion]"
+                      dataType="dbTimeStamp"
+                      name="DateInsertion" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[DesignationNormalisee]"
+                      dataType="wstr"
+                      length="500"
+                      name="DesignationNormalisee" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[EstCatalogue]"
+                      dataType="bool"
+                      name="EstCatalogue" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[QuantiteStock]"
+                      dataType="numeric"
+                      name="QuantiteStock"
+                      precision="18"
+                      scale="3" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[QuantiteAlerte]"
+                      dataType="numeric"
+                      name="QuantiteAlerte"
+                      precision="18"
+                      scale="3" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Outputs[OLE_Dest_Error]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="OLE_Dest_Error"
+                  synchronousInputId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DFT_Load_Dim_Produit\OLE_Src"
+              componentClassID="Microsoft.OLEDBSource"
+              description="OLE DB Source"
+              name="OLE_Src"
+              usesDispositions="true"
+              version="7">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowset"></property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">;WITH p AS (SELECT CAST(LTRIM(RTRIM(Code)) AS NVARCHAR(100)) AS CodeProduit, COALESCE(NULLIF(LTRIM(RTRIM(D_signation)),''), NULLIF(LTRIM(RTRIM(Libell)),''), N'Produit sans nom') AS Designation, ISNULL(NULLIF(LTRIM(RTRIM(Famille)),''),N'Non classé') AS Famille, ISNULL(NULLIF(LTRIM(RTRIM(Marque)),''),N'Sans marque') AS Marque, TRY_CAST(REPLACE(Prix_d_achat_HT,',','.') AS DECIMAL(18,3)) AS PrixAchatHT, TRY_CAST(REPLACE(Prix_de_vente_HT,',','.') AS DECIMAL(18,3)) AS PrixVenteHT, TRY_CAST(REPLACE(Tva,',','.') AS DECIMAL(18,2)) AS TauxTVA, TRY_CAST(REPLACE(Prix_de_vente_TTC,',','.') AS DECIMAL(18,3)) AS PrixVenteTTC, CAST(ISNULL(NULLIF(LTRIM(RTRIM(Unit)),''),N'Unité') AS NVARCHAR(50)) AS Unite, ROW_NUMBER() OVER (PARTITION BY LTRIM(RTRIM(Code)) ORDER BY Code) AS rn FROM dbo.stg_produits WHERE NULLIF(LTRIM(RTRIM(Code)),'') IS NOT NULL) SELECT CodeProduit, Designation, Famille, Marque, PrixAchatHT, PrixVenteHT, TauxTVA, PrixVenteTTC, Unite FROM p WHERE rn = 1</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommandVariable"></property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode"
+                  typeConverter="AccessMode">2</property>
+                <property
+                  dataType="System.String"
+                  name="ParameterMapping"></property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_Produit\OLE_Src.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output]"
+                  name="OLE_Src_Output">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[CodeProduit]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[CodeProduit]"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[CodeProduit]"
+                      name="CodeProduit"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[Designation]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Designation]"
+                      length="500"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[Designation]"
+                      name="Designation"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[Famille]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Famille]"
+                      length="255"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[Famille]"
+                      name="Famille"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[Marque]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Marque]"
+                      length="255"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[Marque]"
+                      name="Marque"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[PrixAchatHT]"
+                      dataType="numeric"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[PrixAchatHT]"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[PrixAchatHT]"
+                      name="PrixAchatHT"
+                      precision="18"
+                      scale="3"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[PrixVenteHT]"
+                      dataType="numeric"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[PrixVenteHT]"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[PrixVenteHT]"
+                      name="PrixVenteHT"
+                      precision="18"
+                      scale="3"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[TauxTVA]"
+                      dataType="numeric"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[TauxTVA]"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[TauxTVA]"
+                      name="TauxTVA"
+                      precision="18"
+                      scale="2"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[PrixVenteTTC]"
+                      dataType="numeric"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[PrixVenteTTC]"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[PrixVenteTTC]"
+                      name="PrixVenteTTC"
+                      precision="18"
+                      scale="3"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[Unite]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Unite]"
+                      length="50"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].Columns[Unite]"
+                      name="Unite"
+                      truncationRowDisposition="FailComponent" />
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[CodeProduit]"
+                      dataType="wstr"
+                      length="100"
+                      name="CodeProduit" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Designation]"
+                      dataType="wstr"
+                      length="500"
+                      name="Designation" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Famille]"
+                      dataType="wstr"
+                      length="255"
+                      name="Famille" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Marque]"
+                      dataType="wstr"
+                      length="255"
+                      name="Marque" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[PrixAchatHT]"
+                      dataType="numeric"
+                      name="PrixAchatHT"
+                      precision="18"
+                      scale="3" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[PrixVenteHT]"
+                      dataType="numeric"
+                      name="PrixVenteHT"
+                      precision="18"
+                      scale="3" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[TauxTVA]"
+                      dataType="numeric"
+                      name="TauxTVA"
+                      precision="18"
+                      scale="2" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[PrixVenteTTC]"
+                      dataType="numeric"
+                      name="PrixVenteTTC"
+                      precision="18"
+                      scale="3" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Unite]"
+                      dataType="wstr"
+                      length="50"
+                      name="Unite" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error]"
+                  isErrorOut="true"
+                  name="OLE_Src_Error">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[CodeProduit]"
+                      dataType="wstr"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[CodeProduit]"
+                      name="CodeProduit" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[Designation]"
+                      dataType="wstr"
+                      length="500"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[Designation]"
+                      name="Designation" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[Famille]"
+                      dataType="wstr"
+                      length="255"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[Famille]"
+                      name="Famille" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[Marque]"
+                      dataType="wstr"
+                      length="255"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[Marque]"
+                      name="Marque" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[PrixAchatHT]"
+                      dataType="numeric"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[PrixAchatHT]"
+                      name="PrixAchatHT"
+                      precision="18"
+                      scale="3" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[PrixVenteHT]"
+                      dataType="numeric"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[PrixVenteHT]"
+                      name="PrixVenteHT"
+                      precision="18"
+                      scale="3" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[TauxTVA]"
+                      dataType="numeric"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[TauxTVA]"
+                      name="TauxTVA"
+                      precision="18"
+                      scale="2" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[PrixVenteTTC]"
+                      dataType="numeric"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[PrixVenteTTC]"
+                      name="PrixVenteTTC"
+                      precision="18"
+                      scale="3" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[Unite]"
+                      dataType="wstr"
+                      length="50"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[Unite]"
+                      name="Unite" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\DFT_Load_Dim_Produit.Paths[Lkp_New_Rows]"
+              endId="Package\DFT_Load_Dim_Produit\OLE_Dest.Inputs[OLE_Dest_Input]"
+              name="Lkp_New_Rows"
+              startId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Outputs[LKP_NoMatch]" />
+            <path
+              refId="Package\DFT_Load_Dim_Produit.Paths[Src_to_Lkp]"
+              endId="Package\DFT_Load_Dim_Produit\LKP_Check_Existing.Inputs[LKP_Input]"
+              name="Src_to_Lkp"
+              startId="Package\DFT_Load_Dim_Produit\OLE_Src.Outputs[OLE_Src_Output]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\DFT_Load_Dim_Region"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:Description="Load Dimension Dim_Region"
+      DTS:DTSID="{7ADC1D01-EB63-5C47-BB0A-BB3F952896B0}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="DFT_Load_Dim_Region">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\DFT_Load_Dim_Region\LKP_Check_Existing"
+              componentClassID="Microsoft.Lookup"
+              description="Lookup surrogate key"
+              name="LKP_Check_Existing"
+              usesDispositions="true"
+              version="6">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CacheType"
+                  typeConverter="CacheType">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="NoMatchBehavior"
+                  typeConverter="NoMatchBehavior">1</property>
+                <property
+                  dataType="System.Int32"
+                  name="NoMatchCachePercentage">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="MaxMemoryUsage">25</property>
+                <property
+                  dataType="System.Int64"
+                  name="MaxMemoryUsage64">25</property>
+                <property
+                  dataType="System.String"
+                  name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="RegionKey" dataType="i4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">SELECT RegionKey FROM dbo.Dim_Region</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommandParam"></property>
+                <property
+                  dataType="System.Int32"
+                  name="ConnectionType"
+                  typeConverter="ConnectionType">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="TreatDuplicateKeysAsError">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Inputs[LKP_Input]"
+                  name="LKP_Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Inputs[LKP_Input].Columns[RegionKey]"
+                      cachedDataType="i4"
+                      cachedName="RegionKey"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[RegionKey]">
+                      <properties>
+                        <property
+                          dataType="System.String"
+                          name="JoinToReferenceColumn">RegionKey</property>
+                        <property
+                          dataType="System.Null"
+                          name="CopyFromReferenceColumn" />
+                      </properties>
+                    </inputColumn>
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Outputs[LKP_Match]"
+                  exclusionGroup="1"
+                  name="LKP_Match"
+                  synchronousInputId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Outputs[LKP_NoMatch]"
+                  exclusionGroup="1"
+                  name="LKP_NoMatch"
+                  synchronousInputId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Outputs[LKP_Error]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="LKP_Error"
+                  synchronousInputId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DFT_Load_Dim_Region\OLE_Dest"
+              componentClassID="Microsoft.OLEDBDestination"
+              description="OLE DB Destination"
+              name="OLE_Dest"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowset">[dbo].[Dim_Region]</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand"></property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode"
+                  typeConverter="AccessMode">3</property>
+                <property
+                  dataType="System.Boolean"
+                  name="FastLoadKeepIdentity">false</property>
+                <property
+                  dataType="System.Boolean"
+                  name="FastLoadKeepNulls">true</property>
+                <property
+                  dataType="System.String"
+                  name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                <property
+                  dataType="System.Int32"
+                  name="FastLoadMaxInsertCommitSize">2147483647</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_Region\OLE_Dest.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input]"
+                  errorOrTruncationOperation="Insert"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="OLE_Dest_Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].Columns[RegionKey]"
+                      cachedDataType="i4"
+                      cachedName="RegionKey"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[RegionKey]"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[RegionKey]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Ville]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="Ville"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Ville]"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Ville]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].Columns[CodeDepartement]"
+                      cachedDataType="wstr"
+                      cachedLength="3"
+                      cachedName="CodeDepartement"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CodeDepartement]"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[CodeDepartement]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Departement]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="Departement"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Departement]"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Departement]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Region]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="Region"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Region]"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Region]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Pays]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="Pays"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Pays]"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Pays]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Latitude]"
+                      cachedDataType="numeric"
+                      cachedName="Latitude"
+                      cachedPrecision="9"
+                      cachedScale="4"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Latitude]"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Latitude]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Longitude]"
+                      cachedDataType="numeric"
+                      cachedName="Longitude"
+                      cachedPrecision="9"
+                      cachedScale="4"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Longitude]"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Longitude]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].Columns[HasClients]"
+                      cachedDataType="bool"
+                      cachedName="HasClients"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[HasClients]"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[HasClients]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[RegionKey]"
+                      dataType="i4"
+                      name="RegionKey" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Ville]"
+                      dataType="wstr"
+                      length="100"
+                      name="Ville" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CodeDepartement]"
+                      dataType="wstr"
+                      length="3"
+                      name="CodeDepartement" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Departement]"
+                      dataType="wstr"
+                      length="100"
+                      name="Departement" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Region]"
+                      dataType="wstr"
+                      length="100"
+                      name="Region" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Pays]"
+                      dataType="wstr"
+                      length="100"
+                      name="Pays" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Latitude]"
+                      dataType="numeric"
+                      name="Latitude"
+                      precision="9"
+                      scale="4" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Longitude]"
+                      dataType="numeric"
+                      name="Longitude"
+                      precision="9"
+                      scale="4" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[HasClients]"
+                      dataType="bool"
+                      name="HasClients" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_Region\OLE_Dest.Outputs[OLE_Dest_Error]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="OLE_Dest_Error"
+                  synchronousInputId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DFT_Load_Dim_Region\OLE_Src"
+              componentClassID="Microsoft.OLEDBSource"
+              description="OLE DB Source"
+              name="OLE_Src"
+              usesDispositions="true"
+              version="7">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowset"></property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">SELECT RegionKey, CAST(LTRIM(RTRIM(Ville)) AS NVARCHAR(100)) AS Ville, CAST(LTRIM(RTRIM(CodeDepartement)) AS NVARCHAR(3)) AS CodeDepartement, CAST(LTRIM(RTRIM(Departement)) AS NVARCHAR(100)) AS Departement, CAST(LTRIM(RTRIM(Region)) AS NVARCHAR(100)) AS Region, CAST(LTRIM(RTRIM(Pays)) AS NVARCHAR(100)) AS Pays, Latitude, Longitude, HasClients FROM dbo.stg_region WHERE RegionKey IS NOT NULL</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommandVariable"></property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode"
+                  typeConverter="AccessMode">2</property>
+                <property
+                  dataType="System.String"
+                  name="ParameterMapping"></property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_Region\OLE_Src.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output]"
+                  name="OLE_Src_Output">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[RegionKey]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[RegionKey]"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[RegionKey]"
+                      name="RegionKey"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Ville]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Ville]"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Ville]"
+                      name="Ville"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[CodeDepartement]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[CodeDepartement]"
+                      length="3"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[CodeDepartement]"
+                      name="CodeDepartement"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Departement]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Departement]"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Departement]"
+                      name="Departement"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Region]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Region]"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Region]"
+                      name="Region"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Pays]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Pays]"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Pays]"
+                      name="Pays"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Latitude]"
+                      dataType="numeric"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Latitude]"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Latitude]"
+                      name="Latitude"
+                      precision="9"
+                      scale="4"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Longitude]"
+                      dataType="numeric"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Longitude]"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[Longitude]"
+                      name="Longitude"
+                      precision="9"
+                      scale="4"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[HasClients]"
+                      dataType="bool"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[HasClients]"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].Columns[HasClients]"
+                      name="HasClients"
+                      truncationRowDisposition="FailComponent" />
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[RegionKey]"
+                      dataType="i4"
+                      name="RegionKey" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Ville]"
+                      dataType="wstr"
+                      length="100"
+                      name="Ville" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[CodeDepartement]"
+                      dataType="wstr"
+                      length="3"
+                      name="CodeDepartement" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Departement]"
+                      dataType="wstr"
+                      length="100"
+                      name="Departement" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Region]"
+                      dataType="wstr"
+                      length="100"
+                      name="Region" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Pays]"
+                      dataType="wstr"
+                      length="100"
+                      name="Pays" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Latitude]"
+                      dataType="numeric"
+                      name="Latitude"
+                      precision="9"
+                      scale="4" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Longitude]"
+                      dataType="numeric"
+                      name="Longitude"
+                      precision="9"
+                      scale="4" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[HasClients]"
+                      dataType="bool"
+                      name="HasClients" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error]"
+                  isErrorOut="true"
+                  name="OLE_Src_Error">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[RegionKey]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[RegionKey]"
+                      name="RegionKey" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[Ville]"
+                      dataType="wstr"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[Ville]"
+                      name="Ville" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[CodeDepartement]"
+                      dataType="wstr"
+                      length="3"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[CodeDepartement]"
+                      name="CodeDepartement" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[Departement]"
+                      dataType="wstr"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[Departement]"
+                      name="Departement" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[Region]"
+                      dataType="wstr"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[Region]"
+                      name="Region" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[Pays]"
+                      dataType="wstr"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[Pays]"
+                      name="Pays" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[Latitude]"
+                      dataType="numeric"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[Latitude]"
+                      name="Latitude"
+                      precision="9"
+                      scale="4" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[Longitude]"
+                      dataType="numeric"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[Longitude]"
+                      name="Longitude"
+                      precision="9"
+                      scale="4" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[HasClients]"
+                      dataType="bool"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[HasClients]"
+                      name="HasClients" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\DFT_Load_Dim_Region.Paths[Lkp_New_Rows]"
+              endId="Package\DFT_Load_Dim_Region\OLE_Dest.Inputs[OLE_Dest_Input]"
+              name="Lkp_New_Rows"
+              startId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Outputs[LKP_NoMatch]" />
+            <path
+              refId="Package\DFT_Load_Dim_Region.Paths[Src_to_Lkp]"
+              endId="Package\DFT_Load_Dim_Region\LKP_Check_Existing.Inputs[LKP_Input]"
+              name="Src_to_Lkp"
+              startId="Package\DFT_Load_Dim_Region\OLE_Src.Outputs[OLE_Src_Output]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\DFT_Load_Dim_TypeDocument"
+      DTS:CreationName="Microsoft.Pipeline"
+      DTS:Description="Load Dimension Dim_TypeDocument"
+      DTS:DTSID="{D8572EB0-E0D3-5933-A5F2-73E5D43F5612}"
+      DTS:ExecutableType="Microsoft.Pipeline"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="DFT_Load_Dim_TypeDocument">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline
+          version="1">
+          <components>
+            <component
+              refId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing"
+              componentClassID="Microsoft.Lookup"
+              description="Lookup surrogate key"
+              name="LKP_Check_Existing"
+              usesDispositions="true"
+              version="6">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CacheType"
+                  typeConverter="CacheType">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="NoMatchBehavior"
+                  typeConverter="NoMatchBehavior">1</property>
+                <property
+                  dataType="System.Int32"
+                  name="NoMatchCachePercentage">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="MaxMemoryUsage">25</property>
+                <property
+                  dataType="System.Int64"
+                  name="MaxMemoryUsage64">25</property>
+                <property
+                  dataType="System.String"
+                  name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="TypeDocId" dataType="i4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">SELECT TypeDocId FROM dbo.Dim_TypeDocument</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommandParam"></property>
+                <property
+                  dataType="System.Int32"
+                  name="ConnectionType"
+                  typeConverter="ConnectionType">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="TreatDuplicateKeysAsError">0</property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Inputs[LKP_Input]"
+                  name="LKP_Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Inputs[LKP_Input].Columns[TypeDocId]"
+                      cachedDataType="i4"
+                      cachedName="TypeDocId"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[TypeDocId]">
+                      <properties>
+                        <property
+                          dataType="System.String"
+                          name="JoinToReferenceColumn">TypeDocId</property>
+                        <property
+                          dataType="System.Null"
+                          name="CopyFromReferenceColumn" />
+                      </properties>
+                    </inputColumn>
+                  </inputColumns>
+                  <externalMetadataColumns />
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Outputs[LKP_Match]"
+                  exclusionGroup="1"
+                  name="LKP_Match"
+                  synchronousInputId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Outputs[LKP_NoMatch]"
+                  exclusionGroup="1"
+                  name="LKP_NoMatch"
+                  synchronousInputId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <externalMetadataColumns />
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Outputs[LKP_Error]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="LKP_Error"
+                  synchronousInputId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Inputs[LKP_Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Outputs[LKP_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest"
+              componentClassID="Microsoft.OLEDBDestination"
+              description="OLE DB Destination"
+              name="OLE_Dest"
+              usesDispositions="true"
+              version="4">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowset">[dbo].[Dim_TypeDocument]</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand"></property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode"
+                  typeConverter="AccessMode">3</property>
+                <property
+                  dataType="System.Boolean"
+                  name="FastLoadKeepIdentity">false</property>
+                <property
+                  dataType="System.Boolean"
+                  name="FastLoadKeepNulls">true</property>
+                <property
+                  dataType="System.String"
+                  name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+                <property
+                  dataType="System.Int32"
+                  name="FastLoadMaxInsertCommitSize">2147483647</property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <inputs>
+                <input
+                  refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input]"
+                  errorOrTruncationOperation="Insert"
+                  errorRowDisposition="FailComponent"
+                  hasSideEffects="true"
+                  name="OLE_Dest_Input">
+                  <inputColumns>
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].Columns[TypeDocId]"
+                      cachedDataType="i4"
+                      cachedName="TypeDocId"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[TypeDocId]"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[TypeDocId]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].Columns[NomType]"
+                      cachedDataType="wstr"
+                      cachedLength="100"
+                      cachedName="NomType"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[NomType]"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[NomType]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].Columns[Libelle]"
+                      cachedDataType="wstr"
+                      cachedLength="255"
+                      cachedName="Libelle"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Libelle]"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[Libelle]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].Columns[EstVente]"
+                      cachedDataType="bool"
+                      cachedName="EstVente"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[EstVente]"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[EstVente]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].Columns[EstPayable]"
+                      cachedDataType="bool"
+                      cachedName="EstPayable"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[EstPayable]"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[EstPayable]" />
+                    <inputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].Columns[EstRemboursement]"
+                      cachedDataType="bool"
+                      cachedName="EstRemboursement"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[EstRemboursement]"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[EstRemboursement]" />
+                  </inputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[TypeDocId]"
+                      dataType="i4"
+                      name="TypeDocId" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[NomType]"
+                      dataType="wstr"
+                      length="100"
+                      name="NomType" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[Libelle]"
+                      dataType="wstr"
+                      length="255"
+                      name="Libelle" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[EstVente]"
+                      dataType="bool"
+                      name="EstVente" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[EstPayable]"
+                      dataType="bool"
+                      name="EstPayable" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[EstRemboursement]"
+                      dataType="bool"
+                      name="EstRemboursement" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[TypeDocKey]"
+                      dataType="i4"
+                      name="TypeDocKey" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[DateInsertion]"
+                      dataType="dbTimeStamp"
+                      name="DateInsertion" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input].ExternalColumns[CategorieDocument]"
+                      dataType="wstr"
+                      length="50"
+                      name="CategorieDocument" />
+                  </externalMetadataColumns>
+                </input>
+              </inputs>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Outputs[OLE_Dest_Error]"
+                  exclusionGroup="1"
+                  isErrorOut="true"
+                  name="OLE_Dest_Error"
+                  synchronousInputId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input]">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Outputs[OLE_Dest_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+            <component
+              refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src"
+              componentClassID="Microsoft.OLEDBSource"
+              description="OLE DB Source"
+              name="OLE_Src"
+              usesDispositions="true"
+              version="7">
+              <properties>
+                <property
+                  dataType="System.Int32"
+                  name="CommandTimeout">0</property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowset"></property>
+                <property
+                  dataType="System.String"
+                  name="OpenRowsetVariable"></property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommand">SELECT Id AS TypeDocId, CAST(LTRIM(RTRIM(Name)) AS NVARCHAR(100)) AS NomType, LTRIM(RTRIM(Label)) AS Libelle, CAST(CASE WHEN UPPER(LTRIM(RTRIM(IsSellType))) IN ('VRAI','1','TRUE') THEN 1 ELSE 0 END AS BIT) AS EstVente, CAST(CASE WHEN UPPER(LTRIM(RTRIM(IsPayable))) IN ('VRAI','1','TRUE') THEN 1 ELSE 0 END AS BIT) AS EstPayable, CAST(CASE WHEN UPPER(LTRIM(RTRIM(IsRefund))) IN ('VRAI','1','TRUE') THEN 1 ELSE 0 END AS BIT) AS EstRemboursement FROM dbo.stg_document_types WHERE Id IS NOT NULL</property>
+                <property
+                  dataType="System.String"
+                  name="SqlCommandVariable"></property>
+                <property
+                  dataType="System.Int32"
+                  name="DefaultCodePage">1252</property>
+                <property
+                  dataType="System.Boolean"
+                  name="AlwaysUseDefaultCodePage">false</property>
+                <property
+                  dataType="System.Int32"
+                  name="AccessMode"
+                  typeConverter="AccessMode">2</property>
+                <property
+                  dataType="System.String"
+                  name="ParameterMapping"></property>
+              </properties>
+              <connections>
+                <connection
+                  refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Connections[OleDbConnection]"
+                  connectionManagerID="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  connectionManagerRefId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+                  name="OleDbConnection" />
+              </connections>
+              <outputs>
+                <output
+                  refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output]"
+                  name="OLE_Src_Output">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[TypeDocId]"
+                      dataType="i4"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[TypeDocId]"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[TypeDocId]"
+                      name="TypeDocId"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[NomType]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[NomType]"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[NomType]"
+                      name="NomType"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[Libelle]"
+                      dataType="wstr"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Libelle]"
+                      length="255"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[Libelle]"
+                      name="Libelle"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[EstVente]"
+                      dataType="bool"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[EstVente]"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[EstVente]"
+                      name="EstVente"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[EstPayable]"
+                      dataType="bool"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[EstPayable]"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[EstPayable]"
+                      name="EstPayable"
+                      truncationRowDisposition="FailComponent" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[EstRemboursement]"
+                      dataType="bool"
+                      errorOrTruncationOperation="Conversion"
+                      errorRowDisposition="FailComponent"
+                      externalMetadataColumnId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[EstRemboursement]"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].Columns[EstRemboursement]"
+                      name="EstRemboursement"
+                      truncationRowDisposition="FailComponent" />
+                  </outputColumns>
+                  <externalMetadataColumns
+                    isUsed="True">
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[TypeDocId]"
+                      dataType="i4"
+                      name="TypeDocId" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[NomType]"
+                      dataType="wstr"
+                      length="100"
+                      name="NomType" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[Libelle]"
+                      dataType="wstr"
+                      length="255"
+                      name="Libelle" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[EstVente]"
+                      dataType="bool"
+                      name="EstVente" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[EstPayable]"
+                      dataType="bool"
+                      name="EstPayable" />
+                    <externalMetadataColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output].ExternalColumns[EstRemboursement]"
+                      dataType="bool"
+                      name="EstRemboursement" />
+                  </externalMetadataColumns>
+                </output>
+                <output
+                  refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error]"
+                  isErrorOut="true"
+                  name="OLE_Src_Error">
+                  <outputColumns>
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[TypeDocId]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[TypeDocId]"
+                      name="TypeDocId" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[NomType]"
+                      dataType="wstr"
+                      length="100"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[NomType]"
+                      name="NomType" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[Libelle]"
+                      dataType="wstr"
+                      length="255"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[Libelle]"
+                      name="Libelle" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[EstVente]"
+                      dataType="bool"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[EstVente]"
+                      name="EstVente" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[EstPayable]"
+                      dataType="bool"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[EstPayable]"
+                      name="EstPayable" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[EstRemboursement]"
+                      dataType="bool"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[EstRemboursement]"
+                      name="EstRemboursement" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorCode]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorCode]"
+                      name="ErrorCode"
+                      specialFlags="1" />
+                    <outputColumn
+                      refId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorColumn]"
+                      dataType="i4"
+                      lineageId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Error].Columns[ErrorColumn]"
+                      name="ErrorColumn"
+                      specialFlags="2" />
+                  </outputColumns>
+                  <externalMetadataColumns />
+                </output>
+              </outputs>
+            </component>
+          </components>
+          <paths>
+            <path
+              refId="Package\DFT_Load_Dim_TypeDocument.Paths[Lkp_New_Rows]"
+              endId="Package\DFT_Load_Dim_TypeDocument\OLE_Dest.Inputs[OLE_Dest_Input]"
+              name="Lkp_New_Rows"
+              startId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Outputs[LKP_NoMatch]" />
+            <path
+              refId="Package\DFT_Load_Dim_TypeDocument.Paths[Src_to_Lkp]"
+              endId="Package\DFT_Load_Dim_TypeDocument\LKP_Check_Existing.Inputs[LKP_Input]"
+              name="Src_to_Lkp"
+              startId="Package\DFT_Load_Dim_TypeDocument\OLE_Src.Outputs[OLE_Src_Output]" />
+          </paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\SQL_Clear_Facts_Before_Dim"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{87A387CD-9BB2-5BA9-8E3B-AFC6B220D996}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="SQL_Clear_Facts_Before_Dim"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022;"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{8F006384-66CD-4F8A-8386-019FFC92997C}"
+          SQLTask:SqlStatementSource="DELETE FROM dbo.Fact_Ventes_Details; DELETE FROM dbo.Fact_Reglements_Tresorerie; DELETE FROM dbo.Fact_Paiements;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\SQL_Enrich_Dimensions_After_SSIS"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{2663D4C6-4122-5E13-AA16-A08A3F398969}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="SQL_Enrich_Dimensions_After_SSIS"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022;"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{8F006384-66CD-4F8A-8386-019FFC92997C}"
+          SQLTask:SqlStatementSource="EXEC dbo.sp_Enrich_Dimensions_After_SSIS;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_DFT_Load_Dim_Caisse]"
+      DTS:CreationName=""
+      DTS:DTSID="{74EC67E6-E374-5BD7-B8BF-7C2FC429A683}"
+      DTS:From="Package\SQL_Clear_Facts_Before_Dim"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_DFT_Load_Dim_Caisse"
+      DTS:To="Package\DFT_Load_Dim_Caisse" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_DFT_Load_Dim_Client]"
+      DTS:CreationName=""
+      DTS:DTSID="{AB443EBC-0776-5E69-801F-9F4272FCFAAD}"
+      DTS:From="Package\SQL_Clear_Facts_Before_Dim"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_DFT_Load_Dim_Client"
+      DTS:To="Package\DFT_Load_Dim_Client" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_DFT_Load_Dim_ModePaiement]"
+      DTS:CreationName=""
+      DTS:DTSID="{17E2C327-9276-5CFA-BE3C-3D9438D1B070}"
+      DTS:From="Package\SQL_Clear_Facts_Before_Dim"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_DFT_Load_Dim_ModePaiement"
+      DTS:To="Package\DFT_Load_Dim_ModePaiement" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_DFT_Load_Dim_Produit]"
+      DTS:CreationName=""
+      DTS:DTSID="{2AA30251-1FAF-5102-B1EB-AAFF95E0E72F}"
+      DTS:From="Package\SQL_Clear_Facts_Before_Dim"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_DFT_Load_Dim_Produit"
+      DTS:To="Package\DFT_Load_Dim_Produit" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_DFT_Load_Dim_Region]"
+      DTS:CreationName=""
+      DTS:DTSID="{31C71AE2-051B-51B9-9A34-6EAB58A764D4}"
+      DTS:From="Package\SQL_Clear_Facts_Before_Dim"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_DFT_Load_Dim_Region"
+      DTS:To="Package\DFT_Load_Dim_Region" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_DFT_Load_Dim_TypeDocument]"
+      DTS:CreationName=""
+      DTS:DTSID="{5C2B01E6-3A5F-5FC5-B8E7-10BB61866390}"
+      DTS:From="Package\SQL_Clear_Facts_Before_Dim"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_DFT_Load_Dim_TypeDocument"
+      DTS:To="Package\DFT_Load_Dim_TypeDocument" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_enr_DFT_Load_Dim_Caisse]"
+      DTS:CreationName=""
+      DTS:DTSID="{B4DFEF39-FEE9-5403-A929-C4635B530103}"
+      DTS:From="Package\DFT_Load_Dim_Caisse"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_enr_DFT_Load_Dim_Caisse"
+      DTS:To="Package\SQL_Enrich_Dimensions_After_SSIS" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_enr_DFT_Load_Dim_Client]"
+      DTS:CreationName=""
+      DTS:DTSID="{7A3FA1F0-4B21-52B8-ACB0-6373997178F2}"
+      DTS:From="Package\DFT_Load_Dim_Client"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_enr_DFT_Load_Dim_Client"
+      DTS:To="Package\SQL_Enrich_Dimensions_After_SSIS" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_enr_DFT_Load_Dim_ModePaiement]"
+      DTS:CreationName=""
+      DTS:DTSID="{48352BF8-58DB-5685-94BD-B0F220D959DC}"
+      DTS:From="Package\DFT_Load_Dim_ModePaiement"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_enr_DFT_Load_Dim_ModePaiement"
+      DTS:To="Package\SQL_Enrich_Dimensions_After_SSIS" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_enr_DFT_Load_Dim_Produit]"
+      DTS:CreationName=""
+      DTS:DTSID="{A34FFBC9-6F44-58DE-B4B2-544117800EC2}"
+      DTS:From="Package\DFT_Load_Dim_Produit"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_enr_DFT_Load_Dim_Produit"
+      DTS:To="Package\SQL_Enrich_Dimensions_After_SSIS" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_enr_DFT_Load_Dim_Region]"
+      DTS:CreationName=""
+      DTS:DTSID="{EFDF92D0-2373-5DAD-B33E-44C1735031E6}"
+      DTS:From="Package\DFT_Load_Dim_Region"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_enr_DFT_Load_Dim_Region"
+      DTS:To="Package\SQL_Enrich_Dimensions_After_SSIS" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_enr_DFT_Load_Dim_TypeDocument]"
+      DTS:CreationName=""
+      DTS:DTSID="{69F21639-BA71-5B6F-9D34-F60E6BEC2280}"
+      DTS:From="Package\DFT_Load_Dim_TypeDocument"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_enr_DFT_Load_Dim_TypeDocument"
+      DTS:To="Package\SQL_Enrich_Dimensions_After_SSIS" />
+  </DTS:PrecedenceConstraints>
+</DTS:Executable>

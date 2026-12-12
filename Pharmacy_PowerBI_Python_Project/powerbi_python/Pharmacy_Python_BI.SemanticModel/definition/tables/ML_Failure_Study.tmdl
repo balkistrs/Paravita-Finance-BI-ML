@@ -1,0 +1,57 @@
+table ML_Failure_Study
+	lineageTag: 900761ae-dd9a-4c6d-9207-332add90b0f8
+
+	column section
+		dataType: string
+		lineageTag: c13ba51a-6a09-4283-875e-4f03f3ed3572
+		summarizeBy: none
+		sourceColumn: section
+
+	column label
+		dataType: string
+		lineageTag: 19dfacdd-551d-4391-a07c-275a51a632a3
+		summarizeBy: none
+		sourceColumn: label
+
+	column m1
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: c32cbb45-6352-4bd6-a7ce-e771e861ac15
+		summarizeBy: none
+		sourceColumn: m1
+
+	column m2
+		dataType: int64
+		formatString: 0
+		lineageTag: ab174d4d-e6f3-4b00-b036-f670c1388138
+		summarizeBy: none
+		sourceColumn: m2
+
+	column m3
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 062c8bd9-31ff-46d6-90bb-fa49584bce71
+		summarizeBy: none
+		sourceColumn: m3
+
+	partition ML_Failure_Study = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [section = text, label = text, m1 = number, m2 = Int64.Type, m3 = number], {
+				        {"Axes", "Concentration Client Pareto", 24.5, 25, 98.0},
+				        {"Axes", "Recouvrement & Liquidité", 17.8, 25, 71.2},
+				        {"Axes", "Érosion Marge & Vente à Perte", 6.2, 25, 24.8},
+				        {"Axes", "Anomalies & Contrôle Trésorerie", 10.1, 25, 40.4},
+				        {"Stress", "-0%", 185157.61, 3, 24.9},
+				        {"Stress", "-5%", 147943.24, 10, 20.9},
+				        {"Stress", "-10%", 110728.87, 12, 16.5},
+				        {"Stress", "-15%", 73514.5, 17, 11.6},
+				        {"Stress", "-20%", 36300.13, 50, 6.1},
+				        {"Stress", "-25%", -914.24, 1517, -0.2},
+				        {"Stress", "-30%", -38128.61, 2765, -7.3},
+				        {"Audit", "Marge Négative", 20.0, 122, 0.0},
+				        {"Audit", "Isolation Forest", 258.0, 222, 1.13}
+				    })
+				in
+				    Source

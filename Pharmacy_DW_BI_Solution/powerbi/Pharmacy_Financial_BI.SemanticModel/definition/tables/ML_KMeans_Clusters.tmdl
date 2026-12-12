@@ -1,0 +1,73 @@
+table ML_KMeans_Clusters
+	lineageTag: 6302b6ef-bbc4-55d6-9de9-319438e0df53
+
+	column ClusterLabel
+		dataType: string
+		lineageTag: e6beba7c-2a33-572c-b75e-6caa832f0108
+		summarizeBy: none
+		sourceColumn: ClusterLabel
+		sortByColumn: SortOrder
+
+	column Profil
+		dataType: string
+		lineageTag: 42379669-2805-5e0c-b3c6-ebb91f2ef83f
+		summarizeBy: none
+		sourceColumn: Profil
+
+	column NbDocs
+		dataType: int64
+		formatString: #,##0
+		lineageTag: e3069b51-b904-5e4b-a1a5-3cf334ed6c7d
+		summarizeBy: sum
+		sourceColumn: NbDocs
+
+	column PctDocs
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 15dbd9df-93b4-5e3e-8bef-a91c82cb0545
+		summarizeBy: sum
+		sourceColumn: PctDocs
+
+	column AvgTotalHt
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 3ae5e983-eb9a-5873-9df5-b95a783e7306
+		summarizeBy: average
+		sourceColumn: AvgTotalHt
+
+	column TauxTvaPct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 3b76b914-d293-5c47-8c16-e068def77d86
+		summarizeBy: average
+		sourceColumn: TauxTvaPct
+
+	column Timbre
+		dataType: double
+		formatString: 0.00
+		lineageTag: 042062e9-56a3-554b-a798-01983d8834a6
+		summarizeBy: average
+		sourceColumn: Timbre
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 07f28c91-2620-5e42-af8f-1ee702e7fe47
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition ML_KMeans_Clusters = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [ClusterLabel = text, Profil = text, NbDocs = Int64.Type, PctDocs = number, AvgTotalHt = number, TauxTvaPct = number, Timbre = number, SortOrder = Int64.Type], {
+				        {"Cluster 3 (31.7%)", "Petits tickets comptoir", 3960, 0.317, 28.69, 18.86, 0.0, 1},
+				        {"Cluster 2 (23.5%)", "Ventes apres-midi", 2926, 0.235, 54.33, 17.97, 0.0, 2},
+				        {"Cluster 4 (21.6%)", "Tickets matin jeudi", 2692, 0.216, 111.57, 18.62, 0.0, 3},
+				        {"Cluster 0 (17.3%)", "Paniers moyens", 2157, 0.173, 261.75, 17.06, 0.01, 4},
+				        {"Cluster 1 (5.9%)", "Grosses factures timbrees", 742, 0.059, 1628.93, 17.37, 1.0, 5}
+				    })
+				in
+				    Source
+

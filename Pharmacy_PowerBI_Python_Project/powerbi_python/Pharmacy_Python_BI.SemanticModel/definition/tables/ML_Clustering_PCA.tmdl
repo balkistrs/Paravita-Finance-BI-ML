@@ -1,0 +1,66 @@
+table ML_Clustering_PCA
+	lineageTag: f158df7b-07da-4f32-b98a-acdb5f0157e7
+
+	column kind
+		dataType: string
+		lineageTag: 525499ba-1972-4dac-952e-cde9cdf38e7d
+		summarizeBy: none
+		sourceColumn: kind
+
+	column label
+		dataType: string
+		lineageTag: dba5ca84-00de-4886-a050-42a4036c4196
+		summarizeBy: none
+		sourceColumn: label
+
+	column x_val
+		dataType: int64
+		formatString: 0
+		lineageTag: 1d6ccd84-40ed-4b81-96d1-334b93e09a78
+		summarizeBy: none
+		sourceColumn: x_val
+
+	column y_val
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 45c68a0c-4a9d-45be-8976-e26b10b40654
+		summarizeBy: none
+		sourceColumn: y_val
+
+	column extra
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: ea767a05-0478-417a-b7e6-42497c8e7ba7
+		summarizeBy: none
+		sourceColumn: extra
+
+	partition ML_Clustering_PCA = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [kind = text, label = text, x_val = Int64.Type, y_val = number, extra = number], {
+				        {"Elbow", "k=2", 2, 18765.1, 0.0},
+				        {"Elbow", "k=3", 3, 10805.7, 0.0},
+				        {"Elbow", "k=4", 4, 8597.6, 0.0},
+				        {"Elbow", "k=5", 5, 7065.6, 0.0},
+				        {"Elbow", "k=6", 6, 6209.7, 0.0},
+				        {"Elbow", "k=7", 7, 5566.5, 0.0},
+				        {"Elbow", "k=8", 8, 4988.7, 0.0},
+				        {"Elbow", "k=9", 9, 4532.0, 0.0},
+				        {"Elbow", "k=10", 10, 4050.2, 0.0},
+				        {"Elbow", "k=12", 12, 3493.4, 0.0},
+				        {"Elbow", "k=15", 15, 2873.1, 0.0},
+				        {"Elbow", "k=20", 20, 2245.2, 0.0},
+				        {"PCA", "PC1", 1, 1.254, 20.9},
+				        {"PCA", "PC2", 2, 1.139, 39.9},
+				        {"PCA", "PC3 (Kaiser)", 3, 1.011, 56.7},
+				        {"PCA", "PC4", 4, 0.975, 73.0},
+				        {"PCA", "PC5", 5, 0.832, 86.8},
+				        {"PCA", "PC6", 6, 0.79, 100.0},
+				        {"KMeans_Client", "Passage / Anonyme à fort volume", 1, 613770.47, 0.0},
+				        {"KMeans_Client", "Clientèle Diffuse / Longue Traîne", 57, 434621.1, 42.23},
+				        {"KMeans_Client", "Crédit & Soldes Ouverts", 60, 6279.22, 15952.43},
+				        {"KMeans_Client", "Crédit & Soldes Ouverts", 1, 0.0, 81850.18}
+				    })
+				in
+				    Source

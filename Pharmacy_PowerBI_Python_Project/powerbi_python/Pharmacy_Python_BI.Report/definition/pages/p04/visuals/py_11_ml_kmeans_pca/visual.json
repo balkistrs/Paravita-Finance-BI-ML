@@ -1,0 +1,168 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "py_11_ml_kmeans_pca",
+  "position": {
+    "x": 212,
+    "y": 482,
+    "z": 101,
+    "height": 400,
+    "width": 1372,
+    "tabOrder": 101
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Clustering_PCA"
+                    }
+                  },
+                  "Property": "kind"
+                }
+              },
+              "queryRef": "ML_Clustering_PCA.kind",
+              "nativeQueryRef": "kind"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Clustering_PCA"
+                    }
+                  },
+                  "Property": "label"
+                }
+              },
+              "queryRef": "ML_Clustering_PCA.label",
+              "nativeQueryRef": "label"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Clustering_PCA"
+                    }
+                  },
+                  "Property": "x_val"
+                }
+              },
+              "queryRef": "ML_Clustering_PCA.x_val",
+              "nativeQueryRef": "x_val"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Clustering_PCA"
+                    }
+                  },
+                  "Property": "y_val"
+                }
+              },
+              "queryRef": "ML_Clustering_PCA.y_val",
+              "nativeQueryRef": "y_val"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Clustering_PCA"
+                    }
+                  },
+                  "Property": "extra"
+                }
+              },
+              "queryRef": "ML_Clustering_PCA.extra",
+              "nativeQueryRef": "extra"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'import matplotlib.pyplot as plt\n\nelb = dataset[dataset[''kind''] == ''Elbow''].sort_values(''x_val'')\npca = dataset[dataset[''kind''] == ''PCA''].sort_values(''x_val'')\nfig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 3.8), dpi=130)\nax1.plot(elb[''x_val''], elb[''y_val''], marker=''o'', linewidth=2.5, color=''#2563EB'')\nax1.axvline(5, color=''#D97706'', linestyle=''--'', linewidth=1.6, label=''Optimal k=5'')\nax1.set_title(\"Méthode du Coude K-Means (Python)\", fontsize=11, fontweight=''bold'')\nax1.set_xlabel(\"Nombre de clusters k\"); ax1.set_ylabel(\"Inertie\"); ax1.legend(frameon=False)\n\nax2.bar(pca[''label''], pca[''y_val''], color=[''#059669'' if v >= 1.0 else ''#94A3B8'' for v in pca[''y_val'']])\nax2.axhline(1.0, color=''#E11D48'', linestyle=''--'', linewidth=1.5, label=''Critère Kaiser (=1.0)'')\nax2.set_title(\"ACP Scree Plot : 3 Axes Retenus (Python)\", fontsize=11, fontweight=''bold'')\nax2.legend(frameon=False)\nplt.tight_layout()\nplt.show()'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Coude K-Means (k=5) & Scree Plot ACP Kaiser'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Rapport Financier &amp; Recommandations Stratégiques — Paravita | Balkis Trabelsi{% endblock %}
+{% block page_title %}Rapport Financier &amp; Recommandations Stratégiques — Direction Paravita{% endblock %}
+
+{% block content %}
+<div class="card-panel" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;border-left:5px solid #059669;">
+  <div>
+    <div style="font-size:0.78rem;text-transform:uppercase;color:#64748B;font-weight:700;">Rapport de Direction Financière · Accès {{ user_role_label }}</div>
+    <h2 style="margin:0.2rem 0 0;">Rapport Financier, Diagnostic &amp; Plan d'Action Stratégique</h2>
+    <div style="font-size:0.84rem;color:#475569;margin-top:0.25rem;">
+      Généré le {{ report.generated_at }} pour <strong>{{ request.user.get_full_name|default:request.user.username }}</strong> · Période : <code>{{ report.cfo_report.period_label }}</code> · Paravita
+    </div>
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <button onclick="window.print()" class="btn btn-primary btn-sm">Imprimer / Exporter PDF</button>
+    <a href="{% url 'finance:ml_bi' %}" class="btn btn-outline btn-sm">Cockpit Prévisions CFO</a>
+    <a href="{% url 'finance:export_orders_csv' %}" class="btn btn-outline btn-sm">Exporter Factures CSV</a>
+  </div>
+</div>
+
+<!-- 1. Executive Scorecard -->
+<div class="kpi-grid">
+  <div class="kpi-card" style="--accent:#E11D48;">
+    <div class="kpi-label">Indice Global de Faille</div>
+    <div class="kpi-value">{{ report.composite.total_score }} / 100</div>
+    <div class="kpi-sub">{{ report.composite.level }}</div>
+  </div>
+  <div class="kpi-card" style="--accent:#2563EB;">
+    <div class="kpi-label">Factures Évaluées</div>
+    <div class="kpi-value">{{ inv.total_orders }}</div>
+    <div class="kpi-sub">{{ inv.high_amount_count }} facture(s) ≥ 5 000</div>
+  </div>
+  <div class="kpi-card" style="--accent:#D97706;">
+    <div class="kpi-label">Factures Crédit (En attente)</div>
+    <div class="kpi-value">{{ inv.credit_pending_count }}</div>
+    <div class="kpi-sub">Montant : {{ inv.credit_pending_ttc|floatformat:2 }} TTC</div>
+  </div>
+  <div class="kpi-card" style="--accent:#7C3AED;">
+    <div class="kpi-label">Factures à Marge Négative</div>
+    <div class="kpi-value">{{ inv.neg_margin_count }}</div>
+    <div class="kpi-sub">Lignes hist. DW sous coût : {{ report.margin.hist_below_cost_lines }}</div>
+  </div>
+  <div class="kpi-card" style="--accent:#059669;">
+    <div class="kpi-label">Taux de Recouvrement Global</div>
+    <div class="kpi-value">{{ report.client_liq.collection_rate_pct }} %</div>
+    <div class="kpi-sub">Écart non encaissé : {{ report.client_liq.uncollected_gap|floatformat:2 }}</div>
+  </div>
+</div>
+
+<!-- 2. Synthèse des 4 Failles Majeures -->
+<div class="card-panel">
+  <h2 style="margin-top:0;">1. Synthèse Structurée des Failles Financières Détectées</h2>
+  <div class="grid-2">
+    <div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:12px;padding:1rem;">
+      <h3 style="margin:0 0 0.4rem;color:#9F1239;font-size:1rem;">Point d'Attention #1 — Concentration Client &amp; Anonymat Comptoir</h3>
+      <p style="font-size:0.86rem;color:#334155;margin:0;">
+        Le Top 10 des clients concentre <strong>{{ report.client_liq.top10_share_pct }} %</strong> du chiffre d'affaires, dont <strong>{{ report.client_liq.comptoir_share_pct }} %</strong> sur le seul flux anonyme <em>Client Comptoir</em>.
+        Le suivi des comptes isole également <strong>{{ report.client_liq.total_receivables|floatformat:2 }}</strong> de soldes clients ouverts impayés.
+      </p>
+    </div>
+    <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:1rem;">
+      <h3 style="margin:0 0 0.4rem;color:#92400E;font-size:1rem;">Faille #2 — Tension de Trésorerie &amp; Recouvrement</h3>
+      <p style="font-size:0.86rem;color:#334155;margin:0;">
+        Le taux d'encaissement est de <strong>{{ report.client_liq.collection_rate_pct }} %</strong> (écart de <strong>{{ report.client_liq.uncollected_gap|floatformat:2 }}</strong> entre facturation TTC et encaissements).
+        {% for nm in report.client_liq.negative_months %}
+          Le mois <strong>{{ nm.month }}</strong> présente un flux net négatif critique de <strong>{{ nm.net_cash|floatformat:2 }}</strong>.
+        {% endfor %}
+      </p>
+    </div>
+    <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:1rem;">
+      <h3 style="margin:0 0 0.4rem;color:#1E40AF;font-size:1rem;">Faille #3 — Vulnérabilité Marge &amp; Remises</h3>
+      <p style="font-size:0.86rem;color:#334155;margin:0;">
+        Sur <strong>{{ report.margin.covered_skus }}</strong> SKUs chiffrés, la marge brute catalogue atteint <strong>{{ report.margin.base_catalog_margin_pct }} %</strong>, mais <strong>{{ report.margin.hist_below_cost_lines }}</strong> lignes historiques DW ont été vendues sous coût d'achat.
+        Le stress-test montre qu'une remise commerciale moyenne de <strong>25 %</strong> fait basculer le catalogue entier en déficit.
+      </p>
+    </div>
+    <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:1rem;">
+      <h3 style="margin:0 0 0.4rem;color:#065F46;font-size:1rem;">Point d'Attention #4 — Contrôle des Mouvements de Trésorerie</h3>
+      <p style="font-size:0.86rem;color:#334155;margin:0;">
+        La surveillance prédictive analyse en continu les <strong>{{ report.treasury.total_rows }}</strong> écritures de trésorerie ({{ report.treasury.cancelled_rows }} annulations observées)
+        et signale <strong>{{ report.treasury.iforest_total_flagged }}</strong> opérations inhabituelles, dont <strong>{{ report.treasury.iforest_hidden_normal }}</strong> non interceptées par les seuils comptables classiques.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Audit des Factures & Documents Commerciaux -->
+<div class="card-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+    <h2 style="margin:0;">2. Audit Détaillé des Factures &amp; Pièces à Risque</h2>
+    <a href="{% url 'shop:orders_list' %}" class="btn btn-outline btn-sm">Toutes les Factures ({{ inv.total_orders }}) →</a>
+  </div>
+  <p style="font-size:0.85rem;color:#475569;">
+    Factures sélectionnées selon 4 critères d'alerte : marge négative sous coût, crédit en attente, montant élevé (≥ 5 000), ou remise forte (≥ 15 %).
+  </p>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>N° Facture</th><th>Date</th><th>Client</th><th>Mode / Type</th>
+          <th>TTC</th><th>Remise</th><th>Marge Cat.</th><th>Statut</th><th>Motif(s) d'Audit</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in inv.flagged_rows %}
+        <tr>
+          <td><a href="{% url 'shop:invoice_detail' f.order_number %}" style="font-weight:700;color:#2563EB;">{{ f.order_number }}</a></td>
+          <td>{{ f.date }}</td>
+          <td><strong>{{ f.customer|truncatechars:26 }}</strong><br /><span style="font-size:0.74rem;color:#64748B;">{{ f.ville }}</span></td>
+          <td>{{ f.payment_mode }}<br /><span style="font-size:0.74rem;color:#64748B;">{{ f.doc_type }}</span></td>
+          <td style="font-weight:700;">{{ f.montant_ttc|floatformat:2 }}</td>
+          <td>{{ f.discount_rate }} %</td>
+          <td style="font-weight:700;color:{% if f.marge is not None and f.marge < 0 %}#E11D48{% else %}#059669{% endif %};">
+            {% if f.marge is not None %}{{ f.marge|floatformat:2 }}{% else %}—{% endif %}
+          </td>
+          <td><span class="tag {% if f.status == 'Payé' %}tag-emerald{% else %}tag-amber{% endif %}">{{ f.status }}</span></td>
+          <td>
+            {% for m in f.motifs %}
+              <span class="tag {% if 'négative' in m or 'annulée' in m %}tag-rose{% elif 'Crédit' in m %}tag-amber{% else %}tag-blue{% endif %}" style="margin:1px;">{{ m }}</span>
+            {% endfor %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" style="color:#64748B;">Aucune facture à risque signalée pour le moment.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 4. Diagnostic Financier & Plan d'Action Hiérarchisé (CFO) -->
+<div class="card-panel">
+  <h2 style="margin-top:0;">3. Plan d'Action Recommandé &amp; Transparence Comptable</h2>
+  <div class="grid-2" style="font-size:0.84rem;margin-bottom:0.85rem;">
+    <div style="padding:0.75rem;border-radius:8px;border-left:4px solid #E11D48;background:#FFF1F2;">
+      <strong style="color:#9F1239;">Actions Immédiates &amp; Court Terme</strong>
+      <ul style="margin:0.35rem 0 0;padding-left:1rem;">
+        {% for a in report.cfo_report.action_plan.immediate %}<li><strong>{{ a.action }}</strong> — <span style="color:#64748B;">{{ a.justification }}</span></li>{% endfor %}
+        {% for a in report.cfo_report.action_plan.short_term %}<li><strong>{{ a.action }}</strong> — <span style="color:#64748B;">{{ a.justification }}</span></li>{% endfor %}
+      </ul>
+    </div>
+    <div style="padding:0.75rem;border-radius:8px;border-left:4px solid #059669;background:#ECFDF5;">
+      <strong style="color:#065F46;">Actions Moyen &amp; Long Terme</strong>
+      <ul style="margin:0.35rem 0 0;padding-left:1rem;">
+        {% for a in report.cfo_report.action_plan.medium_term %}<li><strong>{{ a.action }}</strong> — <span style="color:#64748B;">{{ a.justification }}</span></li>{% endfor %}
+        {% for a in report.cfo_report.action_plan.long_term %}<li><strong>{{ a.action }}</strong> — <span style="color:#64748B;">{{ a.justification }}</span></li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div style="padding:0.65rem 0.85rem;border-radius:8px;background:#F8FAFC;font-size:0.83rem;color:#475569;border:1px solid #E2E8F0;">
+    <strong>Périmètre comptable :</strong> Les charges fixes d'exploitation (loyers, salaires, dotations) ne figurent pas dans la base actuelle ; la rentabilité affichée porte donc sur la marge brute des références chiffrées ({{ report.margin.covered_skus }} SKUs ; {{ report.cfo_report.missing_cost_skus }} articles sans coût d'achat signalés), la trésorerie opérationnelle et le recouvrement client.
+  </div>
+</div>
+{% endblock %}

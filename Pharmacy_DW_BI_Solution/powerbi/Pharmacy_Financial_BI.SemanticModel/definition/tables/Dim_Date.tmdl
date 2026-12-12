@@ -1,0 +1,123 @@
+table Dim_Date
+	lineageTag: 4d7481e1-a4de-5c70-8158-943cf2c75920
+	dataCategory: Time
+
+	column DateKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aec44798-e24b-5957-90ef-a4628d696746
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column FullDate
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 0a51290e-58e7-514b-8b63-eedc3d5598bb
+		summarizeBy: none
+		sourceColumn: FullDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Annee
+		dataType: int64
+		formatString: 0
+		lineageTag: ea54e6d7-65c7-5bd3-bce1-034eceb95e4e
+		summarizeBy: none
+		sourceColumn: Annee
+
+	column Semestre
+		dataType: int64
+		formatString: 0
+		lineageTag: 6c62b10d-2efc-5f29-b2d6-0ee669508803
+		summarizeBy: none
+		sourceColumn: Semestre
+
+	column Trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d8cf0a7-acfc-5b6b-9542-0c7a3df6b385
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+	column Mois
+		dataType: int64
+		formatString: 0
+		lineageTag: 30bd17f3-465f-5b4b-9b55-614925539c71
+		summarizeBy: none
+		sourceColumn: Mois
+
+	column NomMois
+		dataType: string
+		lineageTag: f51b5a4d-003e-5c0f-aa9c-4cd26e23ba55
+		summarizeBy: none
+		sourceColumn: NomMois
+		sortByColumn: Mois
+
+	column Jour
+		dataType: int64
+		formatString: 0
+		lineageTag: d27f635e-5784-5f9b-bd66-531619c80b44
+		summarizeBy: none
+		sourceColumn: Jour
+
+	column JourSemaine
+		dataType: int64
+		formatString: 0
+		lineageTag: 1b3523f0-6ecb-50cc-b618-e0570fc7dcbe
+		summarizeBy: none
+		sourceColumn: JourSemaine
+
+	column NomJour
+		dataType: string
+		lineageTag: 0e351de8-605a-58e1-98eb-6867c57e9d15
+		summarizeBy: none
+		sourceColumn: NomJour
+		sortByColumn: JourSemaine
+
+	column EstWeekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b4a2e7de-14a0-5021-879d-814b1056e56a
+		summarizeBy: none
+		sourceColumn: EstWeekend
+
+	column AnneeMois
+		dataType: string
+		lineageTag: 1874e4d2-d2fc-5b0d-832b-7831f1b5d8b5
+		summarizeBy: none
+		sourceColumn: AnneeMois
+		sortByColumn: AnneeMoisNum
+
+	column AnneeMoisNum
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 643b9db9-d39a-52db-83cc-e7a8b6028f7f
+		summarizeBy: none
+		sourceColumn: AnneeMoisNum
+
+	column TrimestreLabel
+		dataType: string
+		lineageTag: 6b61c95b-f25a-5d27-99d8-12044c8b6ea7
+		summarizeBy: none
+		sourceColumn: TrimestreLabel
+
+	column NomMoisCourt
+		dataType: string
+		lineageTag: 16e513ba-572d-5c0c-8c99-e03812110881
+		summarizeBy: none
+		sourceColumn: NomMoisCourt
+		sortByColumn: Mois
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    dbo_Dim_Date = Source{[Schema="dbo",Item="Dim_Date"]}[Data],
+				    Filtered = Table.SelectRows(dbo_Dim_Date, each [DateKey] >= 20240101 and [DateKey] <= 20251231)
+				in
+				    Filtered
+

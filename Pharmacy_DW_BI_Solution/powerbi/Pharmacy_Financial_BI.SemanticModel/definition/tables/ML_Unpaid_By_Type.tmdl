@@ -1,0 +1,37 @@
+table ML_Unpaid_By_Type
+	lineageTag: 4d782d79-37d4-4ab1-aea5-7aa7883e782c
+
+	column Sale_Type
+		dataType: string
+		lineageTag: 464dcd77-5461-4e1d-94e1-f502205f9338
+		summarizeBy: none
+		sourceColumn: Sale_Type
+
+	column Unpaid_Rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 8a90283e-e5d6-4dc8-97ae-1a7e606292e3
+		summarizeBy: average
+		sourceColumn: Unpaid_Rate
+
+	column Sales
+		dataType: int64
+		formatString: #,##0
+		lineageTag: cb0ccac7-ec45-400b-8e96-5e0721bfacde
+		summarizeBy: sum
+		sourceColumn: Sales
+
+	partition ML_Unpaid_By_Type = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Sale_Type = text, Unpaid_Rate = number, Sales = Int64.Type], {
+				        {"Delivery notes (credit)", 0.513566, 1032},
+				        {"Invoices (credit)", 0.478261, 207},
+				        {"Counter sales (cash)", 0.005526, 10314}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

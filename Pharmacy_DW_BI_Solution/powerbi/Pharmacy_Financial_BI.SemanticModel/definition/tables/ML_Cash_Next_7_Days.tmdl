@@ -1,0 +1,42 @@
+table ML_Cash_Next_7_Days
+	lineageTag: 9fea15d1-7f06-4932-8b12-b9fe8162e63d
+
+	column Day
+		dataType: string
+		lineageTag: aeb26af2-faf8-4651-8209-af13063cbcda
+		summarizeBy: none
+		sourceColumn: Day
+		sortByColumn: SortOrder
+
+	column Forecast_Cash_In
+		dataType: double
+		formatString: #,##0
+		lineageTag: 7c1fb69f-3c7f-463b-8835-17aad30d2e3b
+		summarizeBy: sum
+		sourceColumn: Forecast_Cash_In
+
+	column SortOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: faf6d608-db96-45c7-a8a4-30e294db7091
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition ML_Cash_Next_7_Days = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Day = text, Forecast_Cash_In = number, SortOrder = Int64.Type], {
+				        {"01/05 Thu", 5845.0, 1},
+				        {"02/05 Fri", 5996.0, 2},
+				        {"03/05 Sat", 1744.0, 3},
+				        {"04/05 Sun", 0.0, 4},
+				        {"05/05 Mon", 5788.0, 5},
+				        {"06/05 Tue", 5486.0, 6},
+				        {"07/05 Wed", 4714.0, 7}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,64 @@
+table BI_Geography
+	lineageTag: 5c4897bf-d734-4132-b772-77a31440dfcf
+
+	column ville
+		dataType: string
+		lineageTag: fa2dac09-cbda-43ec-816a-d4ded45e2eb2
+		summarizeBy: none
+		sourceColumn: ville
+
+	column region
+		dataType: string
+		lineageTag: 712b71c4-aec7-4be0-b493-12e25db1aaec
+		summarizeBy: none
+		sourceColumn: region
+
+	column lat
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 95569ffc-ec88-4b5c-8dae-72f96a392970
+		summarizeBy: none
+		sourceColumn: lat
+
+	column lon
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 7ba8e64b-7076-4f18-8c93-dcf1fb2ae23b
+		summarizeBy: none
+		sourceColumn: lon
+
+	column clients
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e48e3f5-d259-4340-ad2e-f0c15787c9b9
+		summarizeBy: none
+		sourceColumn: clients
+
+	column orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 264f4248-6406-4257-bf74-580d38bd6046
+		summarizeBy: none
+		sourceColumn: orders
+
+	column rev_ttc
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 2c0ab3cf-9c6a-4c10-aa36-9f53cf06f8ab
+		summarizeBy: none
+		sourceColumn: rev_ttc
+
+	partition BI_Geography = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [ville = text, region = text, lat = number, lon = number, clients = Int64.Type, orders = Int64.Type, rev_ttc = number], {
+				        {"Paris", "Île-de-France", 48.8566, 2.3522, 30, 122, 305255.97},
+				        {"Toulouse", "Occitanie", 43.6047, 1.4442, 20, 11, 1718.69},
+				        {"Lille", "Hauts-de-France", 50.6292, 3.0573, 13, 10, 1541.14},
+				        {"Lyon", "Auvergne-Rhône-Alpes", 45.764, 4.8357, 20, 11, 1283.52},
+				        {"Marseille", "Provence-Alpes-Côte d'Azur", 43.2965, 5.3698, 10, 3, 306.99},
+				        {"Nice", "Provence-Alpes-Côte d'Azur", 43.7102, 7.262, 1, 1, 106.96}
+				    })
+				in
+				    Source

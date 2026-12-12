@@ -1,0 +1,14 @@
+section,label,m1,m2,m3
+Axes,Concentration Client Pareto,24.5,25,98.0
+Axes,Recouvrement & Liquidité,17.8,25,71.2
+Axes,Érosion Marge & Vente à Perte,6.2,25,24.8
+Axes,Anomalies & Contrôle Trésorerie,10.1,25,40.4
+Stress,-0%,185157.61,3,24.9
+Stress,-5%,147943.24,10,20.9
+Stress,-10%,110728.87,12,16.5
+Stress,-15%,73514.5,17,11.6
+Stress,-20%,36300.13,50,6.1
+Stress,-25%,-914.24,1517,-0.2
+Stress,-30%,-38128.61,2765,-7.3
+Audit,Marge Négative,20,122,0.0
+Audit,Isolation Forest,258,222,1.13

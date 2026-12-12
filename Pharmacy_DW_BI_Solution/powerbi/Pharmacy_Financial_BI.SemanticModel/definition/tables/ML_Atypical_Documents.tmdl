@@ -1,0 +1,53 @@
+table ML_Atypical_Documents
+	lineageTag: a8b8a1f9-84b3-48ad-b192-d044113f0b8e
+
+	column Document
+		dataType: string
+		lineageTag: 54cab62b-b567-4ed1-96c1-96a128cd38b8
+		summarizeBy: none
+		sourceColumn: Document
+
+	column Total_HT
+		dataType: double
+		formatString: #,##0
+		lineageTag: 48f8ec4f-2796-4054-bd74-c806d5d18375
+		summarizeBy: sum
+		sourceColumn: Total_HT
+
+	column Total_TTC
+		dataType: double
+		formatString: #,##0
+		lineageTag: a4f8810d-1149-4f93-a3be-29b1daae23c8
+		summarizeBy: sum
+		sourceColumn: Total_TTC
+
+	column VAT_Rate
+		dataType: double
+		formatString: 0.0
+		lineageTag: a5d8db95-6dc2-4912-9475-32d1e1e524c4
+		summarizeBy: average
+		sourceColumn: VAT_Rate
+
+	partition ML_Atypical_Documents = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Document = text, Total_HT = number, Total_TTC = number, VAT_Rate = number], {
+				        {"FV0154/24", 61473.84, 72247.46, 17.53},
+				        {"FV0059/24", 54586.5, 64322.93, 17.84},
+				        {"FV0202/24", 52259.85, 61377.76, 17.68},
+				        {"FV0029/24", 48328.75, 56813.77, 17.56},
+				        {"FV0102/24", 48327.28, 56979.16, 17.9},
+				        {"FV0254/24", 38470.59, 45220.69, 17.86},
+				        {"FA0768/24", 14524.87, 19300.59, 19.02},
+				        {"20/2503346", 13420.44, 15970.32, 19.0},
+				        {"F25-0184", 11676.75, 13895.34, 19.0},
+				        {"FA0375/24", 10074.91, 11989.14, 19.0},
+				        {"FAC20242259", 8482.86, 10094.6, 19.0},
+				        {"FA0413/24", 8297.79, 9874.37, 19.0}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

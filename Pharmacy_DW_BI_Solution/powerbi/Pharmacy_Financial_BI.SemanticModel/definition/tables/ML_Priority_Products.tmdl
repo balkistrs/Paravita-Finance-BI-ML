@@ -1,0 +1,62 @@
+table ML_Priority_Products
+	lineageTag: 7f9a4c5b-f02a-4214-ad46-ab1cb407d659
+
+	column Rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 481d6b98-7c2d-4ed3-98a5-7c17bbacfe8f
+		summarizeBy: none
+		sourceColumn: Rank
+
+	column Product
+		dataType: string
+		lineageTag: 29af9452-6f89-4309-888e-c5975f29d1f6
+		summarizeBy: none
+		sourceColumn: Product
+
+	column Family
+		dataType: string
+		lineageTag: 71f558c7-0a1d-4085-b4f9-931f1f18823d
+		summarizeBy: none
+		sourceColumn: Family
+
+	column Forecast_Revenue_3M
+		dataType: double
+		formatString: #,##0
+		lineageTag: cc2ed5b8-0391-43bd-b4b6-9fbb7f59614c
+		summarizeBy: sum
+		sourceColumn: Forecast_Revenue_3M
+
+	column Top_Margin_Probability
+		dataType: double
+		formatString: 0%
+		lineageTag: ab158457-9003-4b5d-a410-53ba5832f665
+		summarizeBy: average
+		sourceColumn: Top_Margin_Probability
+
+	partition ML_Priority_Products = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Rank = Int64.Type, Product = text, Family = text, Forecast_Revenue_3M = number, Top_Margin_Probability = number], {
+				        {1, "AKTIV KOLLAGEN BEAUTY B/30 AMP", "TOILETTE", 2915.0, 1.0},
+				        {2, "PHYTEAL DEO ANTI-TRANSPIRANT 50ML", "TOILETTE", 1991.0, 0.997},
+				        {3, "ACTINICA LOTION SPF 50+ 80 ML", "TOILETTE", 1975.0, 0.998},
+				        {4, "BIOHEALTH MARE MAG 60 C", "TOILETTE", 1896.0, 0.999},
+				        {5, "VITA CITRAL BAUME LEVRES 15ML", "TOILETTE", 1686.0, 1.0},
+				        {6, "CANPOL TIRE LAIT SANS FIL MAIN LIBRE", "TOILETTE", 1286.0, 1.0},
+				        {7, "SENSILIS PHOTOCORRECTION HA50+ INVISIBLE 50ML", "TOILETTE", 1260.0, 0.987},
+				        {8, "MISS K BOUCLE D'OREILLE", "TOILETTE", 1234.0, 1.0},
+				        {9, "POLYPHARMA FOLIMAX 30COMP", "COMPLEMENTS ALIMENTAIRES", 1089.0, 0.644},
+				        {10, "ULTRASUN FACE FLUID ANTI-PIGMENTATION SPF 50 40 ML", "TOILETTE", 1033.0, 0.988},
+				        {11, "NUBIANCE LAIT CORPS HYDRAT CORRECTEUR HYPERPIGME", "TOILETTE", 1023.0, 1.0},
+				        {12, "KERAVEL HEPATOR 60G", "COMPLEMENTS ALIMENTAIRES", 957.0, 0.952},
+				        {13, "AKTIV COENZYME Q10", "TOILETTE", 946.0, 0.879},
+				        {14, "PHYTADOL CURACTIF B/60", "COMPLEMENTS ALIMENTAIRES", 905.0, 0.913},
+				        {15, "DUCRAY NEOPTIDE EXPERT SERUM 2X50ML", "TOILETTE", 878.0, 0.999}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

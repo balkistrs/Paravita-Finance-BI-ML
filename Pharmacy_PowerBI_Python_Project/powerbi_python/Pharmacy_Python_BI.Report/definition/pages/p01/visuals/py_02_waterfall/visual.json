@@ -1,0 +1,140 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "py_02_waterfall",
+  "position": {
+    "x": 898,
+    "y": 72,
+    "z": 101,
+    "height": 390,
+    "width": 686,
+    "tabOrder": 101
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Monthly"
+                    }
+                  },
+                  "Property": "month"
+                }
+              },
+              "queryRef": "BI_Monthly.month",
+              "nativeQueryRef": "month"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Monthly"
+                    }
+                  },
+                  "Property": "net_cash"
+                }
+              },
+              "queryRef": "BI_Monthly.net_cash",
+              "nativeQueryRef": "net_cash"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Monthly"
+                    }
+                  },
+                  "Property": "cum_cash"
+                }
+              },
+              "queryRef": "BI_Monthly.cum_cash",
+              "nativeQueryRef": "cum_cash"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = dataset.sort_values(''month'').copy()\nfig, ax = plt.subplots(figsize=(7.2, 4.0), dpi=130)\nrunning = 0.0\nfor idx, row in df.iterrows():\n    val = float(row[''net_cash''])\n    bottom = running if val >= 0 else running + val\n    color = ''#059669'' if val >= 0 else ''#E11D48''\n    ax.bar(row[''month''], abs(val) / 1000, bottom=bottom / 1000, color=color, width=0.58)\n    running += val\nax.bar(''Cumul Net'', running / 1000, color=''#2563EB'', width=0.58)\nax.axhline(0, color=''#64748B'', linewidth=1)\nax.set_title(\"Pont de Trésorerie (Waterfall Python)\", fontsize=11, fontweight=''bold'', color=''#0F172A'')\nax.set_ylabel(\"Flux Net (K)\")\nax.tick_params(axis=''x'', rotation=25)\nax.grid(axis=''y'', linestyle=''--'', alpha=0.35)\nplt.tight_layout()\nplt.show()'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Pont de Trésorerie Mensuel (Waterfall)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

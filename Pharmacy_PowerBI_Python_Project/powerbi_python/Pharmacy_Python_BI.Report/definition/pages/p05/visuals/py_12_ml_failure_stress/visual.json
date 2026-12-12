@@ -1,0 +1,168 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "py_12_ml_failure_stress",
+  "position": {
+    "x": 212,
+    "y": 72,
+    "z": 100,
+    "height": 808,
+    "width": 1372,
+    "tabOrder": 100
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Failure_Study"
+                    }
+                  },
+                  "Property": "section"
+                }
+              },
+              "queryRef": "ML_Failure_Study.section",
+              "nativeQueryRef": "section"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Failure_Study"
+                    }
+                  },
+                  "Property": "label"
+                }
+              },
+              "queryRef": "ML_Failure_Study.label",
+              "nativeQueryRef": "label"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Failure_Study"
+                    }
+                  },
+                  "Property": "m1"
+                }
+              },
+              "queryRef": "ML_Failure_Study.m1",
+              "nativeQueryRef": "m1"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Failure_Study"
+                    }
+                  },
+                  "Property": "m2"
+                }
+              },
+              "queryRef": "ML_Failure_Study.m2",
+              "nativeQueryRef": "m2"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_Failure_Study"
+                    }
+                  },
+                  "Property": "m3"
+                }
+              },
+              "queryRef": "ML_Failure_Study.m3",
+              "nativeQueryRef": "m3"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'import matplotlib.pyplot as plt\n\naxes_df = dataset[dataset[''section''] == ''Axes'']\nstress_df = dataset[dataset[''section''] == ''Stress'']\nfig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.2), dpi=130)\n\nax1.barh(axes_df[''label''], axes_df[''m1''], color=''#E11D48'', height=0.55)\nax1.set_xlim(0, 26)\nax1.set_title(\"4 Piliers du Score de Faille (/25 pts)\", fontsize=11, fontweight=''bold'')\nax1.grid(axis=''x'', linestyle=''--'', alpha=0.35)\n\ncolors = [''#059669'' if v >= 0 else ''#E11D48'' for v in stress_df[''m1'']]\nax2.bar(stress_df[''label''], stress_df[''m1''] / 1000, color=colors, width=0.55)\nax2.axhline(0, color=''#0F172A'', linewidth=1.2)\nax2.set_title(\"Stress-Test Remise : Point de Rupture à -25%\", fontsize=11, fontweight=''bold'')\nax2.set_ylabel(\"Marge Simulée HT (K)\")\nplt.tight_layout()\nplt.show()'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Étude Financière de Faille & Stress-Test Remise'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

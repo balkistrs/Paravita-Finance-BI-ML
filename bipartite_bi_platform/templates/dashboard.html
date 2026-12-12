@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BiGraph BI — Graphe Biparti Temporel G = (U ∪ V, E)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  <!-- Bibliothèque interactive native Plotly.js (zéro Matplotlib, zéro image statique) -->
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="topbar">
+    <div>
+      <div class="brand-title">BiGraph BI — Cockpit Temporel de Graphe Biparti G = (U ∪ V, E)</div>
+      <div class="brand-sub">Star Schema SQLite · Modularité de Barber · Clustering Biparti de Latapy · Sankey &amp; Stabilité ARI</div>
+    </div>
+    <div style="display:flex;gap:0.55rem;flex-wrap:wrap;align-items:center;">
+      <span class="pill-badge">Plotly.js Natif Interactif · Zero Image Statique</span>
+      <button id="btn-rerun-etl" class="btn-secondary" onclick="rerunEtl()">Relancer ETL (Réagréger DW)</button>
+      <span id="etl-status" style="font-size:0.78rem;color:#6EE7B7;"></span>
+    </div>
+  </header>
+
+  <!-- Filtres croisés -->
+  <section class="filter-bar">
+    <div>
+      <label class="filter-label" for="sel-granularity">Granularité Temporelle</label>
+      <select id="sel-granularity" class="Select-control" style="width:100%;padding:0.45rem;border-radius:8px;background:#0F172A;color:#F1F5F9;border:1px solid rgba(148,163,184,0.28);">
+        <option value="month">Mensuelle (Month)</option>
+        <option value="week" selected>Hebdomadaire (Week)</option>
+        <option value="day">Journalière (Day)</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="filter-label">Disposition Réseau Biparti</label>
+      <div style="display:flex;gap:0.8rem;padding:0.35rem 0;">
+        <label><input type="radio" name="layout-mode" value="columns" checked onchange="refreshDashboard()" /> 2 Colonnes (U | V)</label>
+        <label><input type="radio" name="layout-mode" value="force" onchange="refreshDashboard()" /> Force-Directed</label>
+      </div>
+    </div>
+
+    <div>
+      <label class="filter-label" for="sel-node-set">Ensemble de Nœuds</label>
+      <select id="sel-node-set" style="width:100%;padding:0.45rem;border-radius:8px;background:#0F172A;color:#F1F5F9;border:1px solid rgba(148,163,184,0.28);">
+        <option value="ALL">Tous (U ∪ V)</option>
+        <option value="U">Ensemble U uniquement</option>
+        <option value="V">Ensemble V uniquement</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="filter-label">Types de Relations</label>
+      <div id="rel-checkboxes" style="display:flex;gap:0.65rem;flex-wrap:wrap;padding:0.25rem 0;">
+        {% for r in relations %}
+        <label style="font-size:0.82rem;cursor:pointer;">
+          <input type="checkbox" class="rel-chk" value="{{ r }}" checked onchange="refreshDashboard()" /> {{ r }}
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <label class="filter-label" for="rng-weight">Seuil Poids Minimal : <span id="lbl-weight" style="color:#38BDF8;">0</span></label>
+      <input id="rng-weight" type="range" min="0" max="400" step="25" value="0" style="width:100%;" />
+    </div>
+
+    <div>
+      <label class="filter-label" for="sel-centrality">Classement Top-K (Centralité)</label>
+      <select id="sel-centrality" style="width:100%;padding:0.45rem;border-radius:8px;background:#0F172A;color:#F1F5F9;border:1px solid rgba(148,163,184,0.28);">
+        <option value="weighted_degree">Degré pondéré (Σ poids)</option>
+        <option value="degree">Degré brut (k)</option>
+        <option value="degree_centrality">Centralité de degré biparti</option>
+        <option value="betweenness_centrality">Centralité d'intermédiarité</option>
+        <option value="closeness_centrality">Centralité de proximité</option>
+        <option value="clustering_latapy">Clustering biparti (Latapy)</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- Curseur temporel animé -->
+  <section class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.5rem;">
+      <div>
+        <strong>Curseur Temporel (Time Slider) — Snapshot actif : </strong>
+        <span id="lbl-period" style="color:#38BDF8;font-weight:800;font-size:1.05rem;">—</span>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center;">
+        <button id="btn-play" class="btn-action" onclick="togglePlay()">▶ Animer Snapshots</button>
+        <button class="btn-secondary" onclick="clearNodeSelection()">✕ Effacer Sélection</button>
+      </div>
+    </div>
+    <input id="time-slider" type="range" min="0" max="{{ (initial_periods|length - 1) if initial_periods else 0 }}" value="{{ (initial_periods|length - 1) if initial_periods else 0 }}" style="width:100%;" />
+    <div id="period-ticks" style="display:flex;justify-content:space-between;font-size:0.72rem;color:#94A3B8;margin-top:0.2rem;"></div>
+  </section>
+
+  <!-- KPI Cards -->
+  <section id="kpi-container" class="kpi-grid"></section>
+
+  <!-- Réseau biparti + Inspecteur -->
+  <section class="grid-network">
+    <div class="panel">
+      <div id="chart-network" style="min-height:475px;"></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0;font-size:1rem;color:#6EE7B7;">Inspecteur Topologique &amp; Ego-Réseau</h3>
+      <div id="node-inspector" style="font-size:0.84rem;line-height:1.55;color:#CBD5E1;"></div>
+    </div>
+  </section>
+
+  <!-- Évolution temporelle -->
+  <section class="panel">
+    <div id="chart-evolution" style="min-height:430px;"></div>
+  </section>
+
+  <!-- Degrés & Top-K -->
+  <section class="grid-2">
+    <div class="panel"><div id="chart-degree" style="min-height:345px;"></div></div>
+    <div class="panel"><div id="chart-topk" style="min-height:345px;"></div></div>
+  </section>
+
+  <!-- Heatmap & Sankey -->
+  <section class="grid-2">
+    <div class="panel"><div id="chart-heatmap" style="min-height:390px;"></div></div>
+    <div class="panel"><div id="chart-sankey" style="min-height:390px;"></div></div>
+  </section>
+
+  <!-- Table Top-K BI -->
+  <section class="panel">
+    <h3 style="margin-top:0;font-size:1rem;">Table BI Interactive — Métriques de Nœuds du Snapshot (Cliquez une ligne pour isoler le nœud)</h3>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+        <thead>
+          <tr style="background:#0F172A;color:#38BDF8;text-align:left;">
+            <th style="padding:8px;">ID</th><th style="padding:8px;">Set</th><th style="padding:8px;">Nom</th>
+            <th style="padding:8px;">Comm.</th><th style="padding:8px;">Degré</th><th style="padding:8px;">Poids Σ</th>
+            <th style="padding:8px;">C. Degré</th><th style="padding:8px;">C. Inter.</th><th style="padding:8px;">C. Prox.</th><th style="padding:8px;">Latapy CC</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const state = {
+  selectedNode: null,
+  playing: false,
+  playTimer: null,
+  periods: [],
+  granularityChanged: true,
+};
+
+const PLOT_CFG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ['toImage'] };
+
+function fmtGrowth(v) {
+  if (v === null || v === undefined) return 'Base t0';
+  return (v >= 0 ? '+' : '') + v.toFixed(1) + ' %';
+}
+
+function renderKpis(k) {
+  const ariTxt = k.community_stability_ari !== null ? k.community_stability_ari.toFixed(3) : 'N/A (t0)';
+  document.getElementById('kpi-container').innerHTML = `
+    <div class="kpi-card" style="--accent:#10B981;">
+      <div class="kpi-title">Nœuds Actifs (|U| / |V|)</div>
+      <div class="kpi-value">${k.num_u} U · ${k.num_v} V</div>
+      <div class="kpi-sub">Croiss. U : ${fmtGrowth(k.u_growth_pct)} · V : ${fmtGrowth(k.v_growth_pct)}</div>
+    </div>
+    <div class="kpi-card" style="--accent:#38BDF8;">
+      <div class="kpi-title">Arêtes &amp; Densité Bipartie</div>
+      <div class="kpi-value">${k.num_edges} liens (${k.density.toFixed(3)})</div>
+      <div class="kpi-sub">Croiss. liens : ${fmtGrowth(k.edge_growth_pct)} · ${k.cache_mode}</div>
+    </div>
+    <div class="kpi-card" style="--accent:#F59E0B;">
+      <div class="kpi-title">Composantes &amp; Clustering</div>
+      <div class="kpi-value">${k.num_components} comp. · C=${k.avg_clustering_bipartite.toFixed(3)}</div>
+      <div class="kpi-sub">C(U)=${k.avg_clustering_u.toFixed(3)} | C(V)=${k.avg_clustering_v.toFixed(3)} · Géante ${(k.giant_comp_ratio*100).toFixed(0)}%</div>
+    </div>
+    <div class="kpi-card" style="--accent:#A78BFA;">
+      <div class="kpi-title">Modularité Barber &amp; ARI</div>
+      <div class="kpi-value">Q_B=${k.barber_modularity.toFixed(3)} (${k.num_communities} comm.)</div>
+      <div class="kpi-sub">P_U=${k.proj_u_modularity.toFixed(2)} · P_V=${k.proj_v_modularity.toFixed(2)} · ARI=${ariTxt}</div>
+    </div>
+    <div class="kpi-card" style="--accent:#EC4899;">
+      <div class="kpi-title">Turn-Over Liens (t-1 → t)</div>
+      <div class="kpi-value">+${k.edges_appeared} / -${k.edges_disappeared}</div>
+      <div class="kpi-sub">Persistance Jaccard : ${(k.edge_persistence_jaccard*100).toFixed(1)} %</div>
+    </div>`;
+}
+
+function renderInspector(payload) {
+  const box = document.getElementById('node-inspector');
+  const d = payload.node_details;
+  const k = payload.kpis;
+  if (!d) {
+    box.innerHTML = `
+      <p>Cliquez sur un nœud du réseau, sur une barre Top-K ou sur une ligne du tableau pour isoler son ego-réseau.</p>
+      <div>• Snapshot : <b>${k.period_key}</b> (${k.granularity})</div>
+      <div>• Poids total pondéré : <b>${k.total_weight.toFixed(1)}</b></div>
+      <div>• Disjonction garantie : <b>|U ∩ V| = 0</b></div>
+      <div>• Projection monopartite Q(U) : <b>${k.proj_u_modularity.toFixed(3)}</b></div>
+      <div>• Projection monopartite Q(V) : <b>${k.proj_v_modularity.toFixed(3)}</b></div>`;
+    return;
+  }
+  const nbrHtml = (d.neighbors || []).map(n => `<li><b>${n.label}</b> — ${n.weight} (${n.relations})</li>`).join('');
+  box.innerHTML = `
+    <div style="font-weight:800;color:#FBBF24;margin-bottom:0.35rem;">${d.label} (${d.node_id})</div>
+    <div>Ensemble : <b>${d.node_set}</b> · Groupe : ${d.group_name}</div>
+    <div>Communauté Barber : <b>C${Number(d.community_id)+1}</b></div>
+    <div>Degré : <b>${d.degree}</b> · Poids Σ : <b>${Number(d.weighted_degree).toFixed(1)}</b></div>
+    <div>Clustering Latapy : <b>${Number(d.clustering_latapy).toFixed(4)}</b></div>
+    <div>Centralités → Deg : ${Number(d.degree_centrality).toFixed(3)} · Inter : ${Number(d.betweenness_centrality).toFixed(3)} · Prox : ${Number(d.closeness_centrality).toFixed(3)}</div>
+    <hr style="border-color:rgba(148,163,184,0.2);margin:0.55rem 0;" />
+    <strong>Voisins directs (${(d.neighbors||[]).length}) :</strong>
+    <ul style="padding-left:1.1rem;margin-top:0.3rem;">${nbrHtml}</ul>`;
+}
+
+function renderTable(rows) {
+  const tbody = document.getElementById('tbl-body');
+  tbody.innerHTML = rows.map(r => `
+    <tr onclick="selectNode('${r.node_id}')" style="cursor:pointer;border-bottom:1px solid rgba(148,163,184,0.12);background:${state.selectedNode===r.node_id ? 'rgba(16,185,129,0.22)' : 'transparent'};">
+      <td style="padding:6px 8px;font-weight:700;color:#38BDF8;">${r.node_id}</td>
+      <td style="padding:6px 8px;">${r.node_set}</td>
+      <td style="padding:6px 8px;">${r.label}</td>
+      <td style="padding:6px 8px;">C${Number(r.community_id)+1}</td>
+      <td style="padding:6px 8px;">${r.degree}</td>
+      <td style="padding:6px 8px;font-weight:700;">${Number(r.weighted_degree).toFixed(1)}</td>
+      <td style="padding:6px 8px;">${Number(r.degree_centrality).toFixed(3)}</td>
+      <td style="padding:6px 8px;">${Number(r.betweenness_centrality).toFixed(3)}</td>
+      <td style="padding:6px 8px;">${Number(r.closeness_centrality).toFixed(3)}</td>
+      <td style="padding:6px 8px;">${Number(r.clustering_latapy).toFixed(3)}</td>
+    </tr>`).join('');
+}
+
+function renderSvgNetworkFallback(elId, geom) {
+  const w = 780, h = 460;
+  const xs = geom.nodes.map(n => n.x), ys = geom.nodes.map(n => n.y);
+  const minX = Math.min(...xs, -1.2), maxX = Math.max(...xs, 1.2);
+  const minY = Math.min(...ys, -1.05), maxY = Math.max(...ys, 1.05);
+  const px = x => 90 + ((x - minX) / (maxX - minX || 1)) * (w - 180);
+  const py = y => 40 + ((maxY - y) / (maxY - minY || 1)) * (h - 80);
+  const lines = geom.edges.map(e => `<line x1="${px(e.x0)}" y1="${py(e.y0)}" x2="${px(e.x1)}" y2="${py(e.y1)}" stroke="${e.hi ? 'rgba(56,189,248,0.45)' : 'rgba(148,163,184,0.12)'}" stroke-width="${e.hi ? 1.6 : 0.8}"><title>${e.u} ↔ ${e.v} : ${e.weight}</title></line>`).join('');
+  const nodes = geom.nodes.map(n => `<circle cx="${px(n.x)}" cy="${py(n.y)}" r="${n.size*0.48}" fill="${n.color}" fill-opacity="${n.opacity}" style="cursor:pointer;" onclick="selectNode('${n.id}')"><title>${n.label} (C${n.community}) · Deg=${n.degree}</title></circle>`).join('');
+  document.getElementById(elId).innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:460px;">${lines}${nodes}</svg>`;
+}
+
+function plotChart(elId, spec, allowNodeClick = false, fallbackGeom = null) {
+  if (window.Plotly) {
+    Plotly.react(elId, spec.data, spec.layout, PLOT_CFG).then(gd => {
+      if (allowNodeClick && !gd._clickBound) {
+        gd._clickBound = true;
+        gd.on('plotly_click', ev => {
+          const nid = ev?.points?.[0]?.customdata;
+          if (nid) selectNode(nid);
+        });
+      }
+    });
+  } else if (fallbackGeom) {
+    renderSvgNetworkFallback(elId, fallbackGeom);
+  } else {
+    document.getElementById(elId).innerHTML = `<div style="padding:2rem;color:#94A3B8;text-align:center;">Plotly.js nécessite un accès navigateur WebGL/SVG (${spec.data.length} séries prêtes).</div>`;
+  }
+}
+
+async function refreshDashboard() {
+  const gran = document.getElementById('sel-granularity').value;
+  const slider = document.getElementById('time-slider');
+  const layoutMode = document.querySelector('input[name="layout-mode"]:checked').value;
+  const nodeSet = document.getElementById('sel-node-set').value;
+  const rels = Array.from(document.querySelectorAll('.rel-chk:checked')).map(c => c.value);
+  const minW = document.getElementById('rng-weight').value;
+  const centrality = document.getElementById('sel-centrality').value;
+
+  const params = new URLSearchParams({
+    granularity: gran,
+    layout: layoutMode,
+    node_set: nodeSet,
+    relations: rels.join(','),
+    min_weight: minW,
+    centrality: centrality,
+  });
+  if (!state.granularityChanged) params.set('period_idx', slider.value);
+  if (state.selectedNode) params.set('selected_node', state.selectedNode);
+
+  const resp = await fetch('/api/dashboard-data?' + params.toString());
+  const payload = await resp.json();
+  if (payload.error) return;
+
+  const k = payload.kpis;
+  state.periods = k.periods;
+  state.granularityChanged = false;
+  slider.max = Math.max(0, k.periods.length - 1);
+  slider.value = k.period_idx;
+  document.getElementById('lbl-period').textContent = `${k.period_key} (${k.granularity})`;
+
+  const ticks = document.getElementById('period-ticks');
+  if (k.periods.length > 0) {
+    ticks.innerHTML = `<span>${k.periods[0]}</span><span>${k.periods[Math.floor(k.periods.length/2)]}</span><span>${k.periods[k.periods.length-1]}</span>`;
+  }
+
+  renderKpis(k);
+  plotChart('chart-network', payload.charts.network, true, payload.charts.network_geom);
+  plotChart('chart-evolution', payload.charts.evolution);
+  plotChart('chart-degree', payload.charts.degree_dist);
+  plotChart('chart-topk', payload.charts.topk, true);
+  plotChart('chart-heatmap', payload.charts.heatmap);
+  plotChart('chart-sankey', payload.charts.sankey);
+  renderInspector(payload);
+  renderTable(payload.table_rows);
+}
+
+function selectNode(nid) {
+  state.selectedNode = (state.selectedNode === nid) ? null : nid;
+  refreshDashboard();
+}
+
+function clearNodeSelection() {
+  state.selectedNode = null;
+  refreshDashboard();
+}
+
+function togglePlay() {
+  state.playing = !state.playing;
+  const btn = document.getElementById('btn-play');
+  if (state.playing) {
+    btn.textContent = '⏸ Pause Animation';
+    state.playTimer = setInterval(() => {
+      const slider = document.getElementById('time-slider');
+      const maxVal = Number(slider.max) || 0;
+      slider.value = (Number(slider.value) + 1) % (maxVal + 1);
+      refreshDashboard();
+    }, 1400);
+  } else {
+    btn.textContent = '▶ Animer Snapshots';
+    clearInterval(state.playTimer);
+  }
+}
+
+async function rerunEtl() {
+  const lbl = document.getElementById('etl-status');
+  lbl.textContent = 'Exécution ETL...';
+  const r = await fetch('/api/rerun-etl', { method: 'POST' });
+  const res = await r.json();
+  lbl.textContent = `ETL OK (${res.stats.clean_rows} événements · ${res.stats.snapshots_total} snapshots)`;
+  refreshDashboard();
+}
+
+document.getElementById('sel-granularity').addEventListener('change', () => {
+  state.granularityChanged = true;
+  refreshDashboard();
+});
+document.getElementById('sel-node-set').addEventListener('change', refreshDashboard);
+document.getElementById('sel-centrality').addEventListener('change', refreshDashboard);
+document.getElementById('time-slider').addEventListener('input', refreshDashboard);
+document.getElementById('rng-weight').addEventListener('input', e => {
+  document.getElementById('lbl-weight').textContent = e.target.value;
+  refreshDashboard();
+});
+
+refreshDashboard();
+</script>
+</body>
+</html>

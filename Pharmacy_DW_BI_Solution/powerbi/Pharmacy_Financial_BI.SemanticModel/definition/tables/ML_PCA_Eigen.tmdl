@@ -1,0 +1,54 @@
+table ML_PCA_Eigen
+	lineageTag: 58b239ca-7895-5bf3-8a42-59c280386fd2
+
+	column AxeACP
+		dataType: string
+		lineageTag: 5faaa701-847e-5bee-be4b-6639ff02869c
+		summarizeBy: none
+		sourceColumn: AxeACP
+		sortByColumn: SortOrder
+
+	column ValeurPropre
+		dataType: double
+		formatString: 0.000
+		lineageTag: 8c9e8359-9436-557a-bcf9-5e9e0b1b3a6e
+		summarizeBy: sum
+		sourceColumn: ValeurPropre
+
+	column VarianceCumulPct
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 27389fad-bdfb-5233-a390-3aa9389856c4
+		summarizeBy: sum
+		sourceColumn: VarianceCumulPct
+
+	column SeuilKaiser
+		dataType: double
+		formatString: 0.0
+		lineageTag: b835a9e1-42e6-5bb8-9666-2e769520a9ec
+		summarizeBy: average
+		sourceColumn: SeuilKaiser
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4a10ba7e-9cb1-5ba4-b9d0-deabba14b4c2
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition ML_PCA_Eigen = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [AxeACP = text, ValeurPropre = number, VarianceCumulPct = number, SeuilKaiser = number, SortOrder = Int64.Type], {
+				        {"PC1", 1.254, 0.209, 1.0, 1},
+				        {"PC2", 1.139, 0.399, 1.0, 2},
+				        {"PC3 (Kaiser)", 1.011, 0.567, 1.0, 3},
+				        {"PC4", 0.975, 0.73, 1.0, 4},
+				        {"PC5", 0.832, 0.868, 1.0, 5},
+				        {"PC6", 0.79, 1.0, 1.0, 6}
+				    })
+				in
+				    Source
+

@@ -1,0 +1,138 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts" DTS:refId="Package" DTS:CreationDate="12/5/2026 5:00:00 PM" DTS:CreationName="Microsoft.Package" DTS:CreatorComputerName="BALKIS" DTS:CreatorName="BALKIS\balki" DTS:DTSID="{A6589F73-3072-52EF-B3BF-E0069CD3D454}" DTS:ExecutableType="Microsoft.Package" DTS:LastModifiedProductVersion="16.0.5467.0" DTS:LocaleID="1033" DTS:ObjectName="0_Master_ETL" DTS:PackageType="5" DTS:ProtectionLevel="0" DTS:VersionBuild="1" DTS:VersionGUID="{ECBF0CC5-705E-5151-9F5A-10F24DF15F02}">
+  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[BALKIS_MSSQLSERVER01.dw_nadine]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{8F006384-66CD-4F8A-8386-019FFC92997C}"
+      DTS:ObjectName="BALKIS_MSSQLSERVER01.dw_nadine">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectRetryCount="1"
+          DTS:ConnectRetryInterval="5"
+          DTS:ConnectionString="Data Source=BALKIS\MSSQLSERVER01;Initial Catalog=dw_nadine;Provider=SQLNCLI11.1;Integrated Security=SSPI;Auto Translate=False;Application Name=SSIS-Pharmacy_DW_ETL;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables />
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\SQL_Log_Batch_Start"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{89C0EFDF-6AC0-5093-A124-7DFBCA24BAB8}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="SQL_Log_Batch_Start"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022;">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{8F006384-66CD-4F8A-8386-019FFC92997C}"
+          SQLTask:SqlStatementSource="DELETE FROM dbo.ETL_Rejected_Records; INSERT INTO dbo.ETL_Execution_Log (BatchId, PackageName, TaskName, Status, Notes) VALUES (NEWID(), N'0_Master_ETL', N'Master Pipeline Start', N'RUNNING', N'Sequential Staging -&gt; Dimensions -&gt; Facts execution started');" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\EPT_1_Staging_Load"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:Description="Execute Package Task"
+      DTS:DTSID="{B172104F-C17E-543B-BFE8-2EF8BF0861E5}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="EPT_1_Staging_Load"
+      DTS:TaskContact="Microsoft.ExecutePackageTask; Microsoft Corporation; SQL Server 2022;">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>1_Staging_Load.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\EPT_2_Dimensions_Load"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:Description="Execute Package Task"
+      DTS:DTSID="{9D1C2DA9-91DC-54E6-952C-B80F393B236C}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="EPT_2_Dimensions_Load"
+      DTS:TaskContact="Microsoft.ExecutePackageTask; Microsoft Corporation; SQL Server 2022;">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>2_Dimensions_Load.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\EPT_3_Facts_Load"
+      DTS:CreationName="Microsoft.ExecutePackageTask"
+      DTS:Description="Execute Package Task"
+      DTS:DTSID="{D99437D8-0592-5E61-96D9-5F9ED7C25E19}"
+      DTS:ExecutableType="Microsoft.ExecutePackageTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="EPT_3_Facts_Load"
+      DTS:TaskContact="Microsoft.ExecutePackageTask; Microsoft Corporation; SQL Server 2022;">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>3_Facts_Load.dtsx</PackageName>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\SQL_Log_Batch_Success"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Execute SQL Task"
+      DTS:DTSID="{F0D1C29C-4929-519F-B2D1-D269A09C6F42}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="SQL_Log_Batch_Success"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022;">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{8F006384-66CD-4F8A-8386-019FFC92997C}"
+          SQLTask:SqlStatementSource="INSERT INTO dbo.ETL_Execution_Log (BatchId, PackageName, TaskName, Status, Notes) VALUES (NEWID(), N'0_Master_ETL', N'Master Pipeline Complete', N'SUCCESS', N'Full Pharmacy DW ETL finished cleanly.');" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_m1]"
+      DTS:CreationName=""
+      DTS:DTSID="{154EF10C-F653-5F5F-AC95-B8DDCC92657E}"
+      DTS:From="Package\SQL_Log_Batch_Start"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_m1"
+      DTS:To="Package\EPT_1_Staging_Load" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_m2]"
+      DTS:CreationName=""
+      DTS:DTSID="{FD1EF9D7-34E9-588B-9676-70708B2712E8}"
+      DTS:From="Package\EPT_1_Staging_Load"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_m2"
+      DTS:To="Package\EPT_2_Dimensions_Load" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_m3]"
+      DTS:CreationName=""
+      DTS:DTSID="{C1627B50-4FC5-5F2E-AC8A-A213BB34DCF6}"
+      DTS:From="Package\EPT_2_Dimensions_Load"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_m3"
+      DTS:To="Package\EPT_3_Facts_Load" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[pc_m4]"
+      DTS:CreationName=""
+      DTS:DTSID="{8C79264A-B5BE-536A-B142-467813D39F71}"
+      DTS:From="Package\EPT_3_Facts_Load"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="pc_m4"
+      DTS:To="Package\SQL_Log_Batch_Success" />
+  </DTS:PrecedenceConstraints>
+</DTS:Executable>

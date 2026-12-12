@@ -1,0 +1,125 @@
+table Dim_Client
+	lineageTag: 937fa874-7892-514c-b12b-2a14d0cbc0a7
+
+	column ClientKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f573571f-7356-5dbd-a64b-afc663909582
+		summarizeBy: none
+		sourceColumn: ClientKey
+
+	column CodeClient
+		dataType: string
+		lineageTag: b8f5f618-228d-5827-90e0-6d11386583a4
+		summarizeBy: none
+		sourceColumn: CodeClient
+
+	column NomClient
+		dataType: string
+		lineageTag: a0bec816-eb36-5c89-a660-d03c1cee1155
+		summarizeBy: none
+		sourceColumn: NomClient
+
+	column Adresse
+		dataType: string
+		lineageTag: 3aa92d08-39cc-52d6-b2e5-e1c24609ed71
+		summarizeBy: none
+		sourceColumn: Adresse
+
+	column CodePostal
+		dataType: string
+		lineageTag: 65f2842c-9c59-532c-838b-0037fd0e31c0
+		dataCategory: PostalCode
+		summarizeBy: none
+		sourceColumn: CodePostal
+
+	column Ville
+		dataType: string
+		lineageTag: 6a16769a-9523-5a67-afa3-0d93de972712
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: Ville
+
+	column Pays
+		dataType: string
+		lineageTag: c0e58076-6d84-52de-a3e8-fc81034e817b
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Pays
+
+	column Email
+		dataType: string
+		lineageTag: 61dc0dd8-d914-5574-845c-ffc7e11fc778
+		summarizeBy: none
+		sourceColumn: Email
+
+	column SoldeInitial
+		dataType: double
+		formatString: #,##0.000
+		lineageTag: a2c0eb02-134d-5246-9133-66ba07f7c9ba
+		summarizeBy: sum
+		sourceColumn: SoldeInitial
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d8da4168-24b2-57b1-a485-f5428730c055
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+	column CompanyId
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ad05eaa3-de9a-58c7-9da9-c5910b41d970
+		summarizeBy: count
+		sourceColumn: CompanyId
+
+		annotation SummarizationSetBy = Automatic
+
+	column EstClientIdentifie
+		dataType: boolean
+		lineageTag: 91daf046-600e-525a-bbf8-0de378dfc54f
+		summarizeBy: none
+		sourceColumn: EstClientIdentifie
+
+	column SegmentClient
+		dataType: string
+		lineageTag: fa11c515-0056-5fcd-b4a6-dfc89a5920f1
+		summarizeBy: none
+		sourceColumn: SegmentClient
+
+	column SoldeActuel
+		dataType: double
+		formatString: #,##0.000
+		lineageTag: 836b4a0e-1b63-526b-822b-04a3fa7bbb92
+		summarizeBy: sum
+		sourceColumn: SoldeActuel
+
+	column DateInsertion
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0137fefb-5425-4e5a-971f-38937d8a383b
+		summarizeBy: none
+		sourceColumn: DateInsertion
+
+		variation Variation
+			isDefault
+			relationship: 54c56e62-f6d0-493d-a656-b3d4805122ce
+			defaultHierarchy: LocalDateTable_e9dd04d7-c9ff-4f36-b31f-9318d6fc41d0.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Client = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    dbo_Dim_Client = Source{[Schema="dbo",Item="Dim_Client"]}[Data]
+				in
+				    dbo_Dim_Client
+

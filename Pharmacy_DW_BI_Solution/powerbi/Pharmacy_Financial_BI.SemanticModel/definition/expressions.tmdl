@@ -1,0 +1,10 @@
+expression SqlServerName = "BALKIS\MSSQLSERVER01" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 44334bc6-4e7d-527e-a910-057a6e10265f
+
+	annotation PBI_ResultType = Text
+
+expression DatabaseName = "dw_nadine" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0392143e-5a52-5fe0-9fe9-98c1676bed19
+
+	annotation PBI_ResultType = Text
+

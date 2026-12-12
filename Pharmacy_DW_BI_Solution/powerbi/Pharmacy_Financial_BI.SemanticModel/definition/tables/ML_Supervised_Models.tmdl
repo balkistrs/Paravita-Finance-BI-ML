@@ -1,0 +1,82 @@
+table ML_Supervised_Models
+	lineageTag: fd875fc7-341e-5cca-a25f-7a70a95f2bdb
+
+	column ModelName
+		dataType: string
+		lineageTag: 4c44dbba-31cd-5d54-b725-e2aae2eec542
+		summarizeBy: none
+		sourceColumn: ModelName
+		sortByColumn: SortOrder
+
+	column F1_Train
+		dataType: double
+		formatString: 0.000
+		lineageTag: 86207e9f-b9b6-5715-8125-f31b229a9c9f
+		summarizeBy: sum
+		sourceColumn: F1_Train
+
+	column F1_CV
+		dataType: double
+		formatString: 0.000
+		lineageTag: a827249e-587f-58de-9bbc-5554edd1f383
+		summarizeBy: sum
+		sourceColumn: F1_CV
+
+	column F1_Test
+		dataType: double
+		formatString: 0.000
+		lineageTag: ae125f27-9fb7-5469-9899-465bc9e22c94
+		summarizeBy: sum
+		sourceColumn: F1_Test
+
+	column Accuracy_Test
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 5c8f6ae7-0ad5-5ecd-a9da-ceb0690f498a
+		summarizeBy: average
+		sourceColumn: Accuracy_Test
+
+	column Ecart_Train_Test
+		dataType: double
+		formatString: 0.000
+		lineageTag: f943f1ac-946d-5dbd-a8be-0847e5d8c8e6
+		summarizeBy: sum
+		sourceColumn: Ecart_Train_Test
+
+	column Temps_s
+		dataType: double
+		formatString: 0.00
+		lineageTag: 89b11fc4-4283-5e0f-adac-4e84640d0c91
+		summarizeBy: sum
+		sourceColumn: Temps_s
+
+	column Surapprentissage
+		dataType: string
+		lineageTag: aefb4df9-70fd-5172-83fb-000abbb04852
+		summarizeBy: none
+		sourceColumn: Surapprentissage
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 990c21de-82bf-523c-8e9d-31c05baa516c
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition ML_Supervised_Models = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [ModelName = text, F1_Train = number, F1_CV = number, F1_Test = number, Accuracy_Test = number, Ecart_Train_Test = number, Temps_s = number, Surapprentissage = text, SortOrder = Int64.Type], {
+				        {"XGBoost", 0.6117, 0.5154, 0.5289, 0.5323, 0.0828, 30.19, "OUI (leger)", 1},
+				        {"Random Forest", 0.6979, 0.4939, 0.5379, 0.5444, 0.16, 23.04, "OUI", 2},
+				        {"CART (Arbre)", 0.5805, 0.4874, 0.4491, 0.4597, 0.1313, 4.48, "OUI", 3},
+				        {"KNN (k=41)", 0.8153, 0.4754, 0.4974, 0.504, 0.3179, 10.76, "OUI", 4},
+				        {"SVM (RBF)", 0.5097, 0.457, 0.482, 0.4879, 0.0278, 21.28, "Non (stable)", 5},
+				        {"Naive Bayes", 0.4349, 0.4137, 0.4715, 0.5, -0.0366, 0.38, "Non (rapide)", 6},
+				        {"Naif (Hasard)", 0.1, 0.1, 0.1, 0.25, 0.0, 0.01, "Baseline", 7}
+				    })
+				in
+				    Source
+

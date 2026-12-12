@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Contrôle des Marges &amp; Prix — Paravita{% endblock %}
+{% block page_title %}Analyse de Marge Catalogue, Familles &amp; Pareto (Exports Power BI){% endblock %}
+
+{% block content %}
+<div class="alert alert-info">
+  <strong>Périmètre comptable honnête :</strong> La marge brute catalogue (<strong>{{ kpis.margin_pct }} %</strong>) est calculée exclusivement sur les <strong>{{ kpis.cost_coverage_pct }} %</strong> du CA HT disposant d'un coût d'achat fournisseur. Les <strong>{{ non_catalog_count }}</strong> références hors catalogue gardent un coût NULL (jamais inventé).
+</div>
+
+<div class="grid-2">
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">1. Top 10 Produits (CA TTC)</h2><span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Affiche les 10 soins de parapharmacie les plus vendus en chiffre d'affaires pour sécuriser leur stock et marge.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p02_top10_rev' %}?v={{ db_sig }}" alt="Top 10 Produits Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">2. Toutes Familles Actives</h2><span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Classe l'ensemble des familles actives selon leur volume de ventes afin d'orienter les achats fournisseurs.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p02_families_bar' %}?v={{ db_sig }}" alt="Familles Actives Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">3. Courbe de Pareto (% Cumulé)</h2><span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Illustre la loi de concentration 80/20 : montre quelle fraction des familles génère la majorité du chiffre d'affaires.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p02_pareto' %}?v={{ db_sig }}" alt="Courbe de Pareto Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+  <div class="card-panel">
+    <h2>Performance par Famille de Produits</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Famille</th><th>SKUs</th><th>Qté Vendue</th><th style="text-align:right;">CA TTC</th></tr></thead>
+        <tbody>
+          {% for f in families %}
+          <tr>
+            <td><strong>{{ f.name }}</strong></td>
+            <td>{{ f.sku_count }}</td>
+            <td>{{ f.historical_qty|floatformat:0 }}</td>
+            <td style="text-align:right;font-weight:700;color:#059669;">{{ f.historical_revenue_ttc|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card-panel">
+  <h2>Articles Vendus Sous le Coût d'Achat (Alerte Prix)</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Produit</th><th>Coût HT</th><th>Vente HT</th><th>Marge %</th></tr></thead>
+        <tbody>
+          {% for p in below_cost_catalog %}
+          <tr>
+            <td><a href="{% url 'shop:product_detail' p.pk %}" style="color:#0F172A;font-weight:600;text-decoration:none;">{{ p.designation|truncatechars:34 }}</a></td>
+            <td>{{ p.prix_achat_ht|floatformat:2 }}</td>
+            <td>{{ p.prix_vente_ht|floatformat:2 }}</td>
+            <td><span class="tag tag-rose">{{ p.margin_pct }} %</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

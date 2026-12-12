@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Carte Géographique Clients — Paravita{% endblock %}
+{% block page_title %}Intelligence Client &amp; Carte Géographique Power BI (France){% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">1. Carte France Clients</h2><span class="bi-badge">Carte France</span>
+    </div>
+    <p class="bi-desc">Cartographie les villes clientes identifiées (Paris, Toulouse, Lille, Lyon, Marseille) dans le Data Warehouse.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p03_france_map' %}?v={{ db_sig }}" alt="Carte France Clients Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">2. CA par Ville Française</h2><span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Hiérarchise les métropoles contributrices (Paris, Toulouse, Lille, Lyon...) pour cibler les actions commerciales.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p03_city_bar' %}?v={{ db_sig }}" alt="CA par Ville Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">3. Top 10 Clients Achetants</h2><span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Mesure le risque de dépendance envers les principaux comptes clients et la part du Client Comptoir anonyme.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p03_top10_cust' %}?v={{ db_sig }}" alt="Top 10 Clients Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+  <div class="card-panel">
+    <h2>Répartition par Segment Client</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Segment</th><th>Clients</th><th style="text-align:right;">CA TTC</th></tr></thead>
+        <tbody>
+          {% for s in seg_breakdown %}
+          <tr>
+            <td><strong>{{ s.segment_client }}</strong></td>
+            <td>{{ s.clients }}</td>
+            <td style="text-align:right;font-weight:700;color:#059669;">{{ s.rev_ttc|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card-panel">
+  <h2>Villes Françaises Identifiées</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Ville</th><th>Région</th><th>Clients</th><th style="text-align:right;">CA TTC</th></tr></thead>
+      <tbody>
+        {% for g in kpis.geo_points %}
+        <tr>
+          <td><strong>{{ g.ville }}</strong></td>
+          <td>{{ g.region }}</td>
+          <td>{{ g.clients }}</td>
+          <td style="text-align:right;font-weight:700;">{{ g.rev_ttc|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card-panel">
+  <h2>Top 25 Clients par Chiffre d'Affaires &amp; Solde Actuel</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Code</th><th>Nom Client</th><th>Segment</th><th>Ville</th><th>Commandes</th><th style="text-align:right;">CA TTC</th><th style="text-align:right;">Solde Actuel</th></tr></thead>
+      <tbody>
+        {% for c in top_customers %}
+        <tr>
+          <td>{{ c.code_client }}</td>
+          <td><strong>{{ c.nom_client }}</strong></td>
+          <td><span class="tag tag-slate">{{ c.segment_client }}</span></td>
+          <td>{{ c.ville }}</td>
+          <td>{{ c.historical_orders }}</td>
+          <td style="text-align:right;font-weight:700;color:#2563EB;">{{ c.historical_revenue_ttc|floatformat:2 }}</td>
+          <td style="text-align:right;">{{ c.solde_actuel|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

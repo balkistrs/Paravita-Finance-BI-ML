@@ -1,0 +1,126 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "py_09_audit_rules",
+  "position": {
+    "x": 898,
+    "y": 72,
+    "z": 101,
+    "height": 400,
+    "width": 686,
+    "tabOrder": 101
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Audit_Rules"
+                    }
+                  },
+                  "Property": "rule"
+                }
+              },
+              "queryRef": "BI_Audit_Rules.rule",
+              "nativeQueryRef": "rule"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Audit_Rules"
+                    }
+                  },
+                  "Property": "count"
+                }
+              },
+              "queryRef": "BI_Audit_Rules.count",
+              "nativeQueryRef": "count"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'import matplotlib.pyplot as plt\n\na = dataset.sort_values(''count'', ascending=True)\nfig, ax = plt.subplots(figsize=(6.8, 4.0), dpi=130)\ncolors = [''#0891B2'', ''#D97706'', ''#E11D48'']\nax.barh(a[''rule''], a[''count''], color=colors[:len(a)], height=0.55)\nfor i, v in enumerate(a[''count'']):\n    ax.text(v + 1, i, str(int(v)), va=''center'', fontweight=''bold'')\nax.set_title(\"Alertes Déterministes de Trésorerie (Python)\", fontsize=11, fontweight=''bold'')\nax.grid(axis=''x'', linestyle=''--'', alpha=0.35)\nplt.tight_layout()\nplt.show()'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Décompte des Anomalies par Règle d''Audit'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

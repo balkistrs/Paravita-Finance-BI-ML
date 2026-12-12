@@ -1,0 +1,39 @@
+table ML_Forecast_Family
+	lineageTag: 4c50b5d8-ebd3-458c-b576-161a4b5312a3
+
+	column Family
+		dataType: string
+		lineageTag: b3a691d3-a9c5-4894-ae02-9a90bba42682
+		summarizeBy: none
+		sourceColumn: Family
+
+	column Revenue_Last_4_Months
+		dataType: double
+		formatString: #,##0
+		lineageTag: 0809b690-9ce6-45c8-b65f-a327b6966a87
+		summarizeBy: sum
+		sourceColumn: Revenue_Last_4_Months
+
+	column Forecast_Next_Quarter
+		dataType: double
+		formatString: #,##0
+		lineageTag: 47527f1a-54bb-4434-a517-8f21304e3781
+		summarizeBy: sum
+		sourceColumn: Forecast_Next_Quarter
+
+	partition ML_Forecast_Family = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Family = text, Revenue_Last_4_Months = number, Forecast_Next_Quarter = number], {
+				        {"ACCESSOIRE", 1278.0, 134.0},
+				        {"COMPLEMENTS ALIMENTAIRES", 30867.0, 16838.0},
+				        {"Non classé", 6803.0, 3378.0},
+				        {"POMMADE", 78.0, 67.0},
+				        {"TOILETTE", 444207.0, 268537.0}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

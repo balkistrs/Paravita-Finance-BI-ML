@@ -1,0 +1,46 @@
+table ML_Receivables_Aging
+	lineageTag: 70a0a2fc-8a84-452b-96fc-efe923936328
+
+	column Age_Bucket
+		dataType: string
+		lineageTag: 989e3ee7-3400-420d-9494-5f08d5da55b9
+		summarizeBy: none
+		sourceColumn: Age_Bucket
+		sortByColumn: SortOrder
+
+	column Unpaid_Sales
+		dataType: int64
+		formatString: #,##0
+		lineageTag: d46b9538-f434-4490-b0a5-6bcfeeece6e1
+		summarizeBy: sum
+		sourceColumn: Unpaid_Sales
+
+	column Unpaid_Amount_TTC
+		dataType: double
+		formatString: #,##0
+		lineageTag: 2c07e075-9680-4bb3-b8f6-db9915b0aa19
+		summarizeBy: sum
+		sourceColumn: Unpaid_Amount_TTC
+
+	column SortOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: b647d8df-a997-4925-b472-5dc8b4582456
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition ML_Receivables_Aging = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Age_Bucket = text, Unpaid_Sales = Int64.Type, Unpaid_Amount_TTC = number, SortOrder = Int64.Type], {
+				        {"0-30 days", 181, 74602.0, 1},
+				        {"31-60 days", 95, 47859.0, 2},
+				        {"61-90 days", 32, 7429.0, 3},
+				        {"> 90 days", 321, 133104.0, 4}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

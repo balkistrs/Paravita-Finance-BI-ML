@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Trésorerie &amp; Audit — Paravita | Balkis Trabelsi{% endblock %}
+{% block page_title %}Gestion de Trésorerie &amp; Règles d'Audit ({{ total_cnt }} mouvements){% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-card" style="--accent:#E11D48;">
+    <div class="kpi-label">Total Anomalies Signalées</div>
+    <div class="kpi-value">{{ flagged_cnt }}</div>
+    <div class="kpi-sub">Règles déterministes actives</div>
+  </div>
+  <div class="kpi-card" style="--accent:#F43F5E;">
+    <div class="kpi-label">Annulés / Supprimés</div>
+    <div class="kpi-value">{% for k, v in counts.items %}{% if k == 'Annulé / Supprimé' %}{{ v }}{% endif %}{% endfor %}</div>
+    <div class="kpi-sub">Exclus du flux net actif</div>
+  </div>
+  <div class="kpi-card" style="--accent:#D97706;">
+    <div class="kpi-label">Montants Élevés (&ge; 5 000)</div>
+    <div class="kpi-value">{% for k, v in counts.items %}{% if 'Élevé' in k %}{{ v }}{% endif %}{% endfor %}</div>
+    <div class="kpi-sub">Revue de direction</div>
+  </div>
+  <div class="kpi-card" style="--accent:#0891B2;">
+    <div class="kpi-label">Micro-mouvements (&lt; 1)</div>
+    <div class="kpi-value">{% for k, v in counts.items %}{% if 'Micro' in k %}{{ v }}{% endif %}{% endfor %}</div>
+    <div class="kpi-sub">Arrondis / écarts caisse</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">1. Flux par Caisse</h2><span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Compare les entrées et sorties actives sur chaque caisse physique ainsi que les virements bancaires Hors Caisse.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p04_caisse_io' %}?v={{ db_sig }}" alt="Flux par Caisse Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">2. Position Trésorerie Cumulée</h2><span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Suit l'évolution cumulée du solde net de trésorerie dans le temps afin d'anticiper tout besoin de liquidité.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p04_cash_trend' %}?v={{ db_sig }}" alt="Position Trésorerie Cumulée Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+</div>
+
+<div class="grid-2" style="grid-template-columns:1fr 1.2fr;">
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">3. Règles d'Audit &amp; Alertes</h2><span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Décompte automatiquement les mouvements annulés, les montants élevés (≥ 5 000) et les micro-écritures (&lt; 1).</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p04_audit_rules' %}?v={{ db_sig }}" alt="Règles Audit Trésorerie Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+  <div class="card-panel">
+    <h2>Flux Actifs par Caisse &amp; Canal</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Caisse / Canal</th><th>Transactions</th><th>Entrées (+)</th><th>Sorties (-)</th></tr></thead>
+        <tbody>
+          {% for cs in caisse_stats %}
+          <tr>
+            <td><strong>{{ cs.caisse_name }}</strong></td>
+            <td>{{ cs.txns }}</td>
+            <td style="color:#059669;font-weight:700;">+{{ cs.inflows|floatformat:2 }}</td>
+            <td style="color:#E11D48;font-weight:700;">{{ cs.outflows|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card-panel">
+    <h2>Enregistrer un Mouvement de Trésorerie</h2>
+    <form method="post" style="display:flex;flex-direction:column;gap:0.65rem;">
+      {% csrf_token %}
+      <div class="grid-2" style="gap:0.6rem;">
+        <select name="type_operation">
+          <option value="Achat (Décaissement)">Achat / Dépense (- Décaissement)</option>
+          <option value="Vente (Encaissement)">Recette (+ Encaissement)</option>
+        </select>
+        <input type="number" step="0.01" name="montant" required placeholder="Montant (ex: 5500)" />
+      </div>
+      <div class="grid-2" style="gap:0.6rem;">
+        <select name="caisse_name">
+          <option value="Hors Caisse">Hors Caisse (Virement)</option>
+          <option value="Caisse 3">Caisse 3</option>
+          <option value="Caisse 6">Caisse 6</option>
+          <option value="Caisse 2">Caisse 2</option>
+        </select>
+        <select name="payment_mode">
+          <option value="Chèque">Chèque</option>
+          <option value="Virement / Autre">Virement / Autre</option>
+          <option value="Carte Bancaire">Carte Bancaire</option>
+          <option value="Espèces">Espèces</option>
+        </select>
+      </div>
+      <input type="text" name="description" placeholder="Libellé (ex: Règlement fournisseur laboratoire...)" />
+      <button type="submit" class="btn btn-primary">Ajouter &amp; Évaluer les Règles d'Audit</button>
+    </form>
+  </div>
+</div>
+
+<div class="card-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.9rem;">
+    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+      <a href="?flag=flagged" class="btn {% if flag_filter == 'flagged' %}btn-secondary{% else %}btn-outline{% endif %} btn-sm">Anomalies ({{ flagged_cnt }})</a>
+      <a href="?flag=Annul%C3%A9%20%2F%20Supprim%C3%A9" class="btn {% if flag_filter == 'Annulé / Supprimé' %}btn-danger{% else %}btn-outline{% endif %} btn-sm">Annulé / Supprimé</a>
+      <a href="?flag=Montant%20%C3%89lev%C3%A9%20(%3E%3D%205%20000)" class="btn {% if 'Élevé' in flag_filter %}btn-primary{% else %}btn-outline{% endif %} btn-sm">&ge; 5 000</a>
+      <a href="?flag=Micro-mouvement%20(%3C%201)" class="btn {% if 'Micro' in flag_filter %}btn-primary{% else %}btn-outline{% endif %} btn-sm">&lt; 1</a>
+      <a href="?flag=all" class="btn {% if flag_filter == 'all' %}btn-secondary{% else %}btn-outline{% endif %} btn-sm">Tous ({{ total_cnt }})</a>
+    </div>
+    <div style="display:flex;gap:0.5rem;align-items:center;">
+      <form method="get" style="display:flex;gap:0.4rem;">
+        <input type="hidden" name="flag" value="{{ flag_filter }}" />
+        <input type="text" name="q" value="{{ q }}" placeholder="Rechercher ID, client, libellé..." />
+        <button type="submit" class="btn btn-outline btn-sm">OK</button>
+      </form>
+      <a href="{% url 'finance:export_treasury_csv' %}" class="btn btn-outline btn-sm">Export CSV</a>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Statut Audit</th><th>Date</th><th>Opération</th><th>Montant</th><th>Caisse</th><th>Mode</th><th>Client / Tiers</th><th>Source</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for mv in page_obj %}
+        <tr>
+          <td>
+            <span class="tag {% if mv.audit_flag == 'Annulé / Supprimé' %}tag-rose{% elif 'Élevé' in mv.audit_flag %}tag-amber{% elif 'Micro' in mv.audit_flag %}tag-blue{% else %}tag-emerald{% endif %}">
+              {{ mv.audit_flag }}
+            </span>
+          </td>
+          <td>{{ mv.movement_date|date:"d/m/Y" }}</td>
+          <td>{{ mv.type_operation }}</td>
+          <td style="font-weight:700;color:{% if mv.montant < 0 %}#E11D48{% else %}#059669{% endif %};">{{ mv.montant|floatformat:2 }}</td>
+          <td>{{ mv.caisse_name }}</td>
+          <td>{{ mv.payment_mode }}</td>
+          <td>{% if mv.customer %}{{ mv.customer.nom_client|truncatechars:26 }}{% else %}{{ mv.description|truncatechars:26|default:"—" }}{% endif %}</td>
+          <td><span class="tag tag-slate">{{ mv.source }}</span></td>
+          <td>
+            <form method="post" action="{% url 'finance:toggle_treasury_cancel' mv.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-sm">{% if mv.est_supprime %}Réactiver{% else %}Annuler{% endif %}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}<a class="btn btn-outline btn-sm" href="?page={{ page_obj.previous_page_number }}&flag={{ flag_filter|urlencode }}&q={{ q|urlencode }}">← Précédent</a>{% endif %}
+    <span style="font-size:0.84rem;">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="btn btn-outline btn-sm" href="?page={{ page_obj.next_page_number }}&flag={{ flag_filter|urlencode }}&q={{ q|urlencode }}">Suivant →</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Factures &amp; Ventes — Paravita{% endblock %}
+{% block page_title %}Explorateur des Factures &amp; Commandes{% endblock %}
+
+{% block content %}
+{% if is_finance_manager %}
+<div class="card-panel" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <a href="{% url 'shop:orders_list' %}" class="btn {% if not source_filter %}btn-secondary{% else %}btn-outline{% endif %} btn-sm">Toutes ({{ web_count|add:dw_count }})</a>
+    <a href="?source=WEB_ECOMMERCE" class="btn {% if source_filter == 'WEB_ECOMMERCE' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Commandes E-Commerce ({{ web_count }})</a>
+    <a href="?source=DW_IMPORT" class="btn {% if source_filter == 'DW_IMPORT' %}btn-secondary{% else %}btn-outline{% endif %} btn-sm">Historique DW Paravita DW ({{ dw_count }})</a>
+  </div>
+  <div style="display:flex;gap:0.5rem;">
+    <a href="{% url 'finance:failure_report' %}" class="btn btn-primary btn-sm">Rapport Failles &amp; Factures</a>
+    <a href="{% url 'finance:export_orders_csv' %}" class="btn btn-outline btn-sm">Exporter CSV</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="card-panel">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>N° Document</th><th>Date</th><th>Client</th><th>Ville</th><th>Type</th><th>Mode</th><th>Net HT</th><th>TTC</th>{% if is_finance_manager %}<th>Marge Cat.</th>{% endif %}<th>Statut</th>{% if is_finance_manager %}<th>Source</th>{% endif %}</tr>
+      </thead>
+      <tbody>
+        {% for o in page_obj %}
+        <tr>
+          <td><a href="{% url 'shop:invoice_detail' o.order_number %}" style="font-weight:700;color:#2563EB;">{{ o.order_number }}</a></td>
+          <td>{{ o.order_date|date:"d/m/Y" }}</td>
+          <td>{{ o.customer.nom_client }}</td>
+          <td>{{ o.customer.ville }}</td>
+          <td>{{ o.doc_type }}</td>
+          <td>{{ o.payment_mode }}</td>
+          <td>{{ o.montant_net_ht|floatformat:2 }}</td>
+          <td style="font-weight:700;">{{ o.montant_ttc|floatformat:2 }}</td>
+          {% if is_finance_manager %}<td>{% if o.marge_brute_catalog is not None %}{{ o.marge_brute_catalog|floatformat:2 }}{% else %}—{% endif %}</td>{% endif %}
+          <td><span class="tag {% if o.status == 'PAYE' %}tag-emerald{% else %}tag-amber{% endif %}">{{ o.get_status_display }}</span></td>
+          {% if is_finance_manager %}<td><span class="tag {% if o.source == 'WEB_ECOMMERCE' %}tag-blue{% else %}tag-slate{% endif %}">{{ o.source }}</span></td>{% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="11" style="color:#64748B;">Aucune commande enregistrée pour votre compte.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}<a class="btn btn-outline btn-sm" href="?page={{ page_obj.previous_page_number }}&source={{ source_filter }}">← Précédent</a>{% endif %}
+    <span style="font-size:0.84rem;">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="btn btn-outline btn-sm" href="?page={{ page_obj.next_page_number }}&source={{ source_filter }}">Suivant →</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

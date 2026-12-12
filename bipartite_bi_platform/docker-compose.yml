@@ -1,0 +1,13 @@
+services:
+  bipartite-bi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bigraph-bi-dashboard
+    ports:
+      - "8050:8050"
+    environment:
+      - PORT=8050
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

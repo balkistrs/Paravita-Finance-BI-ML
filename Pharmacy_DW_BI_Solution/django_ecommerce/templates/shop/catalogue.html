@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Catalogue Parapharmacie — Paravita | Balkis Trabelsi{% endblock %}
+{% block page_title %}Catalogue Parapharmacie ({{ page_obj.paginator.count }} produits){% endblock %}
+
+{% block content %}
+<div class="card-panel">
+  <form method="get" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Rechercher produit, marque ou code..." style="flex:1;min-width:220px;" />
+    <select name="family">
+      <option value="">Toutes les familles</option>
+      {% for f in families %}
+        <option value="{{ f.slug }}" {% if active_family and active_family.pk == f.pk %}selected{% endif %}>{{ f.name }} ({{ f.sku_count }})</option>
+      {% endfor %}
+    </select>
+    <select name="sort">
+      <option value="bestseller" {% if sort == 'bestseller' %}selected{% endif %}>Meilleures ventes</option>
+      <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Prix croissant</option>
+      <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Prix décroissant</option>
+      <option value="name" {% if sort == 'name' %}selected{% endif %}>Nom A–Z</option>
+    </select>
+    <label style="display:flex;align-items:center;gap:0.35rem;font-size:0.85rem;">
+      <input type="checkbox" name="in_stock" value="1" {% if in_stock == '1' %}checked{% endif %} /> En stock
+    </label>
+    {% if is_finance_manager %}
+    <label style="display:flex;align-items:center;gap:0.35rem;font-size:0.85rem;">
+      <input type="checkbox" name="catalog" value="1" {% if cat_only == '1' %}checked{% endif %} /> Avec coût catalogue
+    </label>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">Filtrer</button>
+    <a href="{% url 'shop:catalogue' %}" class="btn btn-outline">Réinitialiser</a>
+  </form>
+</div>
+
+<div class="grid-4">
+  {% for prod in page_obj %}
+  <div class="product-card">
+    <div>
+      <div class="thumb-frame">
+        <a href="{% url 'shop:product_detail' prod.pk %}">
+          <img src="{% static prod.image_static_path %}" alt="{{ prod.designation }}" class="product-thumb" />
+        </a>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:0.4rem;margin-bottom:0.4rem;">
+        <span class="tag tag-blue">{{ prod.family.name|truncatechars:18 }}</span>
+        {% if is_finance_manager %}
+          {% if prod.margin_pct is not None %}
+            {% if prod.margin_pct < 0 %}
+              <span class="tag tag-rose">Marge {{ prod.margin_pct }}%</span>
+            {% else %}
+              <span class="tag tag-emerald">Marge {{ prod.margin_pct }}%</span>
+            {% endif %}
+          {% else %}
+            <span class="tag tag-amber">Coût N/D</span>
+          {% endif %}
+        {% else %}
+          {% if prod.quantite_stock > 0 %}
+            <span class="tag tag-emerald">En stock</span>
+          {% else %}
+            <span class="tag tag-amber">Sur commande</span>
+          {% endif %}
+        {% endif %}
+      </div>
+      <a href="{% url 'shop:product_detail' prod.pk %}" style="text-decoration:none;color:#0F172A;font-weight:700;font-size:0.9rem;display:block;margin-bottom:0.25rem;">
+        {{ prod.designation|truncatechars:50 }}
+      </a>
+      <div style="font-size:0.76rem;color:#64748B;">{{ prod.brand }} · {{ prod.code }}</div>
+    </div>
+    <div style="margin-top:0.75rem;padding-top:0.6rem;border-top:1px solid #F1F5F9;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.5rem;">
+        <div>
+          <span style="font-size:1.1rem;font-weight:800;color:#059669;">{{ prod.prix_vente_ttc|floatformat:2 }}</span>
+          <span style="font-size:0.72rem;color:#64748B;">TTC</span>
+        </div>
+        <span style="font-size:0.74rem;color:#64748B;">Stock: {{ prod.quantite_stock|floatformat:0 }}</span>
+      </div>
+      <form method="post" action="{% url 'shop:cart_add' prod.pk %}" style="display:flex;gap:0.35rem;">
+        {% csrf_token %}
+        <input type="number" name="qty" value="1" min="1" style="width:62px;padding:0.28rem 0.45rem;" />
+        <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">+ Panier</button>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <div class="card-panel" style="grid-column:1/-1;">Aucun produit ne correspond à ces critères.</div>
+  {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a class="btn btn-outline btn-sm" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&family={{ active_family.slug|default:'' }}&sort={{ sort }}&in_stock={{ in_stock }}&catalog={{ cat_only }}">← Précédent</a>
+  {% endif %}
+  <span style="font-size:0.85rem;color:#475569;padding:0 0.5rem;">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a class="btn btn-outline btn-sm" href="?page={{ page_obj.next_page_number }}&q={{ q }}&family={{ active_family.slug|default:'' }}&sort={{ sort }}&in_stock={{ in_stock }}&catalog={{ cat_only }}">Suivant →</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

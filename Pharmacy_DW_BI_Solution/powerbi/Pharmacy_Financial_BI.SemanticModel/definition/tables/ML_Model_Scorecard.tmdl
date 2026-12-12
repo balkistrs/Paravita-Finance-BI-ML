@@ -1,0 +1,80 @@
+table ML_Model_Scorecard
+	lineageTag: 416c6b83-9eb4-4fcf-9a32-e5607202555a
+
+	column Objective
+		dataType: string
+		lineageTag: 071e1ec7-a563-4bf6-a61d-96cf0df1aa5a
+		summarizeBy: none
+		sourceColumn: Objective
+
+	column Model
+		dataType: string
+		lineageTag: 8d9859d7-76f3-4092-9d22-1e284c3958e1
+		summarizeBy: none
+		sourceColumn: Model
+
+	column Metric
+		dataType: string
+		lineageTag: d3b98dbf-bc6e-493c-978a-1d75e53dc8ea
+		summarizeBy: none
+		sourceColumn: Metric
+
+	column Score
+		dataType: double
+		formatString: 0.0%
+		lineageTag: b93cd5ec-8987-4982-b094-2dc2a93b4aa4
+		summarizeBy: sum
+		sourceColumn: Score
+
+	column Decision
+		dataType: string
+		lineageTag: a05d7668-9713-4ed6-8195-179526af519d
+		summarizeBy: none
+		sourceColumn: Decision
+
+	column SortOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: f1dd7af9-f782-422e-8c70-048a1c3e5448
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition ML_Model_Scorecard = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Objective = text, Model = text, Metric = text, Score = number, Decision = text, SortOrder = Int64.Type], {
+				        {"Revenue forecast", "Simple rule (naive)", "Error % (WAPE, lower is better)", 0.833, "Reference (simple rule)", 1},
+				        {"Revenue forecast", "Ridge", "Error % (WAPE, lower is better)", 0.759, "Selected", 2},
+				        {"Revenue forecast", "KNN", "Error % (WAPE, lower is better)", 0.716, "Rejected - biased total", 3},
+				        {"Revenue forecast", "CART", "Error % (WAPE, lower is better)", 0.76, "Equivalent but more complex", 4},
+				        {"Revenue forecast", "Random Forest", "Error % (WAPE, lower is better)", 0.7, "Rejected - overfitting", 5},
+				        {"Revenue forecast", "Gradient Boosting", "Error % (WAPE, lower is better)", 0.723, "Rejected - overfitting", 6},
+				        {"Revenue forecast", "Gradient Boosting (L1)", "Error % (WAPE, lower is better)", 0.658, "Rejected - biased total", 7},
+				        {"Profitable products", "Simple rule (naive)", "F1 score (higher is better)", 0.428, "Reference (simple rule)", 8},
+				        {"Profitable products", "Logistic Regression", "F1 score (higher is better)", 0.659, "Selected", 9},
+				        {"Profitable products", "Naive Bayes", "F1 score (higher is better)", 0.567, "Lower score", 10},
+				        {"Profitable products", "KNN", "F1 score (higher is better)", 0.626, "Lower score", 11},
+				        {"Profitable products", "CART", "F1 score (higher is better)", 0.64, "Lower score", 12},
+				        {"Profitable products", "Random Forest", "F1 score (higher is better)", 0.663, "Rejected - overfitting", 13},
+				        {"Profitable products", "Gradient Boosting", "F1 score (higher is better)", 0.647, "Rejected - overfitting", 14},
+				        {"Unpaid risk", "Simple rule (naive)", "F1 score (higher is better)", 0.485, "Reference (simple rule)", 15},
+				        {"Unpaid risk", "Logistic Regression", "F1 score (higher is better)", 0.838, "Lower score", 16},
+				        {"Unpaid risk", "Naive Bayes", "F1 score (higher is better)", 0.824, "Lower score", 17},
+				        {"Unpaid risk", "KNN", "F1 score (higher is better)", 0.847, "Lower score", 18},
+				        {"Unpaid risk", "CART", "F1 score (higher is better)", 0.876, "Lower score", 19},
+				        {"Unpaid risk", "Random Forest", "F1 score (higher is better)", 0.883, "Lower score", 20},
+				        {"Unpaid risk", "Gradient Boosting", "F1 score (higher is better)", 0.942, "Selected", 21},
+				        {"Cash forecast", "Simple rule (naive)", "Error % (WAPE, lower is better)", 0.283, "Selected", 22},
+				        {"Cash forecast", "Ridge", "Error % (WAPE, lower is better)", 0.593, "Lower score", 23},
+				        {"Cash forecast", "KNN", "Error % (WAPE, lower is better)", 0.377, "Lower score", 24},
+				        {"Cash forecast", "CART", "Error % (WAPE, lower is better)", 0.456, "Lower score", 25},
+				        {"Cash forecast", "Random Forest", "Error % (WAPE, lower is better)", 0.336, "Lower score", 26},
+				        {"Cash forecast", "Gradient Boosting", "Error % (WAPE, lower is better)", 0.99, "Rejected - overfitting", 27},
+				        {"Cash forecast", "Gradient Boosting (L1)", "Error % (WAPE, lower is better)", 0.28, "Not better enough", 28}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

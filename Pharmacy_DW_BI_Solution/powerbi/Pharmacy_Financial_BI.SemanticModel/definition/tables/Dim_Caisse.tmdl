@@ -1,0 +1,46 @@
+table Dim_Caisse
+	lineageTag: fa95ef73-2583-58da-94d3-21f543ea2b25
+
+	column CaisseKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c0a3a38f-2c07-5001-968a-5ca7379b7d33
+		summarizeBy: none
+		sourceColumn: CaisseKey
+
+	column CaisseId
+		dataType: string
+		lineageTag: c3d999ef-c075-584a-acf1-b54123794bee
+		summarizeBy: none
+		sourceColumn: CaisseId
+
+	column NomCaisse
+		dataType: string
+		lineageTag: d4e90eb2-2973-5877-a3c7-344e5f911003
+		summarizeBy: none
+		sourceColumn: NomCaisse
+
+	column DateInsertion
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a7071c48-2ddd-4495-9af0-f7976a538f98
+		summarizeBy: none
+		sourceColumn: DateInsertion
+
+		variation Variation
+			isDefault
+			relationship: a7b9b459-d4f5-4343-a35b-73a0d1e1059e
+			defaultHierarchy: LocalDateTable_48ec00df-5dd2-4a86-a6a8-048f2bc98be1.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Caisse = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    dbo_Dim_Caisse = Source{[Schema="dbo",Item="Dim_Caisse"]}[Data]
+				in
+				    dbo_Dim_Caisse
+

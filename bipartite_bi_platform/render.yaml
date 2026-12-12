@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: bigraph-temporal-bi
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: 8050

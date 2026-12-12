@@ -1,0 +1,50 @@
+table ML_Cash_Weekly
+	lineageTag: 2e002c21-8400-432c-875b-b9e87985ee2e
+
+	column Week_Ending
+		dataType: string
+		lineageTag: 6b93dbd5-e1d2-4d68-bee0-69a4544756ac
+		summarizeBy: none
+		sourceColumn: Week_Ending
+		sortByColumn: SortOrder
+
+	column Actual_Cash_In
+		dataType: double
+		formatString: #,##0
+		lineageTag: 3e6d07c8-d325-4a6a-9a3a-f3da183d463f
+		summarizeBy: sum
+		sourceColumn: Actual_Cash_In
+
+	column Forecast_Cash_In
+		dataType: double
+		formatString: #,##0
+		lineageTag: e528906f-b824-4843-b229-0274104d9a83
+		summarizeBy: sum
+		sourceColumn: Forecast_Cash_In
+
+	column SortOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: 42e9af2f-a6e7-4762-8a5a-3452f34a3568
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition ML_Cash_Weekly = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Week_Ending = text, Actual_Cash_In = number, Forecast_Cash_In = number, SortOrder = Int64.Type], {
+				        {"03-09", 7815.0, 10007.0, 1},
+				        {"03-16", 19810.0, 22104.0, 2},
+				        {"03-23", 18075.0, 20620.0, 3},
+				        {"03-30", 25848.0, 20509.0, 4},
+				        {"04-06", 20080.0, 21030.0, 5},
+				        {"04-13", 24451.0, 22916.0, 6},
+				        {"04-20", 29813.0, 24697.0, 7},
+				        {"04-27", 27945.0, 26639.0, 8}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

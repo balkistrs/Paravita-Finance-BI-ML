@@ -1,0 +1,80 @@
+table Dim_TypeDocument
+	lineageTag: 016d773e-c595-56be-be04-a8b1a7e5f9b7
+
+	column TypeDocKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 165dce17-3ef7-5a20-8cbe-9d4ba67760b4
+		summarizeBy: none
+		sourceColumn: TypeDocKey
+
+	column TypeDocId
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 00f9b308-4bd5-5c81-aefc-e07c1d799f14
+		summarizeBy: count
+		sourceColumn: TypeDocId
+
+		annotation SummarizationSetBy = Automatic
+
+	column NomType
+		dataType: string
+		lineageTag: 753db853-6a6c-54ce-a3eb-77d5b6ea6a30
+		summarizeBy: none
+		sourceColumn: NomType
+
+	column Libelle
+		dataType: string
+		lineageTag: ccdeb99c-fe80-53ae-9377-a0d2120f162d
+		summarizeBy: none
+		sourceColumn: Libelle
+
+	column EstVente
+		dataType: boolean
+		lineageTag: 489f911e-98ae-5191-92c6-ee0150643184
+		summarizeBy: none
+		sourceColumn: EstVente
+
+	column EstPayable
+		dataType: boolean
+		lineageTag: ba142f82-6fd1-5ea4-a86f-58945c4abafc
+		summarizeBy: none
+		sourceColumn: EstPayable
+
+	column EstRemboursement
+		dataType: boolean
+		lineageTag: 8ec4a468-98f8-5990-8ddf-ca573354257a
+		summarizeBy: none
+		sourceColumn: EstRemboursement
+
+	column CategorieDocument
+		dataType: string
+		lineageTag: a1256b18-d001-5396-a6c5-11027ece26ea
+		summarizeBy: none
+		sourceColumn: CategorieDocument
+
+	column DateInsertion
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 631b4e8e-5844-4b50-8ea9-b3021b1fca1a
+		summarizeBy: none
+		sourceColumn: DateInsertion
+
+		variation Variation
+			isDefault
+			relationship: 84f9b8a4-562d-411f-aee3-1398124c3d1a
+			defaultHierarchy: LocalDateTable_a149c204-6c7b-400a-842d-2cb738932358.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_TypeDocument = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    dbo_Dim_TypeDocument = Source{[Schema="dbo",Item="Dim_TypeDocument"]}[Data]
+				in
+				    dbo_Dim_TypeDocument
+

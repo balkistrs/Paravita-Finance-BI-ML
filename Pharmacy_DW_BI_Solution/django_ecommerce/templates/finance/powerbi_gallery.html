@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Rapports Power BI Exportés — Paravita | Balkis Trabelsi{% endblock %}
+{% block page_title %}Présentation Power BI Desktop — Lecteur Diaporama &amp; Galerie (6 Pages){% endblock %}
+
+{% block extra_head %}
+<style>
+  .pbi-stage {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    padding: 1.25rem;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+    margin-bottom: 1.25rem;
+  }
+  .pbi-stage-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid #E2E8F0;
+  }
+  .pbi-main-frame {
+    position: relative;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 14px;
+    overflow: hidden;
+    padding: 0.6rem;
+  }
+  .pbi-main-frame img {
+    width: 100%;
+    max-height: 68vh;
+    object-fit: contain;
+    display: block;
+    border-radius: 10px;
+    cursor: zoom-in;
+  }
+  .pbi-thumbs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.95rem;
+  }
+  .pbi-thumb-btn {
+    border: 2px solid #E2E8F0;
+    border-radius: 11px;
+    padding: 0.4rem;
+    background: #FFFFFF;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s ease;
+    font-family: inherit;
+  }
+  .pbi-thumb-btn:hover { border-color: #10B981; transform: translateY(-2px); }
+  .pbi-thumb-btn.active {
+    border-color: #059669;
+    background: #ECFDF5;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.18);
+  }
+  .pbi-thumb-btn img {
+    width: 100%;
+    height: 76px;
+    object-fit: cover;
+    border-radius: 7px;
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+  .pbi-thumb-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #0F172A;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="insight-banner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+  <div>
+    Tous les visuels ci-dessous sont exportés depuis <strong>Pharmacy_Financial_BI.pbip</strong> (connecté à <code>Paravita DW</code>). Utilisez les boutons <strong>← / →</strong> du clavier pour présenter page par page, ou basculez en vue grille.
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <button type="button" id="pbiToggleModeBtn" class="btn btn-secondary btn-sm" onclick="togglePbiViewMode()">⊞ Vue Grille (6 Pages)</button>
+    <a href="{% url 'finance:ml_bi' %}" class="btn btn-primary btn-sm">Cockpit CFO &amp; Prévisions →</a>
+  </div>
+</div>
+
+<!-- MODE LECTEUR DIAPORAMA -->
+<div id="pbiPresenterWrap" class="pbi-stage">
+  <div class="pbi-stage-head">
+    <div>
+      <span id="pbiActiveCounter" class="tag tag-emerald" style="margin-bottom:0.35rem;">Slide 1 / {{ pages|length }}</span>
+      <h2 id="pbiActiveTitle" style="margin:0.15rem 0 0.25rem;font-size:1.15rem;">{{ pages.0.title }}</h2>
+      <p id="pbiActiveDesc" class="bi-desc" style="margin:0;">{{ pages.0.desc }}</p>
+    </div>
+    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="stepPbiSlide(-1)">← Précédent</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="stepPbiSlide(1)">Suivant →</button>
+      <button type="button" class="bi-py-btn" style="padding:0.36rem 0.72rem;font-size:0.78rem;" onclick="openBiZoom(document.getElementById('pbiActiveImg').src)">&lt;&gt; Code Python (.py)</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="openBiZoom(document.getElementById('pbiActiveImg').src)">⛶ Plein Écran</button>
+    </div>
+  </div>
+
+  <div class="pbi-main-frame">
+    <img id="pbiActiveImg" src="{% static pages.0.img %}" alt="{{ pages.0.title }}" onclick="openBiZoom(this.src)" />
+  </div>
+
+  <div class="pbi-thumbs" id="pbiThumbs">
+    {% for pg in pages %}
+    <button type="button" class="pbi-thumb-btn {% if forloop.first %}active{% endif %}"
+            data-idx="{{ forloop.counter0 }}"
+            data-title="{{ pg.title }}"
+            data-desc="{{ pg.desc }}"
+            data-src="{% static pg.img %}"
+            onclick="selectPbiSlide({{ forloop.counter0 }})">
+      <img src="{% static pg.img %}" alt="{{ pg.title }}" />
+      <div class="pbi-thumb-title">{{ pg.title }}</div>
+    </button>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- MODE GRILLE COMPLÈTE -->
+<div id="pbiGridWrap" class="grid-2" style="display:none;">
+  {% for pg in pages %}
+  <div class="card-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.55rem;">
+      <h2 style="margin:0;">{{ pg.title }}</h2>
+      <span class="bi-badge">Export Power BI</span>
+    </div>
+    <p class="bi-desc">{{ pg.desc }}</p>
+    <img src="{% static pg.img %}" alt="{{ pg.title }}" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+  {% endfor %}
+</div>
+
+<script>
+(function(){
+  let cur = 0;
+  let gridMode = false;
+  const btns = Array.from(document.querySelectorAll('#pbiThumbs .pbi-thumb-btn'));
+  const total = btns.length;
+
+  window.selectPbiSlide = function(idx) {
+    if (!total) return;
+    cur = (idx + total) % total;
+    const b = btns[cur];
+    document.getElementById('pbiActiveTitle').textContent = b.getAttribute('data-title');
+    document.getElementById('pbiActiveDesc').textContent = b.getAttribute('data-desc');
+    document.getElementById('pbiActiveImg').src = b.getAttribute('data-src');
+    document.getElementById('pbiActiveCounter').textContent = `Slide ${cur + 1} / ${total}`;
+    btns.forEach((el, i) => el.classList.toggle('active', i === cur));
+  };
+
+  window.stepPbiSlide = function(delta) {
+    selectPbiSlide(cur + delta);
+  };
+
+  window.togglePbiViewMode = function() {
+    gridMode = !gridMode;
+    document.getElementById('pbiPresenterWrap').style.display = gridMode ? 'none' : 'block';
+    document.getElementById('pbiGridWrap').style.display = gridMode ? 'grid' : 'none';
+    document.getElementById('pbiToggleModeBtn').textContent = gridMode ? '🎬 Lecteur Diaporama' : '⊞ Vue Grille (6 Pages)';
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (gridMode) return;
+    if (e.key === 'ArrowRight') stepPbiSlide(1);
+    else if (e.key === 'ArrowLeft') stepPbiSlide(-1);
+  });
+})();
+</script>
+{% endblock %}

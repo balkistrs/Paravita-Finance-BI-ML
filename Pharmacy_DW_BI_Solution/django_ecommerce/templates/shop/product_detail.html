@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ product.designation }} — Paravita{% endblock %}
+{% block page_title %}Fiche Produit &amp; Analyse Financière{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  <div class="card-panel">
+    <img src="{% static product.image_static_path %}" alt="{{ product.designation }}" style="width:100%;height:260px;object-fit:cover;border-radius:12px;margin-bottom:1rem;border:1px solid #E2E8F0;" />
+    <div style="display:flex;gap:0.5rem;margin-bottom:0.65rem;">
+      <span class="tag tag-blue">{{ product.family.name }}</span>
+      <span class="tag tag-slate">{{ product.brand }}</span>
+      {% if product.est_catalogue %}<span class="tag tag-emerald">Catalogue Officiel</span>{% else %}<span class="tag tag-amber">Hors Catalogue</span>{% endif %}
+    </div>
+    <h2 style="font-size:1.35rem;margin-bottom:0.4rem;">{{ product.designation }}</h2>
+    <div style="color:#64748B;font-size:0.86rem;margin-bottom:1.1rem;">Code Produit : <strong>{{ product.code }}</strong> · Unité : {{ product.unite }}</div>
+
+    <div style="display:flex;gap:1.5rem;flex-wrap:wrap;background:#F8FAFC;padding:1rem;border-radius:12px;border:1px solid #E2E8F0;margin-bottom:1.1rem;">
+      <div>
+        <div style="font-size:0.74rem;color:#64748B;">Prix Vente HT</div>
+        <div style="font-size:1.2rem;font-weight:700;">{{ product.prix_vente_ht|floatformat:3 }}</div>
+      </div>
+      <div>
+        <div style="font-size:0.74rem;color:#64748B;">TVA ({{ product.taux_tva|floatformat:1 }}%)</div>
+        <div style="font-size:1.2rem;font-weight:700;">{{ product.prix_vente_ttc|floatformat:2 }} TTC</div>
+      </div>
+      <div>
+        <div style="font-size:0.74rem;color:#64748B;">Stock Actuel</div>
+        <div style="font-size:1.2rem;font-weight:700;color:#059669;">{{ product.quantite_stock|floatformat:0 }}</div>
+      </div>
+    </div>
+
+    <form method="post" action="{% url 'shop:cart_add' product.pk %}" style="display:flex;gap:0.6rem;align-items:center;">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'shop:cart' %}" />
+      <label style="font-size:0.85rem;font-weight:600;">Quantité :</label>
+      <input type="number" name="qty" value="1" min="1" style="width:90px;" />
+      <button type="submit" class="btn btn-primary">Ajouter au panier &amp; Commander</button>
+    </form>
+  </div>
+
+  {% if is_finance_manager %}
+  <div class="card-panel">
+    <h2>Transparence Financière (Données DW — Manager)</h2>
+    <table class="data-table">
+      <tbody>
+        <tr><th>Coût d'achat catalogue (HT)</th><td>{% if product.prix_achat_ht is not None %}{{ product.prix_achat_ht|floatformat:3 }}{% else %}<span class="tag tag-amber">Non disponible (Hors catalogue)</span>{% endif %}</td></tr>
+        <tr><th>Marge unitaire (HT)</th><td>{% if product.margin_unit_ht is not None %}<strong>{{ product.margin_unit_ht|floatformat:3 }}</strong> ({{ product.margin_pct }} %){% else %}—{% endif %}</td></tr>
+        <tr><th>Quantité historique vendue</th><td>{{ product.total_sold_qty|floatformat:0 }} unités</td></tr>
+        <tr><th>Chiffre d'affaires cumulé (TTC)</th><td><strong>{{ product.total_sold_ttc|floatformat:2 }}</strong></td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:1.15rem;">
+      <img src="{% static 'bi_exports/p02_families_bar.png' %}" alt="Familles Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+    </div>
+    <div style="margin-top:0.85rem;">
+      <a href="{% url 'finance:margins' %}" class="btn btn-outline btn-sm">Ouvrir le contrôle des marges →</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="card-panel">
+    <h2>Informations Qualité Parapharmacie</h2>
+    <table class="data-table">
+      <tbody>
+        <tr><th>Famille thérapeutique</th><td>{{ product.family.name }}</td></tr>
+        <tr><th>Laboratoire / Marque</th><td>{{ product.brand }}</td></tr>
+        <tr><th>Disponibilité</th><td>{% if product.quantite_stock > 0 %}<span class="tag tag-emerald">En stock ({{ product.quantite_stock|floatformat:0 }})</span>{% else %}<span class="tag tag-amber">Sur commande</span>{% endif %}</td></tr>
+        <tr><th>TVA applicable</th><td>{{ product.taux_tva|floatformat:1 }} %</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+
+{% if related %}
+<div class="card-panel">
+  <h3>Produits associés — {{ product.family.name }}</h3>
+  <div class="grid-4">
+    {% for r in related %}
+    <div class="product-card">
+      <a href="{% url 'shop:product_detail' r.pk %}">
+        <img src="{% static r.image_static_path %}" alt="{{ r.designation }}" class="product-thumb" style="height:130px;" />
+      </a>
+      <a href="{% url 'shop:product_detail' r.pk %}" style="text-decoration:none;color:#0F172A;font-weight:700;font-size:0.88rem;">{{ r.designation|truncatechars:46 }}</a>
+      <div style="margin-top:0.5rem;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:800;color:#059669;">{{ r.prix_vente_ttc|floatformat:2 }} TTC</span>
+        <a href="{% url 'shop:product_detail' r.pk %}" class="btn btn-outline btn-sm">Voir</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "py_01_rev_vs_pay",
+  "position": {
+    "x": 212,
+    "y": 72,
+    "z": 100,
+    "height": 390,
+    "width": 670,
+    "tabOrder": 100
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Monthly"
+                    }
+                  },
+                  "Property": "month"
+                }
+              },
+              "queryRef": "BI_Monthly.month",
+              "nativeQueryRef": "month"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Monthly"
+                    }
+                  },
+                  "Property": "revenue_ttc"
+                }
+              },
+              "queryRef": "BI_Monthly.revenue_ttc",
+              "nativeQueryRef": "revenue_ttc"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Monthly"
+                    }
+                  },
+                  "Property": "payments"
+                }
+              },
+              "queryRef": "BI_Monthly.payments",
+              "nativeQueryRef": "payments"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = dataset.sort_values(''month'').copy()\nfig, ax = plt.subplots(figsize=(7.2, 4.0), dpi=130)\nax.plot(df[''month''], df[''revenue_ttc''] / 1000, marker=''o'', linewidth=2.5, color=''#059669'', label=''CA TTC (K)'')\nax.plot(df[''month''], df[''payments''] / 1000, marker=''s'', linewidth=2.3, color=''#2563EB'', label=''Paiements (K)'')\nax.fill_between(df[''month''], df[''payments''] / 1000, df[''revenue_ttc''] / 1000, alpha=0.10, color=''#059669'')\nax.set_title(\"CA Mensuel vs Encaissements Clients (Python)\", fontsize=11, fontweight=''bold'', color=''#0F172A'')\nax.set_ylabel(\"Montant (K)\")\nax.tick_params(axis=''x'', rotation=25)\nax.grid(axis=''y'', linestyle=''--'', alpha=0.35)\nax.legend(frameon=False)\nplt.tight_layout()\nplt.show()'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'CA Mensuel TTC vs Paiements Encaissés'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

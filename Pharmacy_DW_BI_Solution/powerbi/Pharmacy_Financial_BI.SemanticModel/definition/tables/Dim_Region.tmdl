@@ -1,0 +1,76 @@
+table Dim_Region
+	lineageTag: f14762f0-54d9-5f08-9729-26369c13624d
+
+	column RegionKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8977e7d8-7aef-5a4f-ac6b-17014e1e16ab
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+	column Ville
+		dataType: string
+		lineageTag: 21508178-edbf-516f-8b51-bb8f25749006
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: Ville
+
+	column CodeDepartement
+		dataType: string
+		lineageTag: 1e9d7286-4d48-5d91-bb3b-4f3d80f3b675
+		summarizeBy: none
+		sourceColumn: CodeDepartement
+
+	column Departement
+		dataType: string
+		lineageTag: b16cf9d9-4bb1-55d9-8cec-febb48d914df
+		dataCategory: County
+		summarizeBy: none
+		sourceColumn: Departement
+
+	column Region
+		dataType: string
+		lineageTag: d60932ab-cbf1-5f16-b84d-83160e92952e
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: Region
+
+	column Pays
+		dataType: string
+		lineageTag: 9ae6f186-56fd-5fad-ad4c-531bfccb8850
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Pays
+
+	column Latitude
+		dataType: double
+		formatString: 0.0000
+		lineageTag: ddd361e8-a23b-59bd-91e9-93354c1b5a24
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitude
+
+	column Longitude
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 891c4bb3-a0ce-5593-a7f3-e8387a2945c4
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitude
+
+	column HasClients
+		dataType: boolean
+		lineageTag: a9e8b083-78ed-545d-ac4e-070e2ea0a81e
+		summarizeBy: none
+		sourceColumn: HasClients
+
+	partition Dim_Region = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    dbo_Dim_Region = Source{[Schema="dbo",Item="Dim_Region"]}[Data]
+				in
+				    dbo_Dim_Region
+

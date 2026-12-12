@@ -1,0 +1,123 @@
+table Fact_Paiements
+	lineageTag: 5c423c7b-d3c7-5305-b8ab-d2adc4ece87a
+
+	column PaiementKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 24f6041a-9bdc-5a36-8bec-22e25a17441b
+		summarizeBy: count
+		sourceColumn: PaiementKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaymentId
+		dataType: int64
+		formatString: 0
+		lineageTag: 8db91aeb-31cd-5db4-9908-85885f56e5bb
+		summarizeBy: none
+		sourceColumn: PaymentId
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 222be16d-3b89-5df0-a38b-3b284427d9f9
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column ClientKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ec7c1551-598e-5724-88e9-8b6c8214ac16
+		summarizeBy: none
+		sourceColumn: ClientKey
+
+	column ModePaiementKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3a6900ee-14f7-519c-99b3-3bf015e3856b
+		summarizeBy: none
+		sourceColumn: ModePaiementKey
+
+	column Montant
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 2ba11f0d-855c-51ed-8aff-56b4f466aaec
+		summarizeBy: sum
+		sourceColumn: Montant
+
+		annotation SummarizationSetBy = Automatic
+
+	column MontantUtilise
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 3f45cc9a-e32a-5705-91e9-74e7ab008cb8
+		summarizeBy: sum
+		sourceColumn: MontantUtilise
+
+		annotation SummarizationSetBy = Automatic
+
+	column EstAchat
+		dataType: boolean
+		lineageTag: f43d20e9-2726-5ac6-b33d-9516778ac4b7
+		summarizeBy: none
+		sourceColumn: EstAchat
+
+	column TypePaiement
+		dataType: string
+		lineageTag: 433e9f1f-8a1e-508c-986b-e95a470bab72
+		summarizeBy: none
+		sourceColumn: TypePaiement
+
+	column EstDansTresorerie
+		dataType: boolean
+		lineageTag: 70c9c6c4-49f5-58fa-99c1-90159098077f
+		summarizeBy: none
+		sourceColumn: EstDansTresorerie
+
+	column EstSupprime
+		dataType: boolean
+		lineageTag: 327bdb56-2cb6-5061-a77a-3801ea24ed87
+		summarizeBy: none
+		sourceColumn: EstSupprime
+
+	column Description
+		dataType: string
+		lineageTag: c5e8bf5b-34a6-55d8-9104-5d96ee8b8778
+		summarizeBy: none
+		sourceColumn: Description
+
+	column Reference
+		dataType: string
+		lineageTag: 9cbe3e83-4678-52ce-8342-ba33483ef3dd
+		summarizeBy: none
+		sourceColumn: Reference
+
+	column DateInsertion
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0cb2ce91-445f-4bce-8db4-438b0d7a702c
+		summarizeBy: none
+		sourceColumn: DateInsertion
+
+		variation Variation
+			isDefault
+			relationship: 08b73ce0-8666-4cfc-98a7-e7c179205433
+			defaultHierarchy: LocalDateTable_7cd34684-4e08-441b-83e6-207c0072c825.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Paiements = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    dbo_Fact_Paiements = Source{[Schema="dbo",Item="Fact_Paiements"]}[Data]
+				in
+				    dbo_Fact_Paiements
+

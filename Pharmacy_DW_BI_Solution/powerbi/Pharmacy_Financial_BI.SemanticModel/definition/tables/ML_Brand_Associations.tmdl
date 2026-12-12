@@ -1,0 +1,59 @@
+table ML_Brand_Associations
+	lineageTag: 86fe7446-cc56-4c51-a9e6-5470c4403140
+
+	column If_Customer_Buys
+		dataType: string
+		lineageTag: bda8e080-d4e2-49fe-9af3-a12a74a0ce6e
+		summarizeBy: none
+		sourceColumn: If_Customer_Buys
+
+	column Also_Buys
+		dataType: string
+		lineageTag: e33ef200-3ff7-4d2d-955e-89c58d533d5e
+		summarizeBy: none
+		sourceColumn: Also_Buys
+
+	column Confidence
+		dataType: double
+		formatString: 0%
+		lineageTag: 8b2b5609-dfe7-47cc-a576-3b134458e59a
+		summarizeBy: average
+		sourceColumn: Confidence
+
+	column Lift
+		dataType: double
+		formatString: 0.0
+		lineageTag: 6c2e83c8-5076-45bb-934e-1edc10058d73
+		summarizeBy: average
+		sourceColumn: Lift
+
+	column Baskets
+		dataType: int64
+		formatString: #,##0
+		lineageTag: c92e5439-8cb3-4d67-bfc7-7eee7ac15772
+		summarizeBy: sum
+		sourceColumn: Baskets
+
+	partition ML_Brand_Associations = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [If_Customer_Buys = text, Also_Buys = text, Confidence = number, Lift = number, Baskets = Int64.Type], {
+				        {"LILAS + POLYPHARMA", "BIOHEALTH", 0.711, 10.45, 32},
+				        {"SVR + WELLNAT", "BIOHEALTH", 0.654, 9.61, 34},
+				        {"AKTIV + WELLNAT", "BIOHEALTH", 0.638, 9.38, 37},
+				        {"MATERNA + SVR", "BIOHEALTH", 0.633, 9.3, 31},
+				        {"PHYTADOL", "POLYPHARMA", 0.556, 11.78, 40},
+				        {"BIOHEALTH + LILAS", "POLYPHARMA", 0.552, 11.7, 32},
+				        {"AKTIV + WELLNAT", "POLYPHARMA", 0.517, 10.97, 30},
+				        {"MUSTELA + SVR", "POLYPHARMA", 0.507, 10.75, 37},
+				        {"EXCIPIAL", "GUM + SVR", 0.492, 14.78, 30},
+				        {"BIOHEALTH + SVR", "POLYPHARMA", 0.486, 10.3, 51},
+				        {"PHYTADOL", "AKTIV + SVR", 0.458, 11.47, 33},
+				        {"LILAS + SVR", "POLYPHARMA", 0.456, 9.66, 36}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Pharmacy_Financial_BI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ce9c2614-ce19-4b2f-a2ed-b8bd809920f4"
+  }
+}

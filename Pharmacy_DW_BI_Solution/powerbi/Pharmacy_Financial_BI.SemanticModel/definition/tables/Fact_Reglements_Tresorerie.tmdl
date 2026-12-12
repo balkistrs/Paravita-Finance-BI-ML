@@ -1,0 +1,150 @@
+table Fact_Reglements_Tresorerie
+	lineageTag: 159e97e7-105d-53c1-96cb-721a7f94ec17
+
+	column ReglementKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c732ab4a-cc9e-571e-9954-3f5638551b2b
+		summarizeBy: count
+		sourceColumn: ReglementKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0647d684-3144-57af-bb2b-79ecb465e55d
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column CaisseKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 43a5cb0a-ff07-5047-8263-461286dd0e01
+		summarizeBy: none
+		sourceColumn: CaisseKey
+
+	column ModePaiementKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 68f243b7-a9f6-5b5b-affe-707a10265f29
+		summarizeBy: none
+		sourceColumn: ModePaiementKey
+
+	column ClientKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6e266948-3aea-568b-abcc-23ef707fc63d
+		summarizeBy: none
+		sourceColumn: ClientKey
+
+	column TreasuryPaymentId
+		dataType: string
+		lineageTag: b3b14e1d-06a0-5226-a4b7-e9407c73332d
+		summarizeBy: none
+		sourceColumn: TreasuryPaymentId
+
+	column SalePaymentId
+		dataType: int64
+		formatString: 0
+		lineageTag: 554c0c18-041e-5fd4-8f50-ff4b0e3c2abe
+		summarizeBy: none
+		sourceColumn: SalePaymentId
+
+		annotation SummarizationSetBy = Automatic
+
+	column Montant
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: b3069eea-9f5e-5ab2-ab7d-f6aaaa02e51e
+		summarizeBy: sum
+		sourceColumn: Montant
+
+		annotation SummarizationSetBy = Automatic
+
+	column TypeOperation
+		dataType: string
+		lineageTag: 32e50407-2f8e-55db-b90a-a8d4e4f3933c
+		summarizeBy: none
+		sourceColumn: TypeOperation
+
+	column SensFlux
+		dataType: string
+		lineageTag: 71a0cb17-f666-5429-90d2-954130358a4c
+		summarizeBy: none
+		sourceColumn: SensFlux
+
+	column EstAchat
+		dataType: boolean
+		lineageTag: 0b3cde30-50eb-5c85-b04f-589190cb1f46
+		summarizeBy: none
+		sourceColumn: EstAchat
+
+	column EstOperationCaisse
+		dataType: boolean
+		lineageTag: a2c17113-57f7-52fe-98a5-2b8a300aecbd
+		summarizeBy: none
+		sourceColumn: EstOperationCaisse
+
+	column EstSupprime
+		dataType: boolean
+		lineageTag: 9c059b6d-e582-56fa-a858-b1e4c1bea5ba
+		summarizeBy: none
+		sourceColumn: EstSupprime
+
+	column DescriptionPaiement
+		dataType: string
+		lineageTag: 010d6ff4-9fde-56d4-9332-9006df8a303d
+		summarizeBy: none
+		sourceColumn: DescriptionPaiement
+
+	column ReferencePaiement
+		dataType: string
+		lineageTag: bc7d4638-1a7d-55c3-b77c-aefe111735b6
+		summarizeBy: none
+		sourceColumn: ReferencePaiement
+
+	column CreatedByUserId
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a30075c-c5a0-525a-a484-0db1bdb5f211
+		summarizeBy: none
+		sourceColumn: CreatedByUserId
+
+		annotation SummarizationSetBy = Automatic
+
+	column TreasuryAuditFlag
+		dataType: string
+		lineageTag: 97e5a1d0-0335-50e6-a1ca-0ce0d54182b5
+		summarizeBy: none
+		sourceColumn: TreasuryAuditFlag
+
+	column DateInsertion
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0e014e4c-890a-42e5-b631-b6231da6cde4
+		summarizeBy: none
+		sourceColumn: DateInsertion
+
+		variation Variation
+			isDefault
+			relationship: b890461c-3376-48ae-800e-948fd8bbba7b
+			defaultHierarchy: LocalDateTable_f3059c2b-a5d5-41f2-b1c1-db8dab0f95a3.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Reglements_Tresorerie = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    dbo_Fact_Reglements_Tresorerie = Source{[Schema="dbo",Item="Fact_Reglements_Tresorerie"]}[Data],
+				    Filtered = Table.AddColumn(dbo_Fact_Reglements_Tresorerie, "TreasuryAuditFlag", each if [EstSupprime] = true then "Annulé / Supprimé" else if Number.Abs([Montant]) >= 5000 then "Montant Élevé (>= 5 000)" else if Number.Abs([Montant]) > 0 and Number.Abs([Montant]) < 1 then "Micro-mouvement (< 1)" else "Normal", type text)
+				in
+				    Filtered
+

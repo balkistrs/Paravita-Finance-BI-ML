@@ -1,0 +1,154 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "py_06_pareto",
+  "position": {
+    "x": 898,
+    "y": 72,
+    "z": 101,
+    "height": 400,
+    "width": 686,
+    "tabOrder": 101
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Products_Families"
+                    }
+                  },
+                  "Property": "kind"
+                }
+              },
+              "queryRef": "BI_Products_Families.kind",
+              "nativeQueryRef": "kind"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Products_Families"
+                    }
+                  },
+                  "Property": "name"
+                }
+              },
+              "queryRef": "BI_Products_Families.name",
+              "nativeQueryRef": "name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Products_Families"
+                    }
+                  },
+                  "Property": "rev"
+                }
+              },
+              "queryRef": "BI_Products_Families.rev",
+              "nativeQueryRef": "rev"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Products_Families"
+                    }
+                  },
+                  "Property": "cum_pct"
+                }
+              },
+              "queryRef": "BI_Products_Families.cum_pct",
+              "nativeQueryRef": "cum_pct"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'import matplotlib.pyplot as plt\n\nfams = dataset[dataset[''kind''] == ''Family''].sort_values(''rev'', ascending=False).head(8)\nfig, ax1 = plt.subplots(figsize=(7.0, 4.0), dpi=130)\nax1.bar(fams[''name''].str.slice(0, 12), fams[''rev''] / 1000, color=''#2563EB'', alpha=0.85)\nax1.tick_params(axis=''x'', rotation=25)\nax1.set_ylabel(\"CA (K)\")\nax2 = ax1.twinx()\nax2.plot(fams[''name''].str.slice(0, 12), fams[''cum_pct''], color=''#E11D48'', marker=''o'', linewidth=2.3)\nax2.axhline(80, color=''#D97706'', linestyle=''--'', linewidth=1.4)\nax2.set_ylim(0, 108)\nax2.set_ylabel(\"Cumul %\")\nax1.set_title(\"Analyse Pareto 80/20 des Familles (Python)\", fontsize=11, fontweight=''bold'')\nplt.tight_layout()\nplt.show()'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Courbe de Pareto 80/20 des Familles'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+table BI_Top_Customers
+	lineageTag: edbbf05e-635f-4b70-b932-81c780697225
+
+	column name
+		dataType: string
+		lineageTag: 751690e4-91e2-4bf5-9bcb-139cf6bab7e2
+		summarizeBy: none
+		sourceColumn: name
+
+	column ville
+		dataType: string
+		lineageTag: f12dfb9f-bbdc-4dc6-8904-316bcb3cb61d
+		summarizeBy: none
+		sourceColumn: ville
+
+	column rev
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: f7faac2d-fe4e-45cd-bff6-1d2423bcac40
+		summarizeBy: none
+		sourceColumn: rev
+
+	column orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 013470ba-8f08-4fbb-b6cf-5b740a39feba
+		summarizeBy: none
+		sourceColumn: orders
+
+	partition BI_Top_Customers = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [name = text, ville = text, rev = number, orders = Int64.Type], {
+				        {"Client Comptoir (Passager POS)", "Inconnu", 613770.47, 8872},
+				        {"Camille Robert", "Paris", 286026.32, 22},
+				        {"Client Non Référencé #15", "Inconnu", 101146.8, 1421},
+				        {"Paul Simon", "Paris", 10095.96, 78},
+				        {"Marc Leroy", "Paris", 7811.77, 13},
+				        {"Client Non Référencé #184", "Inconnu", 4468.21, 1},
+				        {"Client Non Référencé #174", "Inconnu", 3031.02, 4},
+				        {"Client Non Référencé #47", "Inconnu", 2750.91, 1},
+				        {"Client Non Référencé #155", "Inconnu", 2306.47, 3},
+				        {"Client Non Référencé #66", "Inconnu", 1311.06, 4}
+				    })
+				in
+				    Source

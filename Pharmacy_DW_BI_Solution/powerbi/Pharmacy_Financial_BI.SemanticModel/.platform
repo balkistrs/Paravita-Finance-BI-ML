@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Pharmacy_Financial_BI"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "683d7a8c-108b-4b9c-966c-4aa43dc8e3f1"
+  }
+}

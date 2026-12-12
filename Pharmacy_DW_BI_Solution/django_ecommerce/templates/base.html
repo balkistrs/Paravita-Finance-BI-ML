@@ -1,0 +1,313 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Paravita Parapharmacie — E-Commerce &amp; Finance BI | Balkis Trabelsi{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'images/paravita_logo_color.png' %}?v=20261210" />
+  <link rel="stylesheet" href="{% static 'css/pharmaflow.css' %}?v=20261210a" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand-box" style="justify-content:center;padding:0.25rem 0.25rem 0.9rem;">
+      <img src="{% static 'images/paravita_logo_white.png' %}?v=20261210" alt="Paravita Parapharmacie · BI" style="width:100%;max-width:218px;height:auto;object-fit:contain;display:block;filter:drop-shadow(0 3px 10px rgba(0,0,0,0.16));" />
+    </div>
+
+    {% if not is_finance_manager %}
+    <!-- Groupe 1 : Boutique Parapharmacie (Clients uniquement) -->
+    <div class="nav-group">
+      <button type="button" class="nav-section-toggle" data-group="shop">
+        <span>Boutique Parapharmacie</span>
+        <span class="nav-chevron">▾</span>
+      </button>
+      <div class="nav-group-items">
+        <a href="{% url 'shop:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+            <span>Accueil Boutique</span>
+          </span>
+        </a>
+        <a href="{% url 'shop:catalogue' %}" class="nav-link {% if request.resolver_match.url_name == 'catalogue' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Catalogue Produits</span>
+          </span>
+        </a>
+        <a href="{% url 'shop:cart' %}" class="nav-link {% if request.resolver_match.url_name == 'cart' or request.resolver_match.url_name == 'checkout' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span>Panier &amp; Commande</span>
+          </span>
+          <span class="badge-pill">{{ cart_count }}</span>
+        </a>
+        <a href="{% url 'shop:orders_list' %}" class="nav-link {% if request.resolver_match.url_name == 'orders_list' or request.resolver_match.url_name == 'invoice_detail' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Mes Factures</span>
+          </span>
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if is_finance_manager %}
+    <!-- Groupe 1 : Partie BI -->
+    <div class="nav-group">
+      <button type="button" class="nav-section-toggle" data-group="bi">
+        <span>Partie BI ({{ user_role_label }})</span>
+        <span class="nav-chevron">▾</span>
+      </button>
+      <div class="nav-group-items">
+        <a href="{% url 'finance:cockpit' %}" class="nav-link {% if request.resolver_match.app_name == 'finance' and request.resolver_match.url_name == 'cockpit' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <img class="nav-pulse-img" src="{% static 'pulse_theme/home_(3)6624824218452107.png' %}" alt="" />
+            <span>Cockpit BI Live</span>
+          </span>
+        </a>
+        <a href="{% url 'finance:treasury' %}" class="nav-link {% if request.resolver_match.url_name == 'treasury' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <img class="nav-pulse-img" src="{% static 'pulse_theme/money7995794915604191.png' %}" alt="" />
+            <span>Trésorerie &amp; Audit</span>
+          </span>
+        </a>
+        <a href="{% url 'finance:margins' %}" class="nav-link {% if request.resolver_match.url_name == 'margins' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <img class="nav-pulse-img" src="{% static 'pulse_theme/box9793038581902576.png' %}" alt="" />
+            <span>Marges &amp; Prix</span>
+          </span>
+        </a>
+        <a href="{% url 'finance:geography' %}" class="nav-link {% if request.resolver_match.url_name == 'geography' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <img class="nav-pulse-img" src="{% static 'pulse_theme/customer8191094188026546.png' %}" alt="" />
+            <span>Carte Clients France</span>
+          </span>
+        </a>
+        <a href="{% url 'finance:powerbi_gallery' %}" class="nav-link {% if request.resolver_match.url_name == 'powerbi_gallery' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <img class="nav-pulse-img" src="{% static 'pulse_theme/pie-chart7997621912200018.png' %}" alt="" />
+            <span>Captures Power BI (6p)</span>
+          </span>
+        </a>
+        <a href="{% url 'finance:python_bi' %}" class="nav-link {% if request.resolver_match.url_name == 'python_bi' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>PBI Python Visuals (.py)</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Groupe 2 : Pilotage Prédictif & CFO -->
+    <div class="nav-group">
+      <button type="button" class="nav-section-toggle" data-group="ml">
+        <span>Pilotage Prédictif &amp; CFO</span>
+        <span class="nav-chevron">▾</span>
+      </button>
+      <div class="nav-group-items">
+        <a href="{% url 'finance:ml_bi' %}" class="nav-link {% if request.resolver_match.url_name == 'ml_bi' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>Cockpit CFO &amp; Prévisions</span>
+          </span>
+        </a>
+        <a href="{% url 'finance:risk_ai' %}" class="nav-link {% if request.resolver_match.url_name == 'risk_ai' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Contrôle Risque Trésorerie</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Groupe 3 : Rapport Financier & Données -->
+    <div class="nav-group">
+      <button type="button" class="nav-section-toggle" data-group="rep">
+        <span>Rapport CFO &amp; Données</span>
+        <span class="nav-chevron">▾</span>
+      </button>
+      <div class="nav-group-items">
+        <a href="{% url 'finance:failure_report' %}" class="nav-link {% if request.resolver_match.url_name == 'failure_report' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
+            <span>Rapport Financier &amp; Factures</span>
+          </span>
+        </a>
+        <a href="{% url 'finance:data_entry' %}" class="nav-link {% if request.resolver_match.url_name == 'data_entry' %}active{% endif %}">
+          <span class="nav-link-inner">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            <span>+ Ajouter Données Dataset</span>
+          </span>
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if request.user.is_authenticated %}
+    <div class="session-card">
+      <div style="font-size:0.66rem;text-transform:uppercase;letter-spacing:0.06em;color:#94A3B8;font-weight:700;">Session Active</div>
+      <div style="font-weight:700;color:#FFFFFF;font-size:0.88rem;margin:2px 0;">{{ request.user.username }}</div>
+      <div style="margin-bottom:0.6rem;">
+        <span class="tag {% if is_finance_manager %}tag-blue{% else %}tag-amber{% endif %}">{{ user_role_label }}</span>
+      </div>
+      <form method="post" action="{% url 'shop:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Se déconnecter</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="creator-box">
+      <strong>Créé par Balkis Trabelsi</strong>
+      {% if is_finance_manager %}
+        <div>Data Warehouse <code>Paravita DW</code></div>
+        <div style="color:#D1FAE5;margin-top:3px;">SQL Server · SSIS · Power BI · Python ML</div>
+        <div style="margin-top:0.55rem;padding-top:0.45rem;border-top:1px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:space-between;">
+          <img src="{% static 'pulse_theme/designed_by_pbi@4x27801548622315386.png' %}" alt="Power BI Desktop" style="height:26px;object-fit:contain;filter:brightness(1.08);" />
+          <span style="font-size:0.65rem;color:#A7F3D0;font-weight:700;">Power BI Desktop</span>
+        </div>
+      {% else %}
+        <div>Espace Client Parapharmacie</div>
+        <div style="color:#94A3B8;margin-top:3px;">Dermo · Soins · Compléments</div>
+      {% endif %}
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-title">
+        <button type="button" id="mobileMenuBtn" class="mobile-menu-btn">☰ Menu</button>
+        <div class="topbar-accent"></div>
+        <h1>{% block page_title %}Paravita — Parapharmacie E-Commerce{% endblock %}</h1>
+      </div>
+      <div style="display:flex;gap:0.55rem;align-items:center;flex-wrap:wrap;">
+        <span class="live-beacon"><span class="live-dot"></span>{% if is_finance_manager %}Paravita DW Live{% else %}Boutique Ouverte{% endif %}</span>
+        <span class="tag tag-emerald">Créé par Balkis Trabelsi</span>
+        {% if request.user.is_authenticated %}
+          <span class="tag {% if is_finance_manager %}tag-blue{% else %}tag-slate{% endif %}">{{ request.user.username }} · {{ user_role_label }}</span>
+        {% endif %}
+        {% if not is_finance_manager %}
+          <a href="{% url 'shop:cart' %}" class="btn btn-outline btn-sm">Panier ({{ cart_count }} — {{ cart_total_ttc|floatformat:2 }})</a>
+        {% endif %}
+        {% if is_finance_manager %}
+          <a href="{% url 'finance:cockpit' %}" class="btn btn-secondary btn-sm">Partie BI</a>
+          <a href="{% url 'finance:ml_bi' %}" class="btn btn-outline btn-sm">Partie ML</a>
+          <a href="{% url 'finance:failure_report' %}" class="btn btn-outline btn-sm">Rapport Défaillance</a>
+          <a href="{% url 'finance:data_entry' %}" class="btn btn-primary btn-sm">+ Dataset</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<div id="biLightbox" onclick="if(event.target===this) closeBiZoom()">
+  <div id="biModalBox">
+    <div class="bi-modal-head">
+      <div>
+        <div id="biModalTitle" style="font-weight:800;font-size:0.96rem;">Aperçu Power BI &amp; Code Python (.py)</div>
+        <div id="biModalDesc" style="font-size:0.76rem;color:#94A3B8;"></div>
+      </div>
+      <div style="display:flex;gap:0.45rem;align-items:center;">
+        <button type="button" id="biCopyBtn" class="btn btn-secondary btn-sm" onclick="copyBiCode()">📋 Copier .py</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closeBiZoom()">✕ Fermer</button>
+      </div>
+    </div>
+    <div class="bi-modal-body">
+      <div class="bi-modal-visual">
+        <img id="biLightboxImg" src="" alt="Aperçu Power BI" />
+      </div>
+      <div class="bi-code-panel">
+        <div class="bi-code-tabs" id="biCodeTabs">
+          <button type="button" class="bi-code-tab active" data-tab="data" onclick="showBiCodeTab('data')">🐍 Calcul Python (.py)</button>
+          <button type="button" class="bi-code-tab" data-tab="render" onclick="showBiCodeTab('render')">🎨 Rendu / Export (.py)</button>
+          <button type="button" class="bi-code-tab" data-tab="dax" onclick="showBiCodeTab('dax')">⚡ Mesure Power BI (DAX)</button>
+        </div>
+        <div class="bi-code-meta" id="biCodeFile">Chargement du code Python...</div>
+        <pre class="bi-code-pre" id="biCodePre">Sélectionnez un graphique pour afficher le code Python exécuté...</pre>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+window._biCodeBundle = null;
+window._biActiveTab = 'data';
+
+function _extractChartIdFromSrc(src) {
+  if (!src) return '';
+  const m = String(src).match(/\/([^\/?#]+)\.(?:svg|png)(?:[?#]|$)/i);
+  return m ? m[1] : '';
+}
+
+function showBiCodeTab(tab) {
+  window._biActiveTab = tab;
+  document.querySelectorAll('#biCodeTabs .bi-code-tab').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+  });
+  const b = window._biCodeBundle;
+  if (!b) return;
+  if (tab === 'data') {
+    document.getElementById('biCodeFile').textContent = b.data_file || 'finance/views.py';
+    document.getElementById('biCodePre').textContent = b.data_code || '';
+  } else if (tab === 'render') {
+    document.getElementById('biCodeFile').textContent = b.render_file || 'finance/powerbi_renderer.py';
+    document.getElementById('biCodePre').textContent = b.render_code || '';
+  } else {
+    document.getElementById('biCodeFile').textContent = 'powerbi/.../tables/_Measures.tmdl (DAX)';
+    document.getElementById('biCodePre').textContent = b.dax_code || '';
+  }
+}
+
+function copyBiCode() {
+  const txt = document.getElementById('biCodePre').textContent || '';
+  if (navigator.clipboard && txt) {
+    navigator.clipboard.writeText(txt).then(() => {
+      const btn = document.getElementById('biCopyBtn');
+      btn.textContent = '✓ Copié !';
+      setTimeout(() => { btn.textContent = '📋 Copier .py'; }, 1400);
+    });
+  }
+}
+
+function closeBiZoom() {
+  document.getElementById('biLightbox').style.display = 'none';
+}
+
+function openBiZoom(src, forcedChartId) {
+  document.getElementById('biLightboxImg').src = src;
+  document.getElementById('biLightbox').style.display = 'flex';
+  const cid = forcedChartId || _extractChartIdFromSrc(src);
+  if (!cid) return;
+  document.getElementById('biCodeFile').textContent = 'Chargement...';
+  document.getElementById('biCodePre').textContent = '# Chargement du code Python...';
+  fetch('/finance/bi-code/' + encodeURIComponent(cid) + '/')
+    .then(r => r.ok ? r.json() : null)
+    .then(bundle => {
+      if (!bundle) return;
+      window._biCodeBundle = bundle;
+      document.getElementById('biModalTitle').textContent = bundle.title || cid;
+      document.getElementById('biModalDesc').textContent = bundle.desc || '';
+      showBiCodeTab(window._biActiveTab || 'data');
+    })
+    .catch(() => {});
+}
+
+function openBiCanvasCode(canvasOrId, forcedChartId) {
+  const cv = typeof canvasOrId === 'string' ? document.getElementById(canvasOrId) : canvasOrId;
+  if (!cv) return;
+  openBiZoom(cv.toDataURL('image/png'), forcedChartId || cv.id);
+}
+</script>
+<script src="{% static 'js/pharmaflow-charts.js' %}?v=20261209c"></script>
+<script src="{% static 'js/pharmaflow-ui.js' %}?v=20261209c"></script>
+</body>
+</html>

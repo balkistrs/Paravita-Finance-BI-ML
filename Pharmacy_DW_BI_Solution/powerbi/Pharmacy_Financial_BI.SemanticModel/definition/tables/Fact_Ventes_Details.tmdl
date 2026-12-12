@@ -1,0 +1,214 @@
+table Fact_Ventes_Details
+	lineageTag: f7d217f5-7f70-51d3-add4-fe873eb47a3d
+
+	column VenteDetailKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: da0142cb-9906-5a99-b280-0129f3e05fb3
+		summarizeBy: count
+		sourceColumn: VenteDetailKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column DocumentItemId
+		dataType: string
+		lineageTag: 5d9668e8-155f-5377-94f9-34c47a38ec2e
+		summarizeBy: none
+		sourceColumn: DocumentItemId
+
+	column DocumentId
+		dataType: string
+		lineageTag: 1264ebf3-0d3a-5587-80d6-c927953838b5
+		summarizeBy: none
+		sourceColumn: DocumentId
+
+	column DocumentNumber
+		dataType: string
+		lineageTag: f41964a0-7cd4-5a50-882f-ac3770d8d5d2
+		summarizeBy: none
+		sourceColumn: DocumentNumber
+
+	column DateKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: adc120f9-14e7-5478-b492-4b47649f25a1
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column ClientKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2addb8fe-fbdc-5c14-a18c-8d9aebcd9193
+		summarizeBy: none
+		sourceColumn: ClientKey
+
+	column ProduitKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a05afce7-d00e-555e-bb81-8022abc57e0a
+		summarizeBy: none
+		sourceColumn: ProduitKey
+
+	column TypeDocKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dfb27130-d661-55ed-bba9-88387d40ab98
+		summarizeBy: none
+		sourceColumn: TypeDocKey
+
+	column ModePaiementKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 15ad75a0-db89-5eae-89cc-6088e563eb95
+		summarizeBy: none
+		sourceColumn: ModePaiementKey
+
+	column TransactionId
+		dataType: int64
+		formatString: 0
+		lineageTag: 5feff2f1-0dcb-5c89-99df-d0ddbb290292
+		summarizeBy: none
+		sourceColumn: TransactionId
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantite
+		dataType: double
+		formatString: #,##0
+		lineageTag: 6cee3298-a8fd-5b45-b4a1-e24d31fe45f0
+		summarizeBy: sum
+		sourceColumn: Quantite
+
+		annotation SummarizationSetBy = Automatic
+
+	column PrixUnitaireHT
+		dataType: double
+		formatString: #,##0.000
+		lineageTag: 47cb33e3-77ad-59de-84e1-5079e19d8d46
+		summarizeBy: none
+		sourceColumn: PrixUnitaireHT
+
+		annotation SummarizationSetBy = Automatic
+
+	column MontantBrutHT
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 8b6d04db-5c2d-5cd1-b1a2-7caeb45bcc5d
+		summarizeBy: sum
+		sourceColumn: MontantBrutHT
+
+		annotation SummarizationSetBy = Automatic
+
+	column TauxRemise
+		dataType: double
+		formatString: 0.00
+		lineageTag: 99efcf19-14c9-5adc-b018-56b66f717467
+		summarizeBy: none
+		sourceColumn: TauxRemise
+
+		annotation SummarizationSetBy = Automatic
+
+	column MontantRemise
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 4df50b29-df75-5312-9645-ee5919e19fde
+		summarizeBy: sum
+		sourceColumn: MontantRemise
+
+		annotation SummarizationSetBy = Automatic
+
+	column MontantNetHT
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 5dd8626f-1b31-5edd-a292-d0b6bc34bfe1
+		summarizeBy: sum
+		sourceColumn: MontantNetHT
+
+		annotation SummarizationSetBy = Automatic
+
+	column TauxTVA
+		dataType: double
+		formatString: 0.00
+		lineageTag: 192f1448-9738-5842-92a4-91651597e04f
+		summarizeBy: none
+		sourceColumn: TauxTVA
+
+		annotation SummarizationSetBy = Automatic
+
+	column MontantTVA
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: a35799b0-9116-5aea-8a7a-117f01f0da8a
+		summarizeBy: sum
+		sourceColumn: MontantTVA
+
+		annotation SummarizationSetBy = Automatic
+
+	column MontantTTC
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 9875f9ee-9080-50f0-8980-6720bbe29d7c
+		summarizeBy: sum
+		sourceColumn: MontantTTC
+
+		annotation SummarizationSetBy = Automatic
+
+	column MargeBrute
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 5b6f6ac2-8f18-5441-8634-84730f44f1aa
+		summarizeBy: sum
+		sourceColumn: MargeBrute
+
+		annotation SummarizationSetBy = Automatic
+
+	column StatutDocument
+		dataType: int64
+		formatString: 0
+		lineageTag: 047e5991-1066-5298-9923-829842e202a4
+		summarizeBy: none
+		sourceColumn: StatutDocument
+
+		annotation SummarizationSetBy = Automatic
+
+	column EstBLDejaFacture
+		dataType: boolean
+		lineageTag: b2a20916-c6e6-517b-bfad-142f1bdbdc15
+		summarizeBy: none
+		sourceColumn: EstBLDejaFacture
+
+	column EstChiffreAffairesValide
+		dataType: boolean
+		lineageTag: cb9bc3d5-9b62-5d3a-9a7f-e022beee3346
+		summarizeBy: none
+		sourceColumn: EstChiffreAffairesValide
+
+	column DateInsertion
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1014ee10-09b7-446e-8a92-9c3949c2c7dd
+		summarizeBy: none
+		sourceColumn: DateInsertion
+
+		variation Variation
+			isDefault
+			relationship: 46dee4ed-c021-45fb-a7a9-9f555a89aac6
+			defaultHierarchy: LocalDateTable_95b1ca7b-cfec-4c68-97a0-433c3939205d.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Ventes_Details = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    dbo_Fact_Ventes_Details = Source{[Schema="dbo",Item="Fact_Ventes_Details"]}[Data]
+				in
+				    dbo_Fact_Ventes_Details
+

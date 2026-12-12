@@ -1,0 +1,466 @@
+{% extends 'base.html' %}
+{% block title %}Ajout de Données Dataset — Paravita | Balkis Trabelsi{% endblock %}
+{% block page_title %}Zone d'Ajout de Données Dataset (Paravita DW Live){% endblock %}
+
+{% block content %}
+<div class="insight-banner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+  <div>
+    <strong>Alimentez votre dataset en direct</strong> : chaque Client, Produit, Facture ou Mouvement de Trésorerie ajouté ici met à jour instantanément les <strong>graphiques BI</strong>, les <strong>modèles Machine Learning</strong> et le <strong>Rapport de Défaillance</strong>.
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <a href="{% url 'finance:cockpit' %}" class="btn btn-primary btn-sm">Voir Impact Partie BI →</a>
+    <a href="{% url 'finance:ml_bi' %}" class="btn btn-secondary btn-sm">Voir Impact Partie ML →</a>
+    <a href="{% url 'finance:failure_report' %}" class="btn btn-outline btn-sm">Rapport Défaillance →</a>
+  </div>
+</div>
+
+<!-- Live Dataset Volume Cards -->
+<div class="kpi-grid">
+  <div class="kpi-card" style="--accent:#059669;">
+    <div class="kpi-label">Clients dans le Dataset</div>
+    <div class="kpi-value" data-countup="{{ counts.customers }}" data-decimals="0">{{ counts.customers }}</div>
+    <div class="kpi-sub">Mis à jour dans Carte France &amp; Clients</div>
+  </div>
+  <div class="kpi-card" style="--accent:#2563EB;">
+    <div class="kpi-label">Produits Parapharmacie</div>
+    <div class="kpi-value" data-countup="{{ counts.products }}" data-decimals="0">{{ counts.products }}</div>
+    <div class="kpi-sub">Mis à jour dans Pareto &amp; Stress-Test</div>
+  </div>
+  <div class="kpi-card" style="--accent:#D97706;">
+    <div class="kpi-label">Factures &amp; Ventes</div>
+    <div class="kpi-value" data-countup="{{ counts.orders }}" data-decimals="0">{{ counts.orders }}</div>
+    <div class="kpi-sub">Mis à jour dans CA, Marge &amp; Audit</div>
+  </div>
+  <div class="kpi-card" style="--accent:#7C3AED;">
+    <div class="kpi-label">Écritures Trésorerie</div>
+    <div class="kpi-value" data-countup="{{ counts.treasury }}" data-decimals="0">{{ counts.treasury }}</div>
+    <div class="kpi-sub">Actualise Prévisions &amp; Contrôle Trésorerie</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- 1. Ajouter Client -->
+  <div class="card-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+      <h2 style="margin:0;">1. Ajouter un Client au Dataset</h2>
+      <span class="tag tag-emerald">Géo + K-Means</span>
+    </div>
+    <form method="post" style="display:flex;flex-direction:column;gap:0.7rem;">
+      {% csrf_token %}
+      <input type="hidden" name="entry_kind" value="customer" />
+      <div class="grid-2" style="gap:0.6rem;">
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Nom du Client / Parapharmacie</label>
+          <input type="text" name="nom_client" required placeholder="Ex: Parapharmacie Azur" style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Ville (France)</label>
+          <select name="ville" style="width:100%;">
+            {% for ct in cities %}<option value="{{ ct }}">{{ ct }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid-3" style="gap:0.6rem;">
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Segment</label>
+          <select name="segment_client" style="width:100%;">
+            <option value="Particulier (Web)">Particulier (Web)</option>
+            <option value="Professionnel / B2B">Professionnel / B2B</option>
+            <option value="Passager / Comptoir">Passager / Comptoir</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Solde Débiteur Initial</label>
+          <input type="number" step="0.01" name="solde_actuel" value="0.00" style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Email (optionnel)</label>
+          <input type="email" name="email" placeholder="contact@client.fr" style="width:100%;" />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">+ Ajouter le Client au Dataset</button>
+    </form>
+  </div>
+
+  <!-- 2. Ajouter Facture / Vente -->
+  <div class="card-panel" style="border:2px solid #059669;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+      <h2 style="margin:0;">2. Ajouter une Facture / Vente (Impact Complet BI + ML)</h2>
+      <span class="tag tag-blue">CA + Paiement + Trésorerie</span>
+    </div>
+    <form method="post" style="display:flex;flex-direction:column;gap:0.7rem;">
+      {% csrf_token %}
+      <input type="hidden" name="entry_kind" value="order" />
+      <div class="grid-2" style="gap:0.6rem;">
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Client</label>
+          <select name="customer_id" style="width:100%;">
+            {% for c in customers %}<option value="{{ c.pk }}">{{ c.nom_client|truncatechars:26 }} ({{ c.ville }})</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Produit Parapharmacie</label>
+          <select name="product_id" style="width:100%;">
+            {% for p in products %}<option value="{{ p.pk }}">{{ p.designation|truncatechars:28 }} ({{ p.prix_vente_ttc|floatformat:2 }})</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid-4" style="grid-template-columns:repeat(4,1fr);gap:0.5rem;">
+        <div>
+          <label style="font-size:0.76rem;font-weight:700;">Quantité</label>
+          <input type="number" name="quantite" value="5" min="1" style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:0.76rem;font-weight:700;">Remise %</label>
+          <input type="number" name="discount_rate" value="0" min="0" max="50" style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:0.76rem;font-weight:700;">Mode Paiement</label>
+          <select name="payment_mode" style="width:100%;">
+            <option value="Carte Bancaire">Carte Bancaire</option>
+            <option value="Chèque">Chèque</option>
+            <option value="Virement / Autre">Virement</option>
+            <option value="Espèces">Espèces</option>
+            <option value="Crédit Client">Crédit Client</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.76rem;font-weight:700;">Caisse</label>
+          <select name="caisse_name" style="width:100%;">
+            <option value="Caisse 3">Caisse 3</option>
+            <option value="Caisse 6">Caisse 6</option>
+            <option value="Caisse 2">Caisse 2</option>
+            <option value="Hors Caisse">Hors Caisse</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">+ Enregistrer Facture &amp; Mettre à Jour BI/ML</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- 3. Ajouter Produit -->
+  <div class="card-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+      <h2 style="margin:0;">3. Ajouter un Produit Parapharmacie</h2>
+      <span class="tag tag-amber">Catalogue + Stress-Test</span>
+    </div>
+    <form method="post" style="display:flex;flex-direction:column;gap:0.7rem;">
+      {% csrf_token %}
+      <input type="hidden" name="entry_kind" value="product" />
+      <div class="grid-2" style="gap:0.6rem;">
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Désignation Produit</label>
+          <input type="text" name="designation" required placeholder="Ex: Sérum Vitamine C 30ML" style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Famille</label>
+          <select name="family_id" style="width:100%;">
+            {% for f in families %}<option value="{{ f.pk }}">{{ f.name }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid-4" style="grid-template-columns:repeat(4,1fr);gap:0.5rem;">
+        <div>
+          <label style="font-size:0.76rem;font-weight:700;">Achat HT</label>
+          <input type="number" step="0.01" name="prix_achat_ht" placeholder="12.00" style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:0.76rem;font-weight:700;">Vente HT</label>
+          <input type="number" step="0.01" name="prix_vente_ht" value="18.50" required style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:0.76rem;font-weight:700;">TVA %</label>
+          <input type="number" step="0.1" name="taux_tva" value="19" style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:0.76rem;font-weight:700;">Stock</label>
+          <input type="number" name="quantite_stock" value="40" style="width:100%;" />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-secondary">+ Ajouter le Produit</button>
+    </form>
+  </div>
+
+  <!-- 4. Ajouter Mouvement Trésorerie -->
+  <div class="card-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+      <h2 style="margin:0;">4. Ajouter un Mouvement de Trésorerie</h2>
+      <span class="tag tag-rose">Audit &amp; Contrôle Trésorerie</span>
+    </div>
+    <form method="post" style="display:flex;flex-direction:column;gap:0.7rem;">
+      {% csrf_token %}
+      <input type="hidden" name="entry_kind" value="treasury" />
+      <div class="grid-3" style="gap:0.6rem;">
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Type Opération</label>
+          <select name="type_operation" style="width:100%;">
+            <option value="Vente (Encaissement)">Encaissement (+)</option>
+            <option value="Achat (Décaissement)">Décaissement (-)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Montant</label>
+          <input type="number" step="0.01" name="montant" required placeholder="Ex: 5500" style="width:100%;" />
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Caisse / Canal</label>
+          <select name="caisse_name" style="width:100%;">
+            <option value="Hors Caisse">Hors Caisse</option>
+            <option value="Caisse 3">Caisse 3</option>
+            <option value="Caisse 4">Caisse 4</option>
+            <option value="Caisse 6">Caisse 6</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:0.6rem;">
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Mode de Règlement</label>
+          <select name="payment_mode" style="width:100%;">
+            <option value="Virement / Autre">Virement / Autre</option>
+            <option value="Chèque">Chèque</option>
+            <option value="Carte Bancaire">Carte Bancaire</option>
+            <option value="Espèces">Espèces</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;">Statut initial</label>
+          <select name="est_supprime" style="width:100%;">
+            <option value="0">Actif (Normal / Seuil)</option>
+            <option value="1">Annulé / Supprimé (Cible ML)</option>
+          </select>
+        </div>
+      </div>
+      <input type="text" name="description" placeholder="Libellé de l'écriture..." />
+      <button type="submit" class="btn btn-secondary">+ Enregistrer en Trésorerie</button>
+    </form>
+  </div>
+</div>
+
+<!-- Gestion Directe : Modifier ou Supprimer (Actualisation BI & ML Live) -->
+<div class="card-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.8rem;">
+    <h2 style="margin:0;">Modifier ou Supprimer des Données du Dataset (Clients · Produits · Factures · Trésorerie)</h2>
+    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+      <a href="{% url 'finance:cockpit' %}" class="btn btn-primary btn-sm">Voir Cockpit BI Live →</a>
+      <a href="{% url 'finance:treasury' %}" class="btn btn-outline btn-sm">Trésorerie &amp; Audit →</a>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:1rem;">
+    <!-- 1. CLIENTS -->
+    <div style="border:1px solid var(--border);border-radius:12px;padding:0.85rem;">
+      <h3 style="margin:0 0 0.6rem;font-size:0.95rem;">Clients Récents ({{ counts.customers }})</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Client</th><th>Ville</th><th>CA TTC</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for c in recent_customers %}
+            <tr>
+              <td><strong>{{ c.nom_client|truncatechars:22 }}</strong><br><span style="font-size:0.72rem;color:#64748B;">{{ c.segment_client }}</span></td>
+              <td>{{ c.ville }}</td>
+              <td>{{ c.historical_revenue_ttc|floatformat:2 }}</td>
+              <td>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:flex-start;">
+                  <details>
+                    <summary class="btn btn-outline btn-sm" style="cursor:pointer;list-style:none;">Modifier</summary>
+                    <form method="post" style="margin-top:0.45rem;padding:0.55rem;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;display:flex;flex-direction:column;gap:0.4rem;min-width:220px;">
+                      {% csrf_token %}
+                      <input type="hidden" name="entry_kind" value="customer_edit" />
+                      <input type="hidden" name="pk" value="{{ c.pk }}" />
+                      <input type="text" name="nom_client" value="{{ c.nom_client }}" required placeholder="Nom client" />
+                      <select name="ville">
+                        {% for v in cities %}
+                        <option value="{{ v }}" {% if c.ville == v %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                      </select>
+                      <select name="segment_client">
+                        <option value="Particulier (Web)" {% if c.segment_client == 'Particulier (Web)' %}selected{% endif %}>Particulier (Web)</option>
+                        <option value="Client Fidèle / B2B" {% if c.segment_client == 'Client Fidèle / B2B' %}selected{% endif %}>Client Fidèle / B2B</option>
+                        <option value="Clinique / Grossiste" {% if c.segment_client == 'Clinique / Grossiste' %}selected{% endif %}>Clinique / Grossiste</option>
+                        <option value="Passager / Comptoir" {% if c.segment_client == 'Passager / Comptoir' %}selected{% endif %}>Passager / Comptoir</option>
+                      </select>
+                      <div class="grid-2" style="gap:0.35rem;">
+                        <input type="number" step="0.01" name="historical_revenue_ttc" value="{{ c.historical_revenue_ttc }}" placeholder="CA TTC" />
+                        <input type="number" step="0.01" name="solde_actuel" value="{{ c.solde_actuel }}" placeholder="Solde" />
+                      </div>
+                      <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+                    </form>
+                  </details>
+                  <form method="post" onsubmit="return confirm('Supprimer ce client du dataset ?');" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="entry_kind" value="customer_delete" />
+                    <input type="hidden" name="pk" value="{{ c.pk }}" />
+                    <button type="submit" class="btn btn-outline btn-sm" style="color:#E11D48;border-color:#FECDD3;">Suppr.</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. PRODUITS -->
+    <div style="border:1px solid var(--border);border-radius:12px;padding:0.85rem;">
+      <h3 style="margin:0 0 0.6rem;font-size:0.95rem;">Produits Récents ({{ counts.products }})</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Produit</th><th>Vente HT</th><th>Stock</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for p in recent_products %}
+            <tr>
+              <td><strong>{{ p.designation|truncatechars:22 }}</strong><br><span style="font-size:0.72rem;color:#64748B;">{{ p.family.name }}</span></td>
+              <td>{{ p.prix_vente_ht|floatformat:2 }}</td>
+              <td>{{ p.quantite_stock|floatformat:0 }}</td>
+              <td>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:flex-start;">
+                  <details>
+                    <summary class="btn btn-outline btn-sm" style="cursor:pointer;list-style:none;">Modifier</summary>
+                    <form method="post" style="margin-top:0.45rem;padding:0.55rem;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;display:flex;flex-direction:column;gap:0.4rem;min-width:220px;">
+                      {% csrf_token %}
+                      <input type="hidden" name="entry_kind" value="product_edit" />
+                      <input type="hidden" name="pk" value="{{ p.pk }}" />
+                      <input type="text" name="designation" value="{{ p.designation }}" required placeholder="Désignation" />
+                      <select name="family_id">
+                        {% for f in families %}
+                        <option value="{{ f.pk }}" {% if p.family_id == f.pk %}selected{% endif %}>{{ f.name }}</option>
+                        {% endfor %}
+                      </select>
+                      <div class="grid-3" style="gap:0.35rem;">
+                        <input type="number" step="0.01" name="prix_achat_ht" value="{{ p.prix_achat_ht|default_if_none:'' }}" placeholder="Achat HT" />
+                        <input type="number" step="0.01" name="prix_vente_ht" value="{{ p.prix_vente_ht }}" required placeholder="Vente HT" />
+                        <input type="number" step="1" name="quantite_stock" value="{{ p.quantite_stock|floatformat:0 }}" placeholder="Stock" />
+                      </div>
+                      <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+                    </form>
+                  </details>
+                  <form method="post" onsubmit="return confirm('Supprimer ce produit du dataset ?');" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="entry_kind" value="product_delete" />
+                    <input type="hidden" name="pk" value="{{ p.pk }}" />
+                    <button type="submit" class="btn btn-outline btn-sm" style="color:#E11D48;border-color:#FECDD3;">Suppr.</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- 3. FACTURES -->
+    <div style="border:1px solid var(--border);border-radius:12px;padding:0.85rem;">
+      <h3 style="margin:0 0 0.6rem;font-size:0.95rem;">Factures Récentes ({{ counts.orders }})</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>N° Facture</th><th>Client</th><th>TTC</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for o in recent_orders %}
+            <tr>
+              <td><a href="{% url 'shop:invoice_detail' o.order_number %}" style="font-weight:700;color:#2563EB;">{{ o.order_number }}</a></td>
+              <td>{{ o.customer.nom_client|truncatechars:18 }}</td>
+              <td><strong>{{ o.montant_ttc|floatformat:2 }}</strong></td>
+              <td>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:flex-start;">
+                  <details>
+                    <summary class="btn btn-outline btn-sm" style="cursor:pointer;list-style:none;">Modifier</summary>
+                    <form method="post" style="margin-top:0.45rem;padding:0.55rem;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;display:flex;flex-direction:column;gap:0.4rem;min-width:220px;">
+                      {% csrf_token %}
+                      <input type="hidden" name="entry_kind" value="order_edit" />
+                      <input type="hidden" name="pk" value="{{ o.pk }}" />
+                      {% with first_it=o.items.first %}
+                      <div class="grid-2" style="gap:0.35rem;">
+                        <input type="number" min="1" name="quantite" value="{{ first_it.quantite|floatformat:0|default:'1' }}" required placeholder="Qté" />
+                        <input type="number" step="0.5" min="0" max="50" name="discount_rate" value="{{ o.discount_rate }}" placeholder="Remise %" />
+                      </div>
+                      {% endwith %}
+                      <select name="payment_mode">
+                        <option value="Carte Bancaire" {% if o.payment_mode == 'Carte Bancaire' %}selected{% endif %}>Carte Bancaire</option>
+                        <option value="Espèces" {% if o.payment_mode == 'Espèces' %}selected{% endif %}>Espèces</option>
+                        <option value="Chèque" {% if o.payment_mode == 'Chèque' %}selected{% endif %}>Chèque</option>
+                        <option value="Crédit Client" {% if o.payment_mode == 'Crédit Client' %}selected{% endif %}>Crédit Client</option>
+                      </select>
+                      <select name="caisse_name">
+                        <option value="Caisse 3" {% if o.caisse_name == 'Caisse 3' %}selected{% endif %}>Caisse 3</option>
+                        <option value="Caisse 4" {% if o.caisse_name == 'Caisse 4' %}selected{% endif %}>Caisse 4</option>
+                        <option value="Caisse 6" {% if o.caisse_name == 'Caisse 6' %}selected{% endif %}>Caisse 6</option>
+                        <option value="Hors Caisse" {% if o.caisse_name == 'Hors Caisse' %}selected{% endif %}>Hors Caisse</option>
+                      </select>
+                      <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+                    </form>
+                  </details>
+                  <form method="post" onsubmit="return confirm('Supprimer cette facture et recalculer les graphes BI ?');" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="entry_kind" value="order_delete" />
+                    <input type="hidden" name="pk" value="{{ o.pk }}" />
+                    <button type="submit" class="btn btn-outline btn-sm" style="color:#E11D48;border-color:#FECDD3;">Suppr.</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. TRÉSORERIE -->
+    <div style="border:1px solid var(--border);border-radius:12px;padding:0.85rem;">
+      <h3 style="margin:0 0 0.6rem;font-size:0.95rem;">Trésorerie Récente ({{ counts.treasury }})</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Caisse / Statut</th><th>Montant</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for mv in recent_treasury %}
+            <tr>
+              <td><strong>{{ mv.caisse_name }}</strong><br><span class="tag {% if 'Annulé' in mv.audit_flag %}tag-rose{% elif 'Élevé' in mv.audit_flag %}tag-amber{% else %}tag-slate{% endif %}">{{ mv.audit_flag }}</span></td>
+              <td style="font-weight:700;">{{ mv.montant|floatformat:2 }}</td>
+              <td>
+                <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:flex-start;">
+                  <details>
+                    <summary class="btn btn-outline btn-sm" style="cursor:pointer;list-style:none;">Modifier</summary>
+                    <form method="post" style="margin-top:0.45rem;padding:0.55rem;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;display:flex;flex-direction:column;gap:0.4rem;min-width:220px;">
+                      {% csrf_token %}
+                      <input type="hidden" name="entry_kind" value="treasury_edit" />
+                      <input type="hidden" name="pk" value="{{ mv.pk }}" />
+                      <select name="type_operation">
+                        <option value="Vente (Encaissement)" {% if not mv.est_achat %}selected{% endif %}>Encaissement (+)</option>
+                        <option value="Achat (Décaissement)" {% if mv.est_achat %}selected{% endif %}>Décaissement (-)</option>
+                      </select>
+                      <input type="number" step="0.01" name="montant" value="{{ mv.montant|stringformat:'f'|cut:'-' }}" required placeholder="Montant" />
+                      <select name="caisse_name">
+                        <option value="Hors Caisse" {% if mv.caisse_name == 'Hors Caisse' %}selected{% endif %}>Hors Caisse</option>
+                        <option value="Caisse 3" {% if mv.caisse_name == 'Caisse 3' %}selected{% endif %}>Caisse 3</option>
+                        <option value="Caisse 4" {% if mv.caisse_name == 'Caisse 4' %}selected{% endif %}>Caisse 4</option>
+                        <option value="Caisse 6" {% if mv.caisse_name == 'Caisse 6' %}selected{% endif %}>Caisse 6</option>
+                      </select>
+                      <select name="est_supprime">
+                        <option value="0" {% if not mv.est_supprime %}selected{% endif %}>Actif</option>
+                        <option value="1" {% if mv.est_supprime %}selected{% endif %}>Annulé / Supprimé</option>
+                      </select>
+                      <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+                    </form>
+                  </details>
+                  <form method="post" onsubmit="return confirm('Supprimer ce mouvement de trésorerie ?');" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="entry_kind" value="treasury_delete" />
+                    <input type="hidden" name="pk" value="{{ mv.pk }}" />
+                    <button type="submit" class="btn btn-outline btn-sm" style="color:#E11D48;border-color:#FECDD3;">Suppr.</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

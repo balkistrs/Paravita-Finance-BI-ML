@@ -1,0 +1,78 @@
+table ML_Failure_Study
+	lineageTag: e3457507-3ef9-5579-bfaf-6a6b6b6ad160
+
+	column Section
+		dataType: string
+		lineageTag: 8e89c888-4636-5b09-9787-10cf9c774527
+		summarizeBy: none
+		sourceColumn: Section
+
+	column ItemLabel
+		dataType: string
+		lineageTag: cdd7809a-1075-5875-bdcf-82d0350cdc6b
+		summarizeBy: none
+		sourceColumn: ItemLabel
+		sortByColumn: SortOrder
+
+	column Metric1
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 30b8a38e-8d79-5073-9523-2a6868e46dc4
+		summarizeBy: sum
+		sourceColumn: Metric1
+
+	column Metric2
+		dataType: double
+		formatString: #,##0.0
+		lineageTag: 8da17459-5b2d-57cc-be0a-efc5ec6ec3f2
+		summarizeBy: sum
+		sourceColumn: Metric2
+
+	column Metric3
+		dataType: double
+		formatString: 0.0%
+		lineageTag: bdd9e1b9-cba1-519f-af0f-fea2b6bd18ea
+		summarizeBy: average
+		sourceColumn: Metric3
+
+	column Note
+		dataType: string
+		lineageTag: 00afe615-4a03-54a2-804e-5b33ca18b303
+		summarizeBy: none
+		sourceColumn: Note
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8bd94d8b-3640-5121-9c90-75290a5c5d42
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition ML_Failure_Study = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Section = text, ItemLabel = text, Metric1 = number, Metric2 = number, Metric3 = number, Note = text, SortOrder = Int64.Type], {
+				        {"Axes", "Concentration Client Pareto", 24.5, 25, 0.98, "Score 24.5/25 pts", 1},
+				        {"Axes", "Recouvrement & Liquidité", 17.8, 25, 0.712, "Score 17.8/25 pts", 2},
+				        {"Axes", "Érosion Marge & Vente à Perte", 6.2, 25, 0.248, "Score 6.2/25 pts", 3},
+				        {"Axes", "Anomalies & Contrôle Trésorerie", 10.1, 25, 0.404, "Score 10.1/25 pts", 4},
+				        {"Stress", "-0% Remise", 185157.61, 3, 0.249, "3 SKUs en perte (24.9%)", 1},
+				        {"Stress", "-5% Remise", 147943.24, 10, 0.209, "10 SKUs en perte (20.9%)", 2},
+				        {"Stress", "-10% Remise", 110728.87, 12, 0.165, "12 SKUs en perte (16.5%)", 3},
+				        {"Stress", "-15% Remise", 73514.5, 17, 0.116, "17 SKUs en perte (11.6%)", 4},
+				        {"Stress", "-20% Remise", 36300.13, 50, 0.061, "50 SKUs en perte (6.1%)", 5},
+				        {"Stress", "-25% Remise", -914.24, 1517, -0.002, "1517 SKUs en perte (-0.2%)", 6},
+				        {"Stress", "-30% Remise", -38128.61, 2765, -0.073, "2765 SKUs en perte (-7.3%)", 7},
+				        {"ClientSeg", "Passage / Anonyme à fort volume (1)", 613770.47, 0.0, 0.582, "CA TTC vs Solde ouvert", 1},
+				        {"ClientSeg", "Clientèle Diffuse / Longue Traîne (57)", 434621.1, 42.23, 0.412, "CA TTC vs Solde ouvert", 2},
+				        {"ClientSeg", "Crédit & Soldes Ouverts (60)", 6279.22, 15952.43, 0.006, "CA TTC vs Solde ouvert", 3},
+				        {"ClientSeg", "Crédit & Soldes Ouverts (1)", 0.0, 81850.18, 0.0, "CA TTC vs Solde ouvert", 4},
+				        {"Audit", "Factures Marge Negative", 20, 122, 0.1639, "Commandes sous cout catalogue", 1},
+				        {"Audit", "Factures Credit En Attente", 0, 0, 0.893, "Recouvrement global 89.3%", 2},
+				        {"Audit", "Anomalies Isolation Forest", 258, 222, 0.0113, "Flux total 10282", 3}
+				    })
+				in
+				    Source
+

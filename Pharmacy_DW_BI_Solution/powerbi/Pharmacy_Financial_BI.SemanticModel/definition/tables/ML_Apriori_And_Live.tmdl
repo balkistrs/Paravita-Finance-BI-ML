@@ -1,0 +1,65 @@
+table ML_Apriori_And_Live
+	lineageTag: 349bb686-faf9-5c4b-b83c-591a698eac67
+
+	column Category
+		dataType: string
+		lineageTag: 2fef0433-d173-5409-92a5-933fc55c8e9a
+		summarizeBy: none
+		sourceColumn: Category
+
+	column ItemName
+		dataType: string
+		lineageTag: cade1477-2c68-542f-84c6-0e610b3a1067
+		summarizeBy: none
+		sourceColumn: ItemName
+		sortByColumn: SortOrder
+
+	column MetricValue
+		dataType: double
+		formatString: 0.000
+		lineageTag: 6e5eaed6-212a-5dc2-b012-e90409803239
+		summarizeBy: sum
+		sourceColumn: MetricValue
+
+	column SecondaryValue
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 48354ac4-f729-52d5-8077-903a0dc25bc4
+		summarizeBy: sum
+		sourceColumn: SecondaryValue
+
+	column Note
+		dataType: string
+		lineageTag: b4061531-3329-5391-a964-a7dbd059de89
+		summarizeBy: none
+		sourceColumn: Note
+
+	column SortOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5efbe7eb-1a70-5fb0-89e5-d772bc464372
+		summarizeBy: none
+		sourceColumn: SortOrder
+
+	partition ML_Apriori_And_Live = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Category = text, ItemName = text, MetricValue = number, SecondaryValue = number, Note = text, SortOrder = Int64.Type], {
+				        {"Apriori", "Excipial -> Gum + SVR", 14.783, 49.2, "Lift 14.78 | Conf 49.2% | >= 30 paniers", 1},
+				        {"Apriori", "Aktiv + LRP -> Saforelle", 14.412, 40.8, "Lift 14.41 | Conf 40.8% | >= 30 paniers", 2},
+				        {"Apriori", "Wellnat -> Biohealth + SVR", 12.914, 33.7, "Lift 12.91 | Conf 33.7% | >= 30 paniers", 3},
+				        {"Apriori", "Phytadol -> Polypharma", 11.778, 55.6, "Lift 11.78 | Conf 55.6% | >= 30 paniers", 4},
+				        {"LiveRisk", "Gradient Boosting (DW Live)", 0.8083, 98.83, "Meilleur AUC Tresorerie", 1},
+				        {"LiveRisk", "Random Forest Equilibre (DW)", 0.8079, 91.68, "Rappel 48.3% annulations", 2},
+				        {"LiveRisk", "Regression Logistique (DW)", 0.7213, 71.57, "Rappel 58.6% annulations", 3},
+				        {"DBSCAN", "FV0154/24 (Bruit -1)", 72247.46, 61473.84, "Plus gros outlier HT/TTC", 1},
+				        {"DBSCAN", "FV0059/24 (Bruit -1)", 64322.93, 54586.5, "Outlier Montant Eleve", 2},
+				        {"DBSCAN", "FV0202/24 (Bruit -1)", 61377.76, 52259.85, "Outlier + Remise 123.86", 3},
+				        {"DBSCAN", "FV0029/24 (Bruit -1)", 56813.77, 48328.75, "Outlier B2B", 4},
+				        {"DBSCAN", "FV0102/24 (Bruit -1)", 56979.17, 48327.28, "Outlier B2B", 5}
+				    })
+				in
+				    Source
+

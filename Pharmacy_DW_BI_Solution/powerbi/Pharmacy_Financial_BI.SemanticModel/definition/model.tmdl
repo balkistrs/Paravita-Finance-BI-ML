@@ -1,0 +1,55 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Dim_Date","Dim_Region","Dim_Client","Dim_Produit","Dim_TypeDocument","Dim_ModePaiement","Dim_Caisse","Fact_Ventes_Details","Fact_Reglements_Tresorerie","Fact_Paiements","_Measures","ML_Supervised_Models","ML_KMeans_Clusters","ML_KMeans_Elbow","ML_PCA_Eigen","ML_Apriori_And_Live","ML_Failure_Study","ML_Final_Metrics","ML_Forecast_Activity","ML_Product_Clusters","ML_Forecast_Family","ML_Priority_Products","ML_Model_Scorecard","ML_Sales_Segments","ML_Brand_Associations","ML_Atypical_Documents","ML_Receivables_Aging","ML_Unpaid_By_Type","ML_Cash_Weekly","ML_Cash_Next_7_Days","ML_KPI","SqlServerName","DatabaseName"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Dim_Date
+ref table Dim_Region
+ref table Dim_Client
+ref table Dim_Produit
+ref table Dim_TypeDocument
+ref table Dim_ModePaiement
+ref table Dim_Caisse
+ref table Fact_Ventes_Details
+ref table Fact_Reglements_Tresorerie
+ref table Fact_Paiements
+ref table _Measures
+ref table ML_Supervised_Models
+ref table ML_KMeans_Clusters
+ref table ML_KMeans_Elbow
+ref table ML_PCA_Eigen
+ref table ML_Apriori_And_Live
+ref table ML_Failure_Study
+ref table DateTableTemplate_5686d5da-7010-4608-8d21-c6e1ae1259ac
+ref table LocalDateTable_e9dd04d7-c9ff-4f36-b31f-9318d6fc41d0
+ref table LocalDateTable_1b5dd744-b4d2-4fd6-b721-1e4fe0a23638
+ref table LocalDateTable_a149c204-6c7b-400a-842d-2cb738932358
+ref table LocalDateTable_55746861-9cf0-4fbb-b9a1-4e1c8bd21ac7
+ref table LocalDateTable_48ec00df-5dd2-4a86-a6a8-048f2bc98be1
+ref table LocalDateTable_95b1ca7b-cfec-4c68-97a0-433c3939205d
+ref table LocalDateTable_f3059c2b-a5d5-41f2-b1c1-db8dab0f95a3
+ref table LocalDateTable_7cd34684-4e08-441b-83e6-207c0072c825
+ref table ML_Final_Metrics
+ref table ML_Forecast_Activity
+ref table ML_Product_Clusters
+ref table ML_Forecast_Family
+ref table ML_Priority_Products
+ref table ML_Model_Scorecard
+ref table ML_Sales_Segments
+ref table ML_Brand_Associations
+ref table ML_Atypical_Documents
+ref table ML_Receivables_Aging
+ref table ML_Unpaid_By_Type
+ref table ML_Cash_Weekly
+ref table ML_Cash_Next_7_Days
+ref table ML_KPI
+

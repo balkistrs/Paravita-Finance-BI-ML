@@ -1,0 +1,38 @@
+table BI_Caisse_IO
+	lineageTag: 03adb43e-6292-40ab-a1b6-4ab5bff032bb
+
+	column caisse
+		dataType: string
+		lineageTag: d275bb9b-d447-4692-b194-cb774bfdbe86
+		summarizeBy: none
+		sourceColumn: caisse
+
+	column inflows
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 0da39474-ac1f-4f5b-bf6e-b581ef560c2f
+		summarizeBy: none
+		sourceColumn: inflows
+
+	column outflows
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 1af00577-2d46-466f-a68d-7d4eb8cbe713
+		summarizeBy: none
+		sourceColumn: outflows
+
+	partition BI_Caisse_IO = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [caisse = text, inflows = number, outflows = number], {
+				        {"Caisse 6", 356237.16, 0.0},
+				        {"Caisse 3", 323762.71, 14910.16},
+				        {"Hors Caisse (Virement / Externe)", 137901.61, 630709.19},
+				        {"Caisse 2", 67628.99, 5966.35},
+				        {"Caisse 4", 1171.01, 0.0},
+				        {"Caisse 5", 356.87, 4760.9},
+				        {"Caisse 1", 0.0, 3103.69}
+				    })
+				in
+				    Source

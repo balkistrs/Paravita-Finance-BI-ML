@@ -1,0 +1,140 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "py_05_top10_products",
+  "position": {
+    "x": 212,
+    "y": 72,
+    "z": 100,
+    "height": 400,
+    "width": 670,
+    "tabOrder": 100
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Products_Families"
+                    }
+                  },
+                  "Property": "kind"
+                }
+              },
+              "queryRef": "BI_Products_Families.kind",
+              "nativeQueryRef": "kind"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Products_Families"
+                    }
+                  },
+                  "Property": "name"
+                }
+              },
+              "queryRef": "BI_Products_Families.name",
+              "nativeQueryRef": "name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Products_Families"
+                    }
+                  },
+                  "Property": "rev"
+                }
+              },
+              "queryRef": "BI_Products_Families.rev",
+              "nativeQueryRef": "rev"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'import matplotlib.pyplot as plt\n\nprods = dataset[dataset[''kind''] == ''Product''].sort_values(''rev'', ascending=False).head(10).iloc[::-1]\nfig, ax = plt.subplots(figsize=(6.8, 4.0), dpi=130)\nax.barh(prods[''name''].str.slice(0, 26), prods[''rev''] / 1000, color=''#059669'', height=0.65)\nax.set_title(\"Top 10 Produits par Chiffre d''Affaires (Python)\", fontsize=11, fontweight=''bold'')\nax.set_xlabel(\"CA TTC (K)\")\nax.grid(axis=''x'', linestyle=''--'', alpha=0.35)\nplt.tight_layout()\nplt.show()'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top 10 Produits Parapharmacie (CA TTC)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

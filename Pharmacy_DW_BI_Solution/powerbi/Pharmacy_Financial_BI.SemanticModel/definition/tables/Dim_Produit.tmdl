@@ -1,0 +1,132 @@
+table Dim_Produit
+	lineageTag: b9e3aa1b-6fa2-585e-873f-9a43554d4a4e
+
+	column ProduitKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b577207b-8683-52b3-a0f3-9f145bd1b655
+		summarizeBy: none
+		sourceColumn: ProduitKey
+
+	column CodeProduit
+		dataType: string
+		lineageTag: d33c59ab-656f-510d-8de6-68ba76883782
+		summarizeBy: none
+		sourceColumn: CodeProduit
+
+	column Designation
+		dataType: string
+		lineageTag: 9eddc913-3bbd-5a19-866c-e3c819d5d27a
+		summarizeBy: none
+		sourceColumn: Designation
+
+	column Famille
+		dataType: string
+		lineageTag: d9ef8a02-71e8-5c83-8586-c5829e3c4f40
+		summarizeBy: none
+		sourceColumn: Famille
+
+	column Marque
+		dataType: string
+		lineageTag: 9f487b53-78ac-5dac-8f5c-8adbcd177be9
+		summarizeBy: none
+		sourceColumn: Marque
+
+	column PrixAchatHT
+		dataType: double
+		formatString: #,##0.000
+		lineageTag: 6f62758a-1443-5687-84be-e8c9b71ffda9
+		summarizeBy: none
+		sourceColumn: PrixAchatHT
+
+		annotation SummarizationSetBy = Automatic
+
+	column PrixVenteHT
+		dataType: double
+		formatString: #,##0.000
+		lineageTag: a68eaa97-b039-549e-b12c-119a9493d5b5
+		summarizeBy: none
+		sourceColumn: PrixVenteHT
+
+		annotation SummarizationSetBy = Automatic
+
+	column TauxTVA
+		dataType: double
+		formatString: 0.00
+		lineageTag: 8ca4c95a-efaa-5993-8954-c62981269569
+		summarizeBy: none
+		sourceColumn: TauxTVA
+
+		annotation SummarizationSetBy = Automatic
+
+	column PrixVenteTTC
+		dataType: double
+		formatString: #,##0.000
+		lineageTag: 13f34c35-47da-5101-be81-585c2671c7ed
+		summarizeBy: none
+		sourceColumn: PrixVenteTTC
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unite
+		dataType: string
+		lineageTag: 0eda0b45-ebfe-5395-bb9c-48dac1296a80
+		summarizeBy: none
+		sourceColumn: Unite
+
+	column EstCatalogue
+		dataType: boolean
+		lineageTag: e715b0d4-619d-5589-ac35-43b147a7daef
+		summarizeBy: none
+		sourceColumn: EstCatalogue
+
+	column QuantiteStock
+		dataType: double
+		formatString: #,##0
+		lineageTag: 8b1c4c77-2415-59be-83fb-96d7e3a932cd
+		summarizeBy: sum
+		sourceColumn: QuantiteStock
+
+		annotation SummarizationSetBy = Automatic
+
+	column QuantiteAlerte
+		dataType: double
+		formatString: #,##0
+		lineageTag: 7b54a171-a310-5a72-a72e-3647d0e79c7a
+		summarizeBy: none
+		sourceColumn: QuantiteAlerte
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateInsertion
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f7bf0636-2b82-4190-92af-709ac76e1e8e
+		summarizeBy: none
+		sourceColumn: DateInsertion
+
+		variation Variation
+			isDefault
+			relationship: 510d4317-83c0-44dd-a723-d20d5a2ae308
+			defaultHierarchy: LocalDateTable_1b5dd744-b4d2-4fd6-b721-1e4fe0a23638.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	column DesignationNormalisee
+		dataType: string
+		lineageTag: b8e3d3f1-154a-4d44-8aea-9637ee50b520
+		summarizeBy: none
+		sourceColumn: DesignationNormalisee
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Produit = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    dbo_Dim_Produit = Source{[Schema="dbo",Item="Dim_Produit"]}[Data]
+				in
+				    dbo_Dim_Produit
+

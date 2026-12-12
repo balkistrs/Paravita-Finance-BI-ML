@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Contrôle Risque Financier &amp; Trésorerie — Paravita | Balkis Trabelsi{% endblock %}
+{% block page_title %}Contrôle Prédictif du Risque de Trésorerie &amp; Vulnérabilité Financière{% endblock %}
+
+{% block content %}
+<div class="insight-banner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+  <div>
+    <strong>Pilotage du Risque Financier Paravita</strong> :
+    analyse continue de <strong>{{ report.treasury.total_rows }}</strong> écritures de trésorerie,
+    <strong>{{ report.margin.covered_skus }}</strong> produits chiffrés et <strong>{{ report.client_liq.total_customers }}</strong> profils clients
+    (actualisé le {{ report.generated_at }}).
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <a href="{% url 'finance:ml_bi' %}" class="btn btn-primary btn-sm">Cockpit CFO &amp; Prévisions →</a>
+    <a href="{% url 'finance:failure_report' %}" class="btn btn-secondary btn-sm">Rapport Financier &amp; Factures</a>
+    <a href="?retrain=1" class="btn btn-primary btn-sm">Actualiser les Analyses</a>
+  </div>
+</div>
+
+<!-- Executive Risk Score + 4 Axes -->
+<div class="kpi-grid">
+  <div class="kpi-card" style="--accent:{% if report.composite.badge == 'danger' %}#E11D48{% elif report.composite.badge == 'warning' %}#D97706{% else %}#059669{% endif %};">
+    <div class="kpi-label">Indice Global de Faille Financière</div>
+    <div class="kpi-value" data-countup="{{ report.composite.total_score }}" data-decimals="1" data-suffix=" / 100" style="color:{% if report.composite.badge == 'danger' %}#E11D48{% elif report.composite.badge == 'warning' %}#D97706{% else %}#059669{% endif %};">
+      {{ report.composite.total_score }} / 100
+    </div>
+    <div class="kpi-sub">Niveau : <strong>{{ report.composite.level }}</strong></div>
+  </div>
+  <div class="kpi-card" style="--accent:#2563EB;">
+    <div class="kpi-label">Concentration Pareto Top 10</div>
+    <div class="kpi-value" data-countup="{{ report.client_liq.top10_share_pct }}" data-decimals="1" data-suffix=" %">{{ report.client_liq.top10_share_pct }} %</div>
+    <div class="kpi-sub">Dont Client Comptoir : <strong>{{ report.client_liq.comptoir_share_pct }} %</strong></div>
+  </div>
+  <div class="kpi-card" style="--accent:#D97706;">
+    <div class="kpi-label">Déficit de Recouvrement</div>
+    <div class="kpi-value" data-countup="{{ report.client_liq.uncollected_gap|floatformat:2 }}" data-decimals="2">{{ report.client_liq.uncollected_gap|floatformat:2 }}</div>
+    <div class="kpi-sub">Taux encaissé : <strong>{{ report.client_liq.collection_rate_pct }} %</strong> · {{ report.client_liq.negative_months|length }} mois négatif(s)</div>
+  </div>
+  <div class="kpi-card" style="--accent:#E11D48;">
+    <div class="kpi-label">Mouvements Atypiques Détectés</div>
+    <div class="kpi-value" data-countup="{{ report.treasury.iforest_total_flagged }}" data-decimals="0">{{ report.treasury.iforest_total_flagged }}</div>
+    <div class="kpi-sub">Dont <strong>{{ report.treasury.iforest_hidden_normal }}</strong> non détectées par règles fixes</div>
+  </div>
+  <div class="kpi-card" style="--accent:#7C3AED;">
+    <div class="kpi-label">Exposition Ventes à Perte</div>
+    <div class="kpi-value" data-countup="{{ report.margin.loss_sku_count }}" data-decimals="0" data-suffix=" SKUs">{{ report.margin.loss_sku_count }} SKUs</div>
+    <div class="kpi-sub">CA déficitaire : {{ report.margin.loss_revenue_ttc|floatformat:2 }} · {{ report.margin.hist_below_cost_lines }} lignes DW</div>
+  </div>
+</div>
+
+<div class="section-header">
+  <div class="section-header-title"><span class="section-pill">Vue Financière</span><span>Diagnostic Multi-Axes &amp; Simulateur de Risque</span></div>
+</div>
+
+<!-- 4 Risk Axes Breakdown + Live What-If AI Simulator -->
+<div class="grid-2">
+  <div class="card-panel">
+    <h2 style="margin-top:0;">Décomposition Transparente du Score de Risque (4 Axes / 25 pts)</h2>
+    <p style="font-size:0.86rem;color:#475569;margin-bottom:1rem;">
+      Chaque axe mesure une vulnérabilité financière structurelle calculée sans règle opaque ni donnée inventée (les charges fixes d'exploitation n'étant pas dans <code>Paravita DW</code>, l'étude porte sur trésorerie, recouvrement, marge brute et concentration).
+    </p>
+    {% for ax in report.composite.axes %}
+      <div style="margin-bottom:0.9rem;">
+        <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:700;margin-bottom:0.25rem;">
+          <span>{{ ax.label }}</span>
+          <span>{{ ax.score }} / {{ ax.max }} pts</span>
+        </div>
+        <div class="anim-bar-track" style="height:12px;">
+          <div class="anim-bar-fill" data-width="{% widthratio ax.score ax.max 100 %}%" style="background:linear-gradient(90deg,#059669,#D97706,#E11D48);"></div>
+        </div>
+      </div>
+    {% endfor %}
+
+    {% if report.client_liq.negative_months %}
+    <div style="margin-top:1.1rem;padding:0.75rem;border-radius:10px;background:#FFF1F2;border:1px solid #FECDD3;">
+      <strong style="color:#BE123C;">Tension de Liquidité Détectée (Mois Déficitaires) :</strong>
+      <ul style="margin:0.4rem 0 0 1.2rem;padding:0;font-size:0.86rem;color:#881337;">
+        {% for nm in report.client_liq.negative_months %}
+          <li><strong>{{ nm.month }}</strong> — Entrées {{ nm.inflows|floatformat:2 }} vs Sorties {{ nm.outflows|floatformat:2 }} → Flux net <strong style="color:#E11D48;">{{ nm.net_cash|floatformat:2 }}</strong></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Live AI Simulator -->
+  <div class="card-panel" style="border:2px solid #059669;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+      <h2 style="margin:0;">Simulateur de Risque d'Écriture (Temps Réel)</h2>
+      <span class="tag tag-emerald">Évaluation Financière en Direct</span>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="simulate" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;">
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;color:#334155;">Montant de l'opération</label>
+          <input type="number" step="0.01" name="montant" value="{{ sim.montant }}" class="form-control" style="width:100%;padding:0.45rem;border:1px solid #CBD5E1;border-radius:8px;" />
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;color:#334155;">Caisse / Canal</label>
+          <select name="caisse_name" style="width:100%;padding:0.45rem;border:1px solid #CBD5E1;border-radius:8px;">
+            {% for c in report.choices.caisses %}
+              <option value="{{ c }}" {% if sim.caisse_name == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;color:#334155;">Mode de Règlement</label>
+          <select name="payment_mode" style="width:100%;padding:0.45rem;border:1px solid #CBD5E1;border-radius:8px;">
+            {% for m in report.choices.modes %}
+              <option value="{{ m }}" {% if sim.payment_mode == m %}selected{% endif %}>{{ m }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;color:#334155;">Type d'Opération</label>
+          <select name="type_operation" style="width:100%;padding:0.45rem;border:1px solid #CBD5E1;border-radius:8px;">
+            {% for t in report.choices.types %}
+              <option value="{{ t }}" {% if sim.type_operation == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;color:#334155;">Sens du Flux</label>
+          <select name="sens" style="width:100%;padding:0.45rem;border:1px solid #CBD5E1;border-radius:8px;">
+            <option value="entree" {% if sim.sens == 'entree' %}selected{% endif %}>Encaissement (Entrée)</option>
+            <option value="sortie" {% if sim.sens == 'sortie' %}selected{% endif %}>Décaissement / Achat (Sortie)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.78rem;font-weight:700;color:#334155;">Canal Trésorerie</label>
+          <select name="canal" style="width:100%;padding:0.45rem;border:1px solid #CBD5E1;border-radius:8px;">
+            <option value="caisse" {% if sim.canal == 'caisse' %}selected{% endif %}>Opération en Caisse Physique</option>
+            <option value="hors_caisse" {% if sim.canal == 'hors_caisse' %}selected{% endif %}>Flux Hors Caisse / Banque</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.7rem;gap:0.5rem;flex-wrap:wrap;">
+        <label style="font-size:0.82rem;color:#334155;display:flex;align-items:center;gap:0.4rem;">
+          <input type="checkbox" name="is_end_of_month" value="1" {% if sim.is_end_of_month == '1' %}checked{% endif %} />
+          Écriture en fin de mois (J ≥ 25)
+        </label>
+        <button type="submit" class="btn btn-primary btn-sm">Évaluer le Risque →</button>
+      </div>
+    </form>
+
+    {% if sim_result %}
+    <div style="margin-top:0.9rem;padding:0.85rem;border-radius:10px;background:{% if sim_result.badge == 'danger' %}#FFF1F2{% elif sim_result.badge == 'warning' %}#FFFBEB{% else %}#ECFDF5{% endif %};border:1px solid {% if sim_result.badge == 'danger' %}#FECDD3{% elif sim_result.badge == 'warning' %}#FDE68A{% else %}#A7F3D0{% endif %};">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+        <strong style="font-size:0.95rem;">{{ sim_result.verdict }}</strong>
+        <span class="tag {% if sim_result.badge == 'danger' %}tag-rose{% elif sim_result.badge == 'warning' %}tag-amber{% else %}tag-emerald{% endif %}">
+          {% if sim_result.is_iso_anomaly %}Mouvement Atypique Détecté{% else %}Profil Conforme aux Flux Habituels{% endif %}
+        </span>
+      </div>
+      <div style="display:flex;gap:1.25rem;margin-top:0.55rem;font-size:0.88rem;flex-wrap:wrap;">
+        <div>Probabilité de risque d'annulation : <strong>{{ sim_result.rf_prob_pct }} %</strong> <span style="color:#64748B;">(moyenne historique : {{ sim_result.baseline_cancel_pct }} %)</span></div>
+        <div>Indice d'écart statistique : <strong>{{ sim_result.anom_score_pct }} / 100</strong></div>
+      </div>
+      <ul style="margin:0.45rem 0 0 1.2rem;padding:0;font-size:0.82rem;color:#334155;">
+        {% for r in sim_result.reasons %}<li>{{ r }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Axis 1: ML Supervised Benchmark + Feature Importances -->
+<div class="grid-2">
+  <div class="card-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+      <h2 style="margin:0;">Axe 1 — Surveillance des Annulations par Caisse &amp; Canal</h2>
+      <span class="tag tag-blue">Contrôle Trésorerie</span>
+    </div>
+    <p style="font-size:0.84rem;color:#475569;">
+      Sur <strong>{{ report.treasury.total_rows }}</strong> écritures analysées, <strong>{{ report.treasury.cancelled_rows }}</strong> mouvements ont été annulés ({{ report.treasury.cancel_rate_pct }} %). La surveillance privilégie le repérage précoce des opérations sensibles avant clôture comptable.
+    </p>
+    <h3 style="margin-top:0.65rem;font-size:0.95rem;">Taux d'Annulation par Caisse / Canal</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Caisse</th><th>Écritures</th><th>Annulées</th><th>Taux (%)</th></tr></thead>
+        <tbody>
+          {% for cr in report.treasury.caisse_risk_rows %}
+          <tr>
+            <td>{{ cr.caisse }}</td>
+            <td>{{ cr.total }}</td>
+            <td>{{ cr.cancelled }}</td>
+            <td style="font-weight:700;color:{% if cr.cancel_rate_pct >= 2 %}#E11D48{% else %}#0F172A{% endif %};">{{ cr.cancel_rate_pct }} %</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card-panel">
+    <h2 style="margin-top:0;">Principaux Facteurs de Risque Financier en Caisse</h2>
+    <p style="font-size:0.84rem;color:#475569;">
+      Poids relatif des critères opérationnels expliquant les annulations et écarts d'écriture :
+    </p>
+    {% for fi in report.treasury.feature_importances %}
+      <div style="margin-bottom:0.6rem;">
+        <div style="display:flex;justify-content:space-between;font-size:0.83rem;">
+          <span>{{ fi.feature }}</span>
+          <strong>{{ fi.importance_pct }} %</strong>
+        </div>
+        <div class="anim-bar-track" style="height:9px;">
+          <div class="anim-bar-fill" data-width="{{ fi.importance_pct|stringformat:'s' }}%" style="background:linear-gradient(90deg,#2563EB,#0891B2);"></div>
+        </div>
+      </div>
+    {% empty %}
+      <p style="color:#64748B;">Indisponible sur échantillon minimal.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Top Mouvements Atypiques -->
+<div class="card-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+    <h2 style="margin:0;">Top 15 Opérations Atypiques Prioritaires à Vérifier</h2>
+    <span class="tag tag-rose">{{ report.treasury.iforest_hidden_normal }} alertes non captées par les seuils fixes</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th><th>Caisse</th><th>Mode</th><th>Type Opération</th>
+          <th>Montant</th><th>Règle Audit</th><th>Indice d'Écart</th><th>Risque Estimé</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in report.treasury.top_anomalies %}
+        <tr>
+          <td>{{ a.date }}</td>
+          <td>{{ a.caisse }}</td>
+          <td>{{ a.mode }}</td>
+          <td>{{ a.type_operation }}</td>
+          <td style="font-weight:700;">{{ a.montant|floatformat:2 }}</td>
+          <td><span class="tag {% if a.audit_flag == 'Normal' %}tag-emerald{% elif 'Annulé' in a.audit_flag %}tag-rose{% else %}tag-amber{% endif %}">{{ a.audit_flag }}</span></td>
+          <td style="font-weight:700;color:#E11D48;">{{ a.anomaly_score_pct }} / 100</td>
+          <td>{{ a.rf_risk_pct }} %</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Axis 2: Margin Stress-Test & Vulnerable Products -->
+<div class="grid-2">
+  <div class="card-panel">
+    <h2 style="margin-top:0;">Axe 2 — Stress-Test de Remise sur Marge Catalogue</h2>
+    <p style="font-size:0.84rem;color:#475569;">
+      Simulation de sensibilité sur les <strong>{{ report.margin.covered_skus }}</strong> produits vendus ayant un prix d'achat renseigné (marge de base {{ report.margin.base_catalog_margin_pct }} %) :
+    </p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Choc Remise</th><th>CA HT Simulé</th><th>Marge HT</th><th>Marge (%)</th><th>SKUs Déficitaires</th></tr></thead>
+        <tbody>
+          {% for sl in report.margin.stress_levels %}
+          <tr>
+            <td><strong>-{{ sl.discount_pct }} %</strong></td>
+            <td>{{ sl.sim_rev_ht|floatformat:0 }}</td>
+            <td style="font-weight:700;color:{% if sl.sim_margin_ht < 0 %}#E11D48{% else %}#059669{% endif %};">{{ sl.sim_margin_ht|floatformat:0 }}</td>
+            <td>{{ sl.sim_margin_pct }} %</td>
+            <td><span class="tag {% if sl.negative_skus > 500 %}tag-rose{% elif sl.negative_skus > 150 %}tag-amber{% else %}tag-blue{% endif %}">{{ sl.negative_skus }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card-panel">
+    <h2 style="margin-top:0;">Produits à Marge Critique / Négative (Top Risques)</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Produit</th><th>Achat HT</th><th>Vente HT</th><th>Marge %</th><th>CA TTC</th></tr></thead>
+        <tbody>
+          {% for p in report.margin.low_margin_skus %}
+          <tr>
+            <td><a href="{% url 'shop:product_detail' p.id %}"><strong>{{ p.designation|truncatechars:28 }}</strong></a><br /><span style="font-size:0.75rem;color:#64748B;">{{ p.family }}</span></td>
+            <td>{{ p.prix_achat_ht|floatformat:2 }}</td>
+            <td>{{ p.prix_vente_ht|floatformat:2 }}</td>
+            <td style="font-weight:700;color:{% if p.margin_pct < 0 %}#E11D48{% else %}#D97706{% endif %};">{{ p.margin_pct }} %</td>
+            <td>{{ p.total_sold_ttc|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Axis 3: KMeans Client Risk Clustering & Open Receivables -->
+<div class="grid-2">
+  <div class="card-panel">
+    <h2 style="margin-top:0;">Axe 3 — Segmentation Commerciale des Produits &amp; Profils Clients</h2>
+    <p style="font-size:0.84rem;color:#475569;">
+      Regroupement automatique des <strong>{{ report.product_clustering.n_products }}</strong> produits actifs et des profils clients selon leur chiffre d'affaires, marge et solde ouvert.
+    </p>
+    <div class="table-wrap" style="margin-bottom:0.85rem;">
+      <table class="data-table">
+        <thead><tr><th>Segment Produits</th><th>Articles</th><th>Part CA</th><th>Prix Moy.</th><th>Marge</th></tr></thead>
+        <tbody>
+          {% for cl in report.product_clustering.clusters %}
+          <tr>
+            <td><strong>{{ cl.name }}</strong></td>
+            <td>{{ cl.count }}</td>
+            <td><strong>{{ cl.rev_share_pct }} %</strong></td>
+            <td>{{ cl.avg_price_ttc|floatformat:1 }}</td>
+            <td>{% if cl.avg_margin_pct is not None %}{{ cl.avg_margin_pct }} %{% else %}—{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Profil Client</th><th>Vigilance</th><th>Clients</th><th>Part CA</th><th>Solde Ouvert</th></tr></thead>
+        <tbody>
+          {% for cl in report.client_liq.clusters %}
+          <tr>
+            <td><strong>{{ cl.profile }}</strong></td>
+            <td><span class="tag {% if 'Impayé' in cl.risk_tag or 'POS' in cl.risk_tag %}tag-rose{% elif 'Concentration' in cl.risk_tag %}tag-amber{% else %}tag-emerald{% endif %}">{{ cl.risk_tag }}</span></td>
+            <td>{{ cl.count }}</td>
+            <td><strong>{{ cl.rev_share_pct }} %</strong></td>
+            <td>{{ cl.open_balance|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card-panel">
+    <h2 style="margin-top:0;">Top Clients Débiteurs (Soldes Ouverts : {{ report.client_liq.total_receivables|floatformat:2 }})</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Client</th><th>Ville</th><th>CA Historique</th><th>Solde Dû</th></tr></thead>
+        <tbody>
+          {% for uc in report.client_liq.unpaid_clients %}
+          <tr>
+            <td><strong>{{ uc.nom|truncatechars:26 }}</strong></td>
+            <td>{{ uc.ville }}</td>
+            <td>{{ uc.rev_ttc|floatformat:2 }}</td>
+            <td style="font-weight:700;color:#E11D48;">{{ uc.solde|floatformat:2 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="color:#64748B;">Aucun solde débiteur actif.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

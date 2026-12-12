@@ -1,0 +1,92 @@
+relationship 4ebbe521-0331-572b-9351-159e6bf3b843
+	fromColumn: Fact_Ventes_Details.DateKey
+	toColumn: Dim_Date.DateKey
+
+relationship 5cc5ed2a-4727-5f38-9f91-083edb0ec2e6
+	fromColumn: Fact_Ventes_Details.ClientKey
+	toColumn: Dim_Client.ClientKey
+
+relationship 4628fd74-124d-550b-85d3-458b0e7f81e7
+	fromColumn: Fact_Ventes_Details.ProduitKey
+	toColumn: Dim_Produit.ProduitKey
+
+relationship 86cb1312-fbad-5658-8c90-9f597861425d
+	fromColumn: Fact_Ventes_Details.TypeDocKey
+	toColumn: Dim_TypeDocument.TypeDocKey
+
+relationship d11264a4-95ab-5200-904e-d51629e36aa6
+	fromColumn: Fact_Ventes_Details.ModePaiementKey
+	toColumn: Dim_ModePaiement.ModePaiementKey
+
+relationship dc14192d-eea2-520a-bf51-fa6c1c3ff53e
+	fromColumn: Dim_Client.RegionKey
+	toColumn: Dim_Region.RegionKey
+
+relationship b95599aa-fcd9-516e-b785-8b86250acde1
+	fromColumn: Fact_Reglements_Tresorerie.DateKey
+	toColumn: Dim_Date.DateKey
+
+relationship 90fea919-242c-5028-89af-103d4e02b87f
+	fromColumn: Fact_Reglements_Tresorerie.CaisseKey
+	toColumn: Dim_Caisse.CaisseKey
+
+relationship 405a17ea-7627-540d-a399-bd4cbbf3ea9c
+	fromColumn: Fact_Reglements_Tresorerie.ModePaiementKey
+	toColumn: Dim_ModePaiement.ModePaiementKey
+
+relationship bc1d638e-0134-585b-bef9-436d3bac2668
+	fromColumn: Fact_Reglements_Tresorerie.ClientKey
+	toColumn: Dim_Client.ClientKey
+
+relationship 56d08095-043a-5a87-8054-9450ecf016ba
+	fromColumn: Fact_Paiements.DateKey
+	toColumn: Dim_Date.DateKey
+
+relationship fe599f21-3788-5630-8ca8-65bbb667bb8c
+	fromColumn: Fact_Paiements.ClientKey
+	toColumn: Dim_Client.ClientKey
+
+relationship b2e97acd-c4f7-5304-8e2c-82286b8ab458
+	fromColumn: Fact_Paiements.ModePaiementKey
+	toColumn: Dim_ModePaiement.ModePaiementKey
+
+relationship 54c56e62-f6d0-493d-a656-b3d4805122ce
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Client.DateInsertion
+	toColumn: LocalDateTable_e9dd04d7-c9ff-4f36-b31f-9318d6fc41d0.Date
+
+relationship 510d4317-83c0-44dd-a723-d20d5a2ae308
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Produit.DateInsertion
+	toColumn: LocalDateTable_1b5dd744-b4d2-4fd6-b721-1e4fe0a23638.Date
+
+relationship 84f9b8a4-562d-411f-aee3-1398124c3d1a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_TypeDocument.DateInsertion
+	toColumn: LocalDateTable_a149c204-6c7b-400a-842d-2cb738932358.Date
+
+relationship a1266036-c615-444d-aca4-f6ec958c5a41
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_ModePaiement.DateInsertion
+	toColumn: LocalDateTable_55746861-9cf0-4fbb-b9a1-4e1c8bd21ac7.Date
+
+relationship a7b9b459-d4f5-4343-a35b-73a0d1e1059e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Caisse.DateInsertion
+	toColumn: LocalDateTable_48ec00df-5dd2-4a86-a6a8-048f2bc98be1.Date
+
+relationship 46dee4ed-c021-45fb-a7a9-9f555a89aac6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Ventes_Details.DateInsertion
+	toColumn: LocalDateTable_95b1ca7b-cfec-4c68-97a0-433c3939205d.Date
+
+relationship b890461c-3376-48ae-800e-948fd8bbba7b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Reglements_Tresorerie.DateInsertion
+	toColumn: LocalDateTable_f3059c2b-a5d5-41f2-b1c1-db8dab0f95a3.Date
+
+relationship 08b73ce0-8666-4cfc-98a7-e7c179205433
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Paiements.DateInsertion
+	toColumn: LocalDateTable_7cd34684-4e08-441b-83e6-207c0072c825.Date
+

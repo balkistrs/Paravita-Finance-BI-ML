@@ -1,0 +1,17 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+ref table BI_Monthly
+ref table BI_Products_Families
+ref table BI_Geography
+ref table BI_Top_Customers
+ref table BI_Caisse_IO
+ref table BI_Audit_Rules
+ref table ML_Supervised
+ref table ML_Clustering_PCA
+ref table ML_Failure_Study

@@ -1,0 +1,45 @@
+﻿Section;ItemLabel;Metric1;Metric2;Metric3_Pct;Note;SortOrder
+Axes_Faille;Concentration Client Pareto;24.5;25;98.0;Score 24.5/25;1
+Axes_Faille;Recouvrement & Liquidité;17.8;25;71.2;Score 17.8/25;2
+Axes_Faille;Érosion Marge & Vente à Perte;6.2;25;24.8;Score 6.2/25;3
+Axes_Faille;Anomalies & Contrôle Trésorerie;10.1;25;40.4;Score 10.1/25;4
+StressTest_Remise;-0% Remise;185157.61;3;24.9;3 SKUs en perte;1
+StressTest_Remise;-5% Remise;147943.24;10;20.9;10 SKUs en perte;2
+StressTest_Remise;-10% Remise;110728.87;12;16.5;12 SKUs en perte;3
+StressTest_Remise;-15% Remise;73514.5;17;11.6;17 SKUs en perte;4
+StressTest_Remise;-20% Remise;36300.13;50;6.1;50 SKUs en perte;5
+StressTest_Remise;-25% Remise;-914.24;1517;-0.2;1517 SKUs en perte;6
+StressTest_Remise;-30% Remise;-38128.61;2765;-7.3;2765 SKUs en perte;7
+Live_Tresorerie_ML;Random Forest (Équilibré);0.7923;0.9148;12.0;Recall 0.5172 (0.79s);1
+Live_Tresorerie_ML;Gradient Boosting;0.8279;0.9852;17.4;Recall 0.1379 (1.81s);2
+Live_Tresorerie_ML;Régression Logistique (Équilibrée);0.7147;0.7242;4.3;Recall 0.5517 (0.23s);3
+Live_KMeans_Clients;Passage / Anonyme à fort volume;613770.47;0.0;58.2;1 clients;1
+Live_KMeans_Clients;Clientèle Diffuse / Longue Traîne;434621.1;42.23;41.2;57 clients;2
+Live_KMeans_Clients;Crédit & Soldes Ouverts;6279.22;15952.43;0.6;60 clients;3
+Live_KMeans_Clients;Crédit & Soldes Ouverts;0.0;81850.18;0.0;1 clients;4
+Notebook_Supervised;XGBoost;0.5154;0.5289;53.23;Gap 0.0828 (30.19s);1
+Notebook_Supervised;Random Forest;0.4939;0.5379;54.44;Gap 0.16 (23.04s);2
+Notebook_Supervised;CART;0.4874;0.4491;45.97;Gap 0.1313 (4.48s);3
+Notebook_Supervised;KNN (k=41);0.4754;0.4974;50.4;Gap 0.3179 (10.76s);4
+Notebook_Supervised;SVM (RBF);0.457;0.482;48.79;Gap 0.0278 (21.28s);5
+Notebook_Supervised;Naive Bayes;0.4137;0.4715;50.0;Gap -0.0366 (0.38s);6
+Notebook_KMeans_Elbow;k=2;18765.1;2;0;Inertie K-Means;1
+Notebook_KMeans_Elbow;k=3;10805.7;3;0;Inertie K-Means;2
+Notebook_KMeans_Elbow;k=4;8597.6;4;0;Inertie K-Means;3
+Notebook_KMeans_Elbow;k=5;7065.6;5;0;Inertie K-Means;4
+Notebook_KMeans_Elbow;k=6;6209.7;6;0;Inertie K-Means;5
+Notebook_KMeans_Elbow;k=7;5566.5;7;0;Inertie K-Means;6
+Notebook_KMeans_Elbow;k=8;4988.7;8;0;Inertie K-Means;7
+Notebook_KMeans_Elbow;k=9;4532.0;9;0;Inertie K-Means;8
+Notebook_KMeans_Elbow;k=10;4050.2;10;0;Inertie K-Means;9
+Notebook_KMeans_Elbow;k=12;3493.4;12;0;Inertie K-Means;10
+Notebook_KMeans_Elbow;k=15;2873.1;15;0;Inertie K-Means;11
+Notebook_KMeans_Elbow;k=20;2245.2;20;0;Inertie K-Means;12
+Notebook_PCA_Kaiser;PC1;1.254;20.9;20.9;Axe ACP;1
+Notebook_PCA_Kaiser;PC2;1.139;39.9;39.9;Axe ACP;2
+Notebook_PCA_Kaiser;PC3 (Kaiser);1.011;56.7;56.7;Axe ACP;3
+Notebook_PCA_Kaiser;PC4;0.975;73.0;73.0;Axe ACP;4
+Notebook_PCA_Kaiser;PC5;0.832;86.8;86.8;Axe ACP;5
+Notebook_PCA_Kaiser;PC6;0.79;100.0;100.0;Axe ACP;6
+Audit_Factures;Factures Marge Negative;20;122;0;Commandes sous cout;1
+Audit_Factures;Factures Credit Attente;0;0;89.3;Recouvrement TTC;2

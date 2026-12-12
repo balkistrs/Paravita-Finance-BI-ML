@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Accueil Parapharmacie — Paravita | Balkis Trabelsi{% endblock %}
+{% block page_title %}Paravita — Parapharmacie En Ligne &amp; Contrôle Financier{% endblock %}
+
+{% block content %}
+<div class="card-panel" style="padding:0;overflow:hidden;border:none;position:relative;background:#0F172A;">
+  <img src="{% static 'images/hero_pharmacy.jpg' %}" alt="Paravita Pharmacie Moderne" style="width:100%;height:280px;object-fit:cover;opacity:0.42;display:block;" />
+  <div style="position:absolute;inset:0;padding:1.8rem 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.25rem;background:linear-gradient(90deg,rgba(15,23,42,0.92) 0%,rgba(15,23,42,0.72) 60%,rgba(6,78,59,0.55) 100%);color:#FFF;">
+    <div style="max-width:650px;">
+      <span class="tag tag-emerald" style="margin-bottom:0.5rem;">Parapharmacie En Ligne · Balkis Trabelsi</span>
+      <h2 style="color:#FFFFFF;font-size:1.65rem;margin:0.3rem 0 0.6rem;">
+        {% if is_finance_manager %}Parapharmacie E-Commerce &amp; Pilotage Financier Power BI / ML{% else %}Bienvenue dans votre Parapharmacie en ligne Paravita{% endif %}
+      </h2>
+      <p style="color:#E2E8F0;margin:0 0 1.1rem;font-size:0.9rem;">
+        {% if is_finance_manager %}
+          Référentiel <strong>Paravita DW</strong> ({{ total_skus }} produits de parapharmacie, {{ total_customers }} clients) avec contrôle de marge, trésorerie, étude de failles ML et graphiques <strong>Power BI Desktop</strong>.
+        {% else %}
+          Découvrez plus de {{ total_skus }} produits de dermo-cosmétique, compléments nutritionnels, hygiène et soins quotidiens avec facturation claire HT / TVA / TTC et suivi de vos commandes.
+        {% endif %}
+      </p>
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+        <a href="{% url 'shop:catalogue' %}" class="btn btn-primary">Explorer le Catalogue</a>
+        <a href="{% url 'shop:orders_list' %}" class="btn btn-outline" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.35);">{% if is_finance_manager %}Factures &amp; Ventes{% else %}Mes Factures{% endif %}</a>
+        {% if is_finance_manager %}
+          <a href="{% url 'finance:cockpit' %}" class="btn btn-outline" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.35);">Cockpit Finance</a>
+          <a href="{% url 'finance:failure_report' %}" class="btn btn-outline" style="background:rgba(16,185,129,0.2);color:#A7F3D0;border-color:#10B981;">Rapport Failles Financières</a>
+        {% endif %}
+      </div>
+    </div>
+    {% if is_finance_manager %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;min-width:250px;">
+      <div style="background:rgba(15,23,42,0.72);backdrop-filter:blur(8px);padding:0.85rem;border-radius:12px;border:1px solid rgba(255,255,255,0.18);">
+        <div style="font-size:0.7rem;color:#94A3B8;text-transform:uppercase;">Références</div>
+        <div class="kpi-value" data-countup="{{ total_skus }}" style="font-size:1.35rem;font-weight:800;color:#34D399;margin:0;">{{ total_skus }}</div>
+      </div>
+      <div style="background:rgba(15,23,42,0.72);backdrop-filter:blur(8px);padding:0.85rem;border-radius:12px;border:1px solid rgba(255,255,255,0.18);">
+        <div style="font-size:0.7rem;color:#94A3B8;text-transform:uppercase;">Clients DW</div>
+        <div class="kpi-value" data-countup="{{ total_customers }}" style="font-size:1.35rem;font-weight:800;color:#38BDF8;margin:0;">{{ total_customers }}</div>
+      </div>
+      <div style="background:rgba(15,23,42,0.72);backdrop-filter:blur(8px);padding:0.85rem;border-radius:12px;border:1px solid rgba(255,255,255,0.18);">
+        <div style="font-size:0.7rem;color:#94A3B8;text-transform:uppercase;">Cmd Web</div>
+        <div class="kpi-value" data-countup="{{ web_orders_count }}" style="font-size:1.35rem;font-weight:800;color:#FFFFFF;margin:0;">{{ web_orders_count }}</div>
+      </div>
+      <div style="background:rgba(15,23,42,0.72);backdrop-filter:blur(8px);padding:0.85rem;border-radius:12px;border:1px solid rgba(255,255,255,0.18);">
+        <div style="font-size:0.7rem;color:#94A3B8;text-transform:uppercase;">CA Web TTC</div>
+        <div style="font-size:1.35rem;font-weight:800;color:#FBBF24;">{{ web_rev|floatformat:2 }}</div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="pillar-grid">
+  <div class="pillar-item">
+    <div class="pillar-badge">01</div>
+    <div><strong>Dermo-Cosmétique</strong><br/><span style="font-size:0.76rem;color:#64748B;">Soins certifiés &amp; marques officielles</span></div>
+  </div>
+  <div class="pillar-item">
+    <div class="pillar-badge">02</div>
+    <div><strong>Nutrition &amp; Vitalité</strong><br/><span style="font-size:0.76rem;color:#64748B;">Compléments, vitamines &amp; tisanes</span></div>
+  </div>
+  <div class="pillar-item">
+    <div class="pillar-badge">03</div>
+    <div><strong>Facturation Transparente</strong><br/><span style="font-size:0.76rem;color:#64748B;">Détail HT, TVA &amp; TTC instantané</span></div>
+  </div>
+  <div class="pillar-item">
+    <div class="pillar-badge">04</div>
+    <div><strong>Sécurité &amp; Contrôle BI</strong><br/><span style="font-size:0.76rem;color:#64748B;">Accès cloisonné Client / Direction</span></div>
+  </div>
+</div>
+
+<div class="section-header">
+  <div class="section-header-title"><span class="section-pill">Rayons</span><span>Nos Familles de Parapharmacie</span></div>
+  <a href="{% url 'shop:catalogue' %}" class="btn btn-outline btn-sm">Tout voir →</a>
+</div>
+
+<div class="card-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
+    <h2 style="margin:0;">Nos Familles de Produits</h2>
+    <a href="{% url 'shop:catalogue' %}" class="btn btn-outline btn-sm">Tout voir</a>
+  </div>
+  <div class="grid-4">
+    {% for fam in families %}
+    <a href="{% url 'shop:catalogue' %}?family={{ fam.slug }}" style="text-decoration:none;color:inherit;" class="product-card">
+      <div>
+        <img src="{% static fam.image_static_path %}" alt="{{ fam.name }}" class="fam-thumb" />
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+          <span class="tag tag-emerald" style="border-color:{{ fam.accent_color }};">{{ fam.sku_count }} SKUs</span>
+          <span style="font-size:0.74rem;color:#64748B;">Qté: {{ fam.historical_qty|floatformat:0 }}</span>
+        </div>
+        <div style="font-weight:700;font-size:0.92rem;color:#0F172A;">{{ fam.name }}</div>
+      </div>
+      <div style="margin-top:0.55rem;font-size:0.82rem;font-weight:700;color:{{ fam.accent_color }};">
+        {% if is_finance_manager %}CA Hist. : {{ fam.historical_revenue_ttc|floatformat:2 }} TTC →{% else %}Explorer la gamme →{% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
+    <h2 style="margin:0;">Meilleures Ventes Parapharmacie</h2>
+    <a href="{% url 'shop:catalogue' %}?sort=bestseller" class="btn btn-outline btn-sm">Voir le classement</a>
+  </div>
+  <div class="grid-4">
+    {% for prod in featured %}
+    <div class="product-card">
+      <div>
+        <div class="thumb-frame">
+          <a href="{% url 'shop:product_detail' prod.pk %}">
+            <img src="{% static prod.image_static_path %}" alt="{{ prod.designation }}" class="product-thumb" />
+          </a>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:0.4rem;margin-bottom:0.4rem;">
+          <span class="tag tag-blue">{{ prod.family.name|truncatechars:18 }}</span>
+          {% if prod.est_catalogue %}
+            <span class="tag tag-emerald">Catalogue</span>
+          {% else %}
+            <span class="tag tag-amber">Hors Cat.</span>
+          {% endif %}
+        </div>
+        <a href="{% url 'shop:product_detail' prod.pk %}" style="text-decoration:none;color:#0F172A;font-weight:700;font-size:0.9rem;display:block;margin-bottom:0.25rem;">
+          {{ prod.designation|truncatechars:48 }}
+        </a>
+        <div style="font-size:0.76rem;color:#64748B;">{{ prod.brand }} · Code {{ prod.code }}</div>
+      </div>
+      <div style="margin-top:0.75rem;padding-top:0.6rem;border-top:1px solid #F1F5F9;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.5rem;">
+          <span style="font-size:1.12rem;font-weight:800;color:#059669;">{{ prod.prix_vente_ttc|floatformat:2 }} TTC</span>
+          <span style="font-size:0.74rem;color:#64748B;">Stock: {{ prod.quantite_stock|floatformat:0 }}</span>
+        </div>
+        <form method="post" action="{% url 'shop:cart_add' prod.pk %}" style="display:flex;gap:0.4rem;">
+          {% csrf_token %}
+          <input type="hidden" name="qty" value="1" />
+          <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">+ Ajouter</button>
+          <a href="{% url 'shop:product_detail' prod.pk %}" class="btn btn-outline btn-sm">Détails</a>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if is_finance_manager %}
+<div class="card-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+    <h2 style="margin:0;">Aperçu Rapide Power BI (Exports Directs)</h2>
+    <a href="{% url 'finance:powerbi_gallery' %}" class="btn btn-outline btn-sm">Voir les 6 pages BI →</a>
+  </div>
+  <div class="grid-3">
+    <div>
+      <img src="{% static 'bi_exports/p01_top8_prods.png' %}" alt="Power BI Top 8 Produits" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+    </div>
+    <div>
+      <img src="{% static 'bi_exports/p01_france_map.png' %}" alt="Power BI Carte France" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+    </div>
+    <div>
+      <img src="{% static 'bi_exports/p01_families_donut.png' %}" alt="Power BI Familles Produits" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

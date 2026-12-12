@@ -1,0 +1,18 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.37627.13
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{C9674DCB-5085-4A16-B785-4C70DD1589BD}") = "Pharmacy_DW_ETL", "Pharmacy_DW_ETL\Pharmacy_DW_ETL.dtproj", "{C78F33D3-783F-5DED-85C4-9F2E3297A204}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Development|Default = Development|Default
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C78F33D3-783F-5DED-85C4-9F2E3297A204}.Development|Default.ActiveCfg = Development
+		{C78F33D3-783F-5DED-85C4-9F2E3297A204}.Development|Default.Build.0 = Development
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

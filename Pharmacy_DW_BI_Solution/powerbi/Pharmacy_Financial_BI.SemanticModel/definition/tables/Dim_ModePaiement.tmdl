@@ -1,0 +1,56 @@
+table Dim_ModePaiement
+	lineageTag: b73b9133-d75e-5fba-811d-bb7e91889b04
+
+	column ModePaiementKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f3061610-fc51-5bbe-875a-4d1f67a7d80c
+		summarizeBy: none
+		sourceColumn: ModePaiementKey
+
+	column ModePaiementId
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 68d23724-5466-5427-bc5c-efd6ea8f4271
+		summarizeBy: count
+		sourceColumn: ModePaiementId
+
+		annotation SummarizationSetBy = Automatic
+
+	column NomMode
+		dataType: string
+		lineageTag: 0707fa5e-9835-56d4-9977-6ae2d1f3aaf8
+		summarizeBy: none
+		sourceColumn: NomMode
+
+	column CodeModeSysteme
+		dataType: string
+		lineageTag: c8feace5-a067-5e02-bee9-f3a6a0b3dc83
+		summarizeBy: none
+		sourceColumn: CodeModeSysteme
+
+	column DateInsertion
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 135ca65f-2f81-4d81-bae7-3aeceb9300ee
+		summarizeBy: none
+		sourceColumn: DateInsertion
+
+		variation Variation
+			isDefault
+			relationship: a1266036-c615-444d-aca4-f6ec958c5a41
+			defaultHierarchy: LocalDateTable_55746861-9cf0-4fbb-b9a1-4e1c8bd21ac7.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_ModePaiement = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    dbo_Dim_ModePaiement = Source{[Schema="dbo",Item="Dim_ModePaiement"]}[Data]
+				in
+				    dbo_Dim_ModePaiement
+

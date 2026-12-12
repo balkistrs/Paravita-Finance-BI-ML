@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Cockpit Finance BI — Paravita | Balkis Trabelsi{% endblock %}
+{% block page_title %}Cockpit Financier Exécutif — Graphiques Exportés Power BI &amp; Données Live{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-pulse-top">
+      <div class="kpi-label">Chiffre d'Affaires (TTC)</div>
+      <img class="kpi-pulse-icon" src="{% static 'pulse_theme/money7995794915604191.png' %}" alt="" />
+    </div>
+    <div class="kpi-value" data-countup="{{ kpis.total_rev_ttc|floatformat:2 }}" data-decimals="2">{{ kpis.total_rev_ttc|floatformat:2 }}</div>
+    <div class="kpi-sub kpi-pulse-pill">Net HT : {{ kpis.total_rev_ht|floatformat:2 }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-pulse-top">
+      <div class="kpi-label">Encaissements Clients</div>
+      <img class="kpi-pulse-icon" src="{% static 'pulse_theme/profit8926519592090898.png' %}" alt="" />
+    </div>
+    <div class="kpi-value" data-countup="{{ kpis.total_payments|floatformat:2 }}" data-decimals="2">{{ kpis.total_payments|floatformat:2 }}</div>
+    <div class="kpi-sub kpi-pulse-pill">Recouvrement : <strong>{{ kpis.collection_rate }} %</strong></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-pulse-top">
+      <div class="kpi-label">Flux Net de Trésorerie</div>
+      <img class="kpi-pulse-icon" src="{% static 'pulse_theme/quantity6204549809625284.png' %}" alt="" />
+    </div>
+    <div class="kpi-value" data-countup="{{ kpis.net_cash_flow|floatformat:2 }}" data-decimals="2" data-prefix="{% if kpis.net_cash_flow >= 0 %}+{% endif %}">
+      {% if kpis.net_cash_flow >= 0 %}+{% endif %}{{ kpis.net_cash_flow|floatformat:2 }}
+    </div>
+    <div class="kpi-sub kpi-pulse-pill">+{{ kpis.total_inflows|floatformat:0 }} / -{{ kpis.total_outflows|floatformat:0 }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-pulse-top">
+      <div class="kpi-label">Marge Brute Catalogue</div>
+      <img class="kpi-pulse-icon" src="{% static 'pulse_theme/cogs24791670963430523.png' %}" alt="" />
+    </div>
+    <div class="kpi-value" data-countup="{{ kpis.margin_pct }}" data-decimals="1" data-suffix=" %">{{ kpis.margin_pct }} %</div>
+    <div class="kpi-sub kpi-pulse-pill">{{ kpis.margin_cov|floatformat:2 }} ({{ kpis.cost_coverage_pct }} % couvert)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-pulse-top">
+      <div class="kpi-label">Anomalies Trésorerie</div>
+      <img class="kpi-pulse-icon" src="{% static 'pulse_theme/document36148426892305285.png' %}" alt="" />
+    </div>
+    <div class="kpi-value" data-countup="{{ kpis.flagged_total }}" data-decimals="0">{{ kpis.flagged_total }}</div>
+    <div class="kpi-sub kpi-pulse-pill"><a href="{% url 'finance:treasury' %}" style="color:#E11D48;font-weight:700;">Ouvrir l'audit →</a></div>
+  </div>
+</div>
+
+<div class="section-header">
+  <div class="section-header-title"><span class="section-pill">Power BI</span><span>Tableaux de Bord Financiers — Données Live <code>Paravita DW</code></span></div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <a href="{% url 'finance:powerbi_gallery' %}" class="btn btn-primary btn-sm">Galerie Complète (6 Pages Power BI) →</a>
+    <a href="{% url 'finance:ml_bi' %}" class="btn btn-outline btn-sm">Modèles ML &amp; Export Power BI →</a>
+    <a href="{% url 'finance:data_entry' %}" class="btn btn-outline btn-sm">+ Ajouter au Dataset</a>
+  </div>
+</div>
+
+<!-- Rangée 1 : Suivi Mensuel CA & Trésorerie -->
+<div class="grid-2">
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">1. CA Mensuel vs Encaissements Clients</h2>
+      <span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Compare chaque mois le chiffre d'affaires facturé (TTC) aux paiements réellement encaissés pour détecter tout retard de recouvrement.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p01_rev_vs_pay' %}?v={{ db_sig }}" alt="CA Mensuel vs Encaissements Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">2. Flux Mensuels de Trésorerie (Entrées vs Sorties)</h2>
+      <span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Oppose les encaissements aux décaissements fournisseurs mois par mois afin de repérer immédiatement les périodes déficitaires.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p01_cash_io' %}?v={{ db_sig }}" alt="Flux Mensuels Trésorerie Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+</div>
+
+<!-- Rangée 2 : Performance Produits & Catégories -->
+<div class="grid-2">
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">3. Top 8 Produits (CA TTC)</h2>
+      <span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Classe les 8 références de parapharmacie générant le plus de chiffre d'affaires (priorité réapprovisionnement et marge).</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p01_top8_prods' %}?v={{ db_sig }}" alt="Top 8 Produits Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">4. Répartition par Familles de Parapharmacie</h2>
+      <span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Visualise la part (%) de chaque grande famille pharmaceutique (Toilette, Compléments, Pommade...) dans le CA total.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p01_families_donut' %}?v={{ db_sig }}" alt="Familles Parapharmacie Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+</div>
+
+<!-- Rangée 3 : Pont de Trésorerie & Discipline de Recouvrement -->
+<div class="grid-2">
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">5. Pont de Trésorerie Mensuel (Waterfall)</h2>
+      <span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Montre comment chaque mois ajoute ou retire du cash net pour aboutir à la position cumulée finale de trésorerie.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p05_waterfall' %}?v={{ db_sig }}" alt="Waterfall Trésorerie Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">6. CA vs Paiements &amp; Taux de Recouvrement (%)</h2>
+      <span class="bi-badge">Power BI</span>
+    </div>
+    <p class="bi-desc">Croise le volume facturé (barres) avec le taux d'encaissement mensuel en % pour suivre la discipline de crédit.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p05_collection_combo' %}?v={{ db_sig }}" alt="Taux Recouvrement Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+</div>
+
+<!-- Rangée 4 : Couverture Géographique & Top Clients -->
+<div class="grid-2">
+  <div class="card-panel">
+    <div class="bi-card-head">
+      <h2 style="margin:0;">7. Carte France Clients &amp; Régions</h2>
+      <span class="bi-badge">Carte France</span>
+    </div>
+    <p class="bi-desc">Localise la répartition géographique des clients et le chiffre d'affaires TTC par métropole française.</p>
+    <img src="{% url 'finance:bi_chart_svg' 'p01_france_map' %}?v={{ db_sig }}" alt="Carte France Clients Power BI" class="bi-chart-img" onclick="openBiZoom(this.src)" />
+  </div>
+
+  <div class="card-panel">
+    <div class="bi-card-head" style="margin-bottom:0.75rem;">
+      <h2 style="margin:0;">Top Clients par Chiffre d'Affaires</h2>
+      <a href="{% url 'finance:geography' %}" class="btn btn-outline btn-sm">Analyse Géo →</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Client</th><th>Ville</th><th>Cmd</th><th style="text-align:right;">CA TTC</th></tr></thead>
+        <tbody>
+          {% for c in top_customers %}
+          <tr>
+            <td><strong>{{ c.nom_client|truncatechars:28 }}</strong></td>
+            <td>{{ c.ville }}</td>
+            <td>{{ c.historical_orders }}</td>
+            <td style="text-align:right;font-weight:700;color:#059669;">{{ c.historical_revenue_ttc|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card-panel">
+  <div class="bi-card-head" style="margin-bottom:0.7rem;">
+    <h2 style="margin:0;">Dernières Anomalies Trésorerie Détectées</h2>
+    <a href="{% url 'finance:treasury' %}" class="btn btn-outline btn-sm">Tout auditer →</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Règle Audit</th><th>Date</th><th>Caisse</th><th>Montant</th></tr></thead>
+      <tbody>
+        {% for a in recent_anomalies %}
+        <tr>
+          <td><span class="tag {% if 'Annulé' in a.audit_flag %}tag-rose{% elif 'Élevé' in a.audit_flag %}tag-amber{% else %}tag-blue{% endif %}">{{ a.audit_flag }}</span></td>
+          <td>{{ a.movement_date|date:"d/m/Y" }}</td>
+          <td>{{ a.caisse_name }}</td>
+          <td style="font-weight:700;">{{ a.montant|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

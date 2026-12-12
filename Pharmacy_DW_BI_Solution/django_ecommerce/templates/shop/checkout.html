@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Validation &amp; Facturation — Paravita{% endblock %}
+{% block page_title %}Passage en Caisse &amp; Intégration Financière{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="grid-template-columns:1.5fr 1fr;">
+  <div class="card-panel">
+    <h2>Informations Client &amp; Règlement</h2>
+    <form method="post" style="display:flex;flex-direction:column;gap:0.9rem;">
+      {% csrf_token %}
+      {% if is_finance_manager %}
+      <div>
+        <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:0.35rem;">Type de Client</label>
+        <select name="customer_mode" id="cust_mode" onchange="toggleCustMode()" style="width:100%;">
+          <option value="existing">Client existant du Data Warehouse (Paravita DW)</option>
+          <option value="new">Nouveau Client Web (Géolocalisation France)</option>
+          <option value="pos">Client Comptoir (Passager POS)</option>
+        </select>
+      </div>
+
+      <div id="existing_box">
+        <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:0.35rem;">Sélectionner le Client</label>
+        <select name="customer_id" style="width:100%;">
+          {% for c in customers %}
+            <option value="{{ c.pk }}">{{ c.nom_client }} — {{ c.ville }} ({{ c.historical_orders }} cmd)</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div id="new_box" style="display:none;background:#F8FAFC;padding:0.9rem;border-radius:10px;border:1px solid #E2E8F0;">
+        <div class="grid-2" style="gap:0.65rem;">
+          <div>
+            <label style="display:block;font-size:0.78rem;font-weight:600;">Nom complet / Pharmacie</label>
+            <input type="text" name="new_name" placeholder="Ex: Pharmacie Centrale" style="width:100%;" />
+          </div>
+          <div>
+            <label style="display:block;font-size:0.78rem;font-weight:600;">Ville (France)</label>
+            <select name="new_city" style="width:100%;">
+              {% for ct in cities %}<option value="{{ ct }}">{{ ct }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:0.65rem;">
+          <label style="display:block;font-size:0.78rem;font-weight:600;">Email</label>
+          <input type="email" name="new_email" placeholder="contact@client.fr" style="width:100%;" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label style="display:block;font-weight:600;font-size:0.82rem;margin-bottom:0.3rem;">Document</label>
+          <select name="doc_type" style="width:100%;">
+            <option value="FactureClient">Facture Client</option>
+            <option value="VenteComptoir">Vente Comptoir (POS)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-weight:600;font-size:0.82rem;margin-bottom:0.3rem;">Mode de Paiement</label>
+          <select name="payment_mode" style="width:100%;">
+            <option value="Carte Bancaire">Carte Bancaire</option>
+            <option value="Chèque">Chèque</option>
+            <option value="Virement / Autre">Virement / Autre</option>
+            <option value="Espèces">Espèces</option>
+            <option value="Crédit Client">Crédit Client (Différé)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-weight:600;font-size:0.82rem;margin-bottom:0.3rem;">Caisse / Canal</label>
+          <select name="caisse_name" style="width:100%;">
+            <option value="Caisse 3">Caisse 3</option>
+            <option value="Caisse 6">Caisse 6</option>
+            <option value="Caisse 2">Caisse 2</option>
+            <option value="Hors Caisse">Hors Caisse (Virement / Web)</option>
+          </select>
+        </div>
+      </div>
+      {% else %}
+      <div style="background:#F8FAFC;padding:0.9rem;border-radius:10px;border:1px solid #E2E8F0;">
+        <div style="font-size:0.76rem;color:#64748B;text-transform:uppercase;font-weight:700;">Facturation Client</div>
+        <div style="font-weight:700;">{{ client_customer.nom_client|default:request.user.username }}</div>
+        <div style="font-size:0.84rem;color:#475569;">{{ client_customer.ville|default:"France" }}</div>
+      </div>
+      <div>
+        <label style="display:block;font-weight:600;font-size:0.82rem;margin-bottom:0.3rem;">Mode de Paiement</label>
+        <select name="payment_mode" style="width:100%;">
+          <option value="Carte Bancaire">Carte Bancaire</option>
+          <option value="Virement / Autre">Virement / Autre</option>
+          <option value="Espèces">Espèces à la livraison</option>
+        </select>
+      </div>
+      {% endif %}
+
+      <div>
+        <label style="display:block;font-weight:600;font-size:0.82rem;margin-bottom:0.3rem;">Notes de livraison / commande</label>
+        <textarea name="notes" rows="2" placeholder="Commentaire facture ou livraison..." style="width:100%;"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="padding:0.75rem;">Confirmer ma Commande →</button>
+    </form>
+  </div>
+
+  <div class="card-panel">
+    <h2>Synthèse Commande</h2>
+    <ul style="padding-left:1.1rem;font-size:0.86rem;color:#334155;">
+      {% for row in items %}
+        <li style="margin-bottom:0.4rem;">
+          <strong>{{ row.qty }}×</strong> {{ row.product.designation|truncatechars:36 }} — <strong>{{ row.line_ttc|floatformat:2 }} TTC</strong>
+        </li>
+      {% endfor %}
+    </ul>
+    <hr style="border:none;border-top:1px solid #E2E8F0;margin:0.9rem 0;" />
+    <div style="display:flex;justify-content:space-between;margin-bottom:0.35rem;"><span>Net HT</span><strong>{{ net_ht|floatformat:2 }}</strong></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:0.35rem;"><span>TVA</span><strong>{{ tva_total|floatformat:2 }}</strong></div>
+    <div style="display:flex;justify-content:space-between;font-size:1.2rem;color:#059669;"><span>Total TTC</span><strong>{{ ttc_total|floatformat:2 }}</strong></div>
+    {% if is_finance_manager and ttc_total >= 5000 %}
+    <div class="alert alert-warning" style="margin-top:0.85rem;margin-bottom:0;">
+      Montant ≥ 5 000 : cette transaction déclenchera automatiquement le drapeau d'audit <strong>Montant Élevé (&gt;= 5 000)</strong> dans la page Trésorerie.
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function toggleCustMode() {
+  const v = document.getElementById('cust_mode').value;
+  document.getElementById('existing_box').style.display = (v === 'existing') ? 'block' : 'none';
+  document.getElementById('new_box').style.display = (v === 'new') ? 'block' : 'none';
+}
+</script>
+{% endblock %}

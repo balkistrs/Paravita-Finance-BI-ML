@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% block title %}Présentation du Projet — Balkis Trabelsi{% endblock %}
+{% block page_title %}Architecture &amp; Synthèse du Projet — Balkis Trabelsi{% endblock %}
+
+{% block extra_head %}
+<style>
+  .pipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 1.25rem;
+  }
+  .pipe-step {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-top: 4px solid #059669;
+    border-radius: 14px;
+    padding: 0.95rem 1.05rem;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+  }
+  .pipe-num {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #059669;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .pitch-tabs {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.85rem;
+  }
+  .pitch-tab-btn {
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #334155;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.16s ease;
+  }
+  .pitch-tab-btn.active {
+    background: #0B1324;
+    color: #FFFFFF;
+    border-color: #0B1324;
+  }
+  .pitch-pane { display: none; }
+  .pitch-pane.active { display: block; animation: pageFadeIn 0.25s ease both; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="insight-banner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+  <div>
+    Projet complet conçu et réalisé avec <strong>Balkis Trabelsi</strong> : Data Warehouse SQL Server (<code>Paravita DW</code>) → ETL SSIS → Power BI (72 mesures DAX, 9 pages) → Modèles ML &amp; Portail Web Django.
+  </div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <a href="{% url 'finance:cockpit' %}" class="btn btn-primary btn-sm">Cockpit BI →</a>
+    <a href="{% url 'finance:ml_bi' %}" class="btn btn-secondary btn-sm">Slides BI &amp; ML →</a>
+    <a href="{% url 'finance:powerbi_gallery' %}" class="btn btn-outline btn-sm">Galerie Power BI →</a>
+  </div>
+</div>
+
+<!-- Frise Architecture 4 Couches -->
+<div class="pipe-grid">
+  <div class="pipe-step" style="border-top-color:#2563EB;">
+    <div class="pipe-num" style="color:#2563EB;">Étape 1 · Extraction</div>
+    <h3 style="margin:0.25rem 0 0.35rem;font-size:0.96rem;">Sources ERP Parapharmacie</h3>
+    <p style="font-size:0.81rem;color:#475569;margin:0;">14 fichiers CSV sources (<code>Documents.csv</code> 12 542 lignes, <code>TresoreriePayments</code> 10 280, <code>Produits</code> 7 800, <code>Payment</code> 10 899).</p>
+  </div>
+  <div class="pipe-step" style="border-top-color:#059669;">
+    <div class="pipe-num">Étape 2 · ETL SSIS</div>
+    <h3 style="margin:0.25rem 0 0.35rem;font-size:0.96rem;">Orchestration <code>Paravita DW</code></h3>
+    <p style="font-size:0.81rem;color:#475569;margin:0;">Orchestrateur séquentiel <code>Pharmacy_DW_ETL.sln</code> validé <code>DTSER_SUCCESS (0)</code>, 7 dimensions sans doublon, 3 tables de faits.</p>
+  </div>
+  <div class="pipe-step" style="border-top-color:#D97706;">
+    <div class="pipe-num" style="color:#D97706;">Étape 3 · Power BI &amp; DAX</div>
+    <h3 style="margin:0.25rem 0 0.35rem;font-size:0.96rem;">Modèle Analytique 72 DAX</h3>
+    <p style="font-size:0.81rem;color:#475569;margin:0;">6 pages de pilotage financier, carte géographique France, analyse des encaissements, trésorerie, marges et prévisions commerciales.</p>
+  </div>
+  <div class="pipe-step" style="border-top-color:#7C3AED;">
+    <div class="pipe-num" style="color:#7C3AED;">Étape 4 · Pilotage Prédictif &amp; Décisions</div>
+    <h3 style="margin:0.25rem 0 0.35rem;font-size:0.96rem;">Portail Dynamique Temps Réel</h3>
+    <p style="font-size:0.81rem;color:#475569;margin:0;">{{ total_products }} produits, {{ total_customers }} clients, {{ total_treasury }} écritures trésorerie ({{ total_flagged }} alertes) &amp; prévisions commerciales.</p>
+  </div>
+</div>
+
+<div class="card-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.65rem;">
+    <h2 style="margin:0;">Synthèse Détaillée du Projet (4 Étapes)</h2>
+    <span class="tag tag-emerald">Cliquez sur chaque séquence</span>
+  </div>
+  <div class="pitch-tabs">
+    <button type="button" class="pitch-tab-btn active" onclick="showPitch(0, this)">1. Audit &amp; Nettoyage</button>
+    <button type="button" class="pitch-tab-btn" onclick="showPitch(1, this)">2. BI &amp; Rigueur Comptable</button>
+    <button type="button" class="pitch-tab-btn" onclick="showPitch(2, this)">3. Prévisions &amp; Décisions CFO</button>
+    <button type="button" class="pitch-tab-btn" onclick="showPitch(3, this)">4. Portail Live Django</button>
+  </div>
+
+  <div class="pitch-pane active" style="background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid #2563EB;border-radius:10px;padding:0.95rem 1.1rem;">
+    <strong>Audit &amp; Nettoyage DW :</strong> Lors de l'audit initial de l'entrepôt <code>Paravita DW</code>, les tables de faits étaient vides et les dimensions contenaient des duplications massives (48× sur <code>Dim_Client</code>). L'orchestrateur SSIS corrigé élimine <strong>378 525,40 TTC</strong> de double comptage sur 861 Bons de Livraison déjà facturés (+35 % d'erreur évitée), ainsi que le double comptage Caisse / Trésorerie.
+  </div>
+  <div class="pitch-pane" style="background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid #059669;border-radius:10px;padding:0.95rem 1.1rem;">
+    <strong>Pilotage BI &amp; Rigueur Comptable :</strong> Le modèle Power BI (72 mesures DAX, 9 pages) établit un CA net vérifié de <strong>1 054 264,94 TTC</strong>, un taux de recouvrement de <strong>89,3 %</strong> et un flux de trésorerie net positif de <strong>+227 201,63</strong>. Les produits hors catalogue conservent un coût <code>NULL</code> non estimé, soit une marge brute de <strong>5,7 %</strong> sur les 83,8 % du CA HT chiffrés.
+  </div>
+  <div class="pitch-pane" style="background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid #7C3AED;border-radius:10px;padding:0.95rem 1.1rem;">
+    <strong>Prévisions Commerciales &amp; Pilotage CFO :</strong> Les analyses prédictives en arrière-plan projettent la trajectoire du chiffre d’affaires sur les 3 prochains mois (<strong>499,2k TTC</strong>, soit <strong>+11,2 %</strong> vs moyenne historique), segmentent automatiquement le catalogue en 4 groupes commerciaux exploitables (<strong>64,8 %</strong> du CA sur les Produits à forte performance) et signalent en continu les écarts de trésorerie ou remises destructrices de marge (seuil à <strong>-25 %</strong>).
+  </div>
+  <div class="pitch-pane" style="background:#ECFDF5;border:1px solid #A7F3D0;border-left:4px solid #059669;border-radius:10px;padding:0.95rem 1.1rem;">
+    <strong>Synchronisation Temps Réel :</strong> Depuis la <a href="{% url 'finance:data_entry' %}" style="font-weight:700;color:#065F46;">Zone d'Ajout Écritures</a>, toute nouvelle facture ou nouveau client actualise immédiatement le <a href="{% url 'finance:cockpit' %}" style="font-weight:700;color:#065F46;">Cockpit BI</a>, le <a href="{% url 'finance:ml_bi' %}" style="font-weight:700;color:#065F46;">Cockpit CFO &amp; Prévisions</a> et le <a href="{% url 'finance:failure_report' %}" style="font-weight:700;color:#065F46;">Rapport Financier</a>.
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card-panel">
+    <h2>1. Problèmes résolus lors de l'audit initial</h2>
+    <ul style="font-size:0.88rem;color:#334155;line-height:1.7;">
+      <li><strong>Tables de faits vides (0 ligne)</strong> et pipeline SSIS cassé (tâches parallèles non séquencées, absence de <code>TRUNCATE</code>, flux désactivés).</li>
+      <li><strong>Duplication massive des dimensions</strong> : <code>Dim_Client</code> dupliquée <strong>48×</strong>, <code>Dim_TypeDocument</code> <strong>3×</strong>, <code>Dim_ModePaiement</code> <strong>12×</strong>.</li>
+      <li><strong>Double comptage du Chiffre d'Affaires (+35 %)</strong> évité en identifiant <strong>861 Bons de Livraison (378 525,40 TTC)</strong> déjà consolidés en factures + exclusion de <strong>1 038 lignes HTML non-produits</strong>.</li>
+      <li><strong>Double comptage de la Trésorerie évité</strong> : 100 % des <code>9 707</code> opérations de caisse correspondent déjà aux <code>10 280</code> mouvements de trésorerie.</li>
+    </ul>
+  </div>
+
+  <div class="card-panel">
+    <h2>2. Choix Méthodologiques &amp; Garanties d'Intégrité</h2>
+    <ul style="font-size:0.88rem;color:#334155;line-height:1.7;">
+      <li><strong>Pourquoi préserver l’historique réel des coûts ?</strong> Estimer un coût manquant fausserait artificiellement les marges ; seuls <code>83,8 %</code> du CA HT sont mesurés avec certitude.</li>
+      <li><strong>Pourquoi distinguer chiffre d’affaires, marge et trésorerie ?</strong> Un mois à fort CA facturé (comme avril 2025) peut néanmoins présenter une trésorerie nette tendue si les encaissements arrivent avec retard ou si les décaissements fournisseurs se concentrent sur la période.</li>
+      <li><strong>Sécurité d'accès :</strong> Séparation stricte par rôle (<code>CLIENT</code> bloqué en <code>HTTP 403</code> sur toute la finance ; accès réservé à <code>MANAGER</code> / <code>ADMIN</code>).</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card-panel">
+  <h2>3. Indicateurs Clés &amp; Rigueur Analytique</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Indicateur</th><th>Valeur Vérifiée</th><th>Interprétation &amp; Limite Assumée</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Chiffre d'Affaires Net (TTC / HT)</strong></td><td><strong>1 054 264,94 TTC</strong> (892 657,42 HT)</td><td>Période 30/09/2024 – 30/04/2025, hors devis, achats et 861 BL déjà facturés.</td></tr>
+        <tr><td><strong>Encaissements Clients &amp; Recouvrement</strong></td><td><strong>941 536,58</strong> (<strong>89,3 %</strong>)</td><td>Inclut les 719 paiements antérieurs au démarrage caisse du 12/10/2024.</td></tr>
+        <tr><td><strong>Flux de Trésorerie Actifs</strong></td><td>Entrées <strong>+886 651,98</strong> / Sorties <strong>-659 450,35</strong></td><td>Flux net actif = <strong>+227 201,63</strong> (hors 115/116 écritures annulées).</td></tr>
+        <tr><td><strong>Marge Brute Catalogue</strong></td><td><strong>42 721,25</strong> (<strong>5,7 %</strong>)</td><td>Calculée sur <strong>83,8 % du CA HT</strong> couvert par un coût d'achat ; aucun coût inventé sur le hors-catalogue (14,5 % des lignes).</td></tr>
+        <tr><td><strong>Règles d'Audit Trésorerie</strong></td><td><strong>178 anomalies signalées</strong></td><td>116 annulés/supprimés, 25 montants ≥ 5 000, 37 micro-mouvements &lt; 1 (revue de gestion).</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card-panel">
+  <h2>4. Volet Prédictif &amp; Décisions Financières pour l’Administrateur</h2>
+  <p style="font-size:0.86rem;color:#475569;margin-bottom:0.9rem;">
+    Synthèse opérationnelle destinée au pilotage commercial et financier de Paravita : prévision des ventes, segmentation du catalogue et maîtrise du risque client.
+  </p>
+  <div class="grid-2">
+    <div style="background:#F8FAFC;padding:0.9rem;border-radius:10px;border:1px solid #E2E8F0;">
+      <h3 style="margin:0 0 0.5rem;font-size:0.95rem;">Segmentation Commerciale &amp; Comportement Client</h3>
+      <ul style="font-size:0.84rem;color:#334155;line-height:1.65;margin:0;padding-left:1.1rem;">
+        <li><strong>Produits à forte performance (846 art.) :</strong> génèrent <strong>64,8 %</strong> du CA total → priorité zéro rupture de stock.</li>
+        <li><strong>Produits à fort potentiel (1 165 art.) :</strong> prix moyen élevé et marge moyenne <strong>25,7 %</strong> → valorisation vitrine &amp; conseil.</li>
+        <li><strong>Produits à faible rotation (964 art.) :</strong> seulement <strong>4,6 %</strong> du CA → déstockage ciblé et réduction du surstock.</li>
+        <li><strong>Clients &amp; Fidélisation :</strong> forte proportion d’achats comptoir anonymes → mise en place d’une carte de fidélité en caisse.</li>
+      </ul>
+    </div>
+    <div style="background:#F8FAFC;padding:0.9rem;border-radius:10px;border:1px solid #E2E8F0;">
+      <h3 style="margin:0 0 0.5rem;font-size:0.95rem;">Prévisions Financières &amp; Recommandations CFO</h3>
+      <ul style="font-size:0.84rem;color:#334155;line-height:1.65;margin:0;padding-left:1.1rem;">
+        <li><strong>Trajectoire CA (3 prochains mois) :</strong> prévision de <strong>499,2k TTC</strong> (tendance haussière de <strong>+11,2 %</strong>).</li>
+        <li><strong>Famille motrice :</strong> <code>TOILETTE</code> contribue fortement aux revenus et porte l'activité commerciale.</li>
+        <li><strong>Protection des marges :</strong> plafonner les remises commerciales sous <strong>-20 %</strong> (bascule déficitaire globale dès <strong>-25 %</strong>).</li>
+        <li><strong>Recouvrement :</strong> relancer en priorité les créances clients ouvertes avant l'augmentation prévue des ventes.</li>
+      </ul>
+    </div>
+  </div>
+  <div style="display:flex;gap:0.65rem;flex-wrap:wrap;margin-top:0.9rem;">
+    <a href="{% url 'finance:ml_bi' %}" class="btn btn-primary btn-sm">Ouvrir Cockpit CFO &amp; Prévisions →</a>
+    <a href="{% url 'finance:risk_ai' %}" class="btn btn-outline btn-sm">Ouvrir Contrôle Risque Trésorerie →</a>
+    <a href="{% url 'finance:failure_report' %}" class="btn btn-secondary btn-sm">Ouvrir Rapport Financier &amp; Factures →</a>
+    <a href="{% url 'finance:data_entry' %}" class="btn btn-outline btn-sm">+ Ajouter Écritures →</a>
+  </div>
+</div>
+
+<!-- 5. Présentation Structurée Data Warehouse & BI — Paravita DW (8 Diapositives) -->
+<div class="card-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+    <h2 style="margin:0;">5. Support de Présentation — Data Warehouse &amp; Business Intelligence (Paravita DW · 8 Diapositives)</h2>
+    <span class="tag tag-blue">Base Paravita DW · SQL Server · SSIS · Power BI</span>
+  </div>
+  <div class="pitch-tabs" id="dwSlideTabs">
+    <button type="button" class="pitch-tab-btn active" onclick="showDwSlide(0, this)">Diapo 1 · Intro</button>
+    <button type="button" class="pitch-tab-btn" onclick="showDwSlide(1, this)">Diapo 2 · DW &amp; SSIS</button>
+    <button type="button" class="pitch-tab-btn" onclick="showDwSlide(2, this)">Diapo 3 · Objectifs</button>
+    <button type="button" class="pitch-tab-btn" onclick="showDwSlide(3, this)">Diapo 4 · Modèle Étoile</button>
+    <button type="button" class="pitch-tab-btn" onclick="showDwSlide(4, this)">Diapo 5 · Axes BI</button>
+    <button type="button" class="pitch-tab-btn" onclick="showDwSlide(5, this)">Diapo 6 · KPIs Vérifiés</button>
+    <button type="button" class="pitch-tab-btn" onclick="showDwSlide(6, this)">Diapo 7 · Dashboards</button>
+    <button type="button" class="pitch-tab-btn" onclick="showDwSlide(7, this)">Diapo 8 · Conclusion</button>
+  </div>
+
+  <div class="dw-slide-pane active" style="display:block;background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid #059669;border-radius:10px;padding:1rem;">
+    <h3 style="margin:0 0 0.4rem;">Diapositive 1 — Introduction : Conception d'un Data Warehouse &amp; BI pour Paravita</h3>
+    <p style="font-size:0.86rem;color:#334155;margin:0;">Ce projet conçoit un entrepôt décisionnel complet à partir de la base opérationnelle de la parapharmacie <strong>Paravita</strong>. Il centralise les clients, produits, documents commerciaux, transactions et encaissements afin de transformer les flux bruts en pilotage stratégique fiable.</p>
+  </div>
+  <div class="dw-slide-pane" style="display:none;background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid #2563EB;border-radius:10px;padding:1rem;">
+    <h3 style="margin:0 0 0.4rem;">Diapositive 2 — Architecture du Data Warehouse &amp; Étapes ETL</h3>
+    <ol style="font-size:0.86rem;color:#334155;margin:0;padding-left:1.2rem;">
+      <li>Extraction des 14 sources opérationnelles SQL Server / ERP (<code>UTF-16 LE</code>).</li>
+      <li>Transformation, déduplication et nettoyage sous <strong>SSIS</strong> (`Pharmacy_DW_ETL.sln`, 0 NaN).</li>
+      <li>Chargement en schéma en étoile dans <strong>Paravita DW</strong> (dimensions sans doublons, tables de faits validées).</li>
+      <li>Restitution analytique sous <strong>Power BI Desktop</strong> et modèles prédictifs <strong>Python ML</strong>.</li>
+    </ol>
+  </div>
+  <div class="dw-slide-pane" style="display:none;background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid #D97706;border-radius:10px;padding:1rem;">
+    <h3 style="margin:0 0 0.4rem;">Diapositive 3 — Objectifs &amp; Problématique</h3>
+    <p style="font-size:0.86rem;color:#334155;margin:0 0 0.4rem;"><strong>Problématique :</strong> Comment exploiter les données de <strong>Paravita</strong> pour fiabiliser le suivi des ventes, des clients, des marges et de la trésorerie sans double comptage ?</p>
+    <p style="font-size:0.84rem;color:#475569;margin:0;">Centraliser les flux commerciaux et financiers, suivre le CA mensuel, repérer les meilleurs produits/clients, contrôler les encaissements et anticiper les anomalies.</p>
+  </div>
+  <div class="dw-slide-pane" style="display:none;background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid #7C3AED;border-radius:10px;padding:1rem;">
+    <h3 style="margin:0 0 0.4rem;">Diapositive 4 — Modélisation Dimensionnelle en Étoile</h3>
+    <p style="font-size:0.85rem;color:#334155;margin:0 0 0.4rem;"><strong>Faits principaux :</strong> <code>Fact_Ventes</code> (grain ligne article : Quantité, Prix HT, TVA, Montant TTC), <code>Fact_Paiements</code>, <code>Fact_Caisse</code> et <code>Fact_Trésorerie</code>. Les tables d'association (<code>transaction_payments</code>, <code>item_taxes</code>) restent des ponts sans créer de faits redondants.</p>
+    <p style="font-size:0.84rem;color:#475569;margin:0;"><strong>Dimensions :</strong> <code>Dim_Client</code>, <code>Dim_Produit</code>, <code>Dim_Marque</code>, <code>Dim_TypeDocument</code>, <code>Dim_ModePaiement</code>, <code>Dim_Caisse</code>, <code>Dim_Date</code>, <code>Dim_Region</code>.</p>
+  </div>
+  <div class="dw-slide-pane" style="display:none;background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid #0891B2;border-radius:10px;padding:1rem;">
+    <h3 style="margin:0 0 0.4rem;">Diapositive 5 — Les 4 Axes d'Analyse BI</h3>
+    <ul style="font-size:0.85rem;color:#334155;margin:0;padding-left:1.2rem;">
+      <li><strong>Ventes :</strong> CA mensuel HT/TTC, quantités vendues, saisonnalité.</li>
+      <li><strong>Clients :</strong> top clients, couverture France, concentration Pareto &amp; part Comptoir.</li>
+      <li><strong>Produits :</strong> best-sellers, marges brutes réelles, familles et marques phares.</li>
+      <li><strong>Finance :</strong> taux de recouvrement, flux nets de trésorerie, audit par caisse &amp; mode de règlement.</li>
+    </ul>
+  </div>
+  <div class="dw-slide-pane" style="display:none;background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid #059669;border-radius:10px;padding:1rem;">
+    <h3 style="margin:0 0 0.4rem;">Diapositive 6 — Indicateurs KPI Vérifiés sur Paravita DW</h3>
+    <ul style="font-size:0.85rem;color:#334155;margin:0;padding-left:1.2rem;">
+      <li><strong>Chiffre d'Affaires TTC :</strong> <code>1 054 264,94</code> (<code>892 657,42 HT</code>)</li>
+      <li><strong>Encaissements &amp; Taux de recouvrement :</strong> <code>941 536,58</code> (<code>89,3 %</code>)</li>
+      <li><strong>Flux Net de Trésorerie actif :</strong> <code>+227 201,63</code> (<code>+886 651,98</code> entrées / <code>-659 450,35</code> sorties)</li>
+      <li><strong>Marge Brute Catalogue :</strong> <code>5,7 %</code> sur les <code>83,8 %</code> du CA HT disposant d'un coût d'achat mesuré.</li>
+    </ul>
+  </div>
+  <div class="dw-slide-pane" style="display:none;background:#F8FAFC;border:1px solid #E2E8F0;border-left:4px solid #2563EB;border-radius:10px;padding:1rem;">
+    <h3 style="margin:0 0 0.4rem;">Diapositive 7 — Tableaux de Bord Power BI &amp; Visuels Python</h3>
+    <p style="font-size:0.85rem;color:#334155;margin:0;">3 tableaux complémentaires sous <strong>Power BI Desktop</strong> : <strong>Ventes &amp; Produits</strong> (Pareto, Top SKUs, familles), <strong>Clients &amp; Géographie</strong> (carte France, segments), et <strong>Finance &amp; ML</strong> (Waterfall trésorerie, Audit, Régression $R^2$/WAPE &amp; Classification impayés/produits en Matplotlib).</p>
+  </div>
+  <div class="dw-slide-pane" style="display:none;background:#ECFDF5;border:1px solid #A7F3D0;border-left:4px solid #059669;border-radius:10px;padding:1rem;">
+    <h3 style="margin:0 0 0.4rem;color:#065F46;">Diapositive 8 — Conclusion Décisionnelle</h3>
+    <p style="font-size:0.85rem;color:#065F46;margin:0;">L'architecture complète <strong>SQL Server → SSIS → Power BI → Python ML → Django</strong> transforme les données opérationnelles de <strong>Paravita</strong> en un cockpit exécutif fiable : zéro double comptage comptable, visibilité directe sur la trésorerie et prédiction proactive des produits rentables et des risques d'impayés.</p>
+  </div>
+</div>
+
+<script>
+function showPitch(idx, btn) {
+  if (btn && btn.parentElement) btn.parentElement.querySelectorAll('.pitch-tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.pitch-pane').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+function showDwSlide(idx, btn) {
+  const wrap = document.getElementById('dwSlideTabs');
+  if (wrap) wrap.querySelectorAll('.pitch-tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.dw-slide-pane').forEach((p, i) => p.style.display = (i === idx ? 'block' : 'none'));
+}
+</script>
+{% endblock %}

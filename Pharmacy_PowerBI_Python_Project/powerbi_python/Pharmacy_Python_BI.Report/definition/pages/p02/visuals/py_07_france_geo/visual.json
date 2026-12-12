@@ -1,0 +1,168 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "py_07_france_geo",
+  "position": {
+    "x": 212,
+    "y": 488,
+    "z": 102,
+    "height": 394,
+    "width": 1372,
+    "tabOrder": 102
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Geography"
+                    }
+                  },
+                  "Property": "ville"
+                }
+              },
+              "queryRef": "BI_Geography.ville",
+              "nativeQueryRef": "ville"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Geography"
+                    }
+                  },
+                  "Property": "lon"
+                }
+              },
+              "queryRef": "BI_Geography.lon",
+              "nativeQueryRef": "lon"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Geography"
+                    }
+                  },
+                  "Property": "lat"
+                }
+              },
+              "queryRef": "BI_Geography.lat",
+              "nativeQueryRef": "lat"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Geography"
+                    }
+                  },
+                  "Property": "rev_ttc"
+                }
+              },
+              "queryRef": "BI_Geography.rev_ttc",
+              "nativeQueryRef": "rev_ttc"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BI_Geography"
+                    }
+                  },
+                  "Property": "clients"
+                }
+              },
+              "queryRef": "BI_Geography.clients",
+              "nativeQueryRef": "clients"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'import matplotlib.pyplot as plt\n\ng = dataset.copy()\nfig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 3.8), dpi=130)\nsizes = 80 + 700 * (g[''rev_ttc''] / max(g[''rev_ttc''].max(), 1))\nax1.scatter(g[''lon''], g[''lat''], s=sizes, c=''#059669'', alpha=0.55, edgecolors=''#064E3B'', linewidths=1.5)\nfor _, r in g.head(8).iterrows():\n    ax1.annotate(r[''ville''], (r[''lon''], r[''lat'']), textcoords=''offset points'', xytext=(0, 7), ha=''center'', fontsize=8.5, fontweight=''bold'')\nax1.set_title(\"Carte France Clients GPS (Python Scatter)\", fontsize=11, fontweight=''bold'')\nax1.set_xlabel(\"Longitude\"); ax1.set_ylabel(\"Latitude\")\nax1.grid(linestyle='':'', alpha=0.4)\ntop_v = g.sort_values(''rev_ttc'', ascending=False).head(8).iloc[::-1]\nax2.barh(top_v[''ville''], top_v[''rev_ttc''] / 1000, color=''#0891B2'', height=0.6)\nax2.set_title(\"CA TTC par Métropole Française (K)\", fontsize=11, fontweight=''bold'')\nplt.tight_layout()\nplt.show()'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Carte Dispersion Clients France (Lat/Lon)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

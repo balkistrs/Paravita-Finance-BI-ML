@@ -1,0 +1,661 @@
+table _Measures
+	lineageTag: 07bb7012-c295-558e-97e7-d0dd7e437e92
+
+	measure 'Total Revenue HT' = CALCULATE(SUM(Fact_Ventes_Details[MontantNetHT]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE())
+		formatString: #,##0.00
+		displayFolder: 01. Revenue & Sales
+		lineageTag: 42846b50-45a9-5c47-a68d-ce5c6fbe200c
+
+	measure 'Total Revenue' = CALCULATE(SUM(Fact_Ventes_Details[MontantTTC]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE())
+		formatString: #,##0.00
+		displayFolder: 01. Revenue & Sales
+		lineageTag: 9a21e795-e124-5942-aa69-d7f1072bf953
+
+	measure 'Total Gross Sales HT' = CALCULATE(SUM(Fact_Ventes_Details[MontantBrutHT]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE())
+		formatString: #,##0.00
+		displayFolder: 01. Revenue & Sales
+		lineageTag: 821ecede-ebff-5769-870d-f704689b51f1
+
+	measure 'Total Discounts HT' = CALCULATE(SUM(Fact_Ventes_Details[MontantRemise]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE())
+		formatString: #,##0.00
+		displayFolder: 01. Revenue & Sales
+		lineageTag: a8ae8841-428b-5bb6-ac7c-91fb76096b97
+
+	measure 'Total VAT' = CALCULATE(SUM(Fact_Ventes_Details[MontantTVA]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE())
+		formatString: #,##0.00
+		displayFolder: 01. Revenue & Sales
+		lineageTag: 9a71750f-8a54-5126-8a1a-7de85a4dbcb2
+
+	measure 'Total Quantity Sold' = CALCULATE(SUM(Fact_Ventes_Details[Quantite]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE())
+		formatString: #,##0
+		displayFolder: 01. Revenue & Sales
+		lineageTag: b7cb3c2a-6fc7-5708-b829-af65a6ad399e
+
+	measure 'Total Sales' = CALCULATE(DISTINCTCOUNT(Fact_Ventes_Details[DocumentId]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE())
+		formatString: #,##0
+		displayFolder: 01. Revenue & Sales
+		lineageTag: a6d6d5fd-ba46-549b-9e09-23dadbb34256
+
+	measure 'Total Transactions' = CALCULATE(DISTINCTCOUNT(Fact_Ventes_Details[TransactionId]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE(), NOT ISBLANK(Fact_Ventes_Details[TransactionId]))
+		formatString: #,##0
+		displayFolder: 01. Revenue & Sales
+		lineageTag: bda3e4e3-355b-5968-902b-78dd415c7c55
+
+	measure 'Average Transaction Value' = DIVIDE([Total Revenue], [Total Sales])
+		formatString: #,##0.00
+		displayFolder: 01. Revenue & Sales
+		lineageTag: 8eb329e5-8cfd-5a25-8d16-c0901f913eec
+
+	measure 'Unbilled Deliveries TTC' = CALCULATE(SUM(Fact_Ventes_Details[MontantTTC]), Dim_TypeDocument[TypeDocId] = 5, Fact_Ventes_Details[EstBLDejaFacture] = FALSE())
+		formatString: #,##0.00
+		displayFolder: 01. Revenue & Sales
+		lineageTag: 5757d477-7b7f-5e08-bf51-b6e4be6f3b3d
+
+	measure 'Credit Notes TTC' = CALCULATE(ABS(SUM(Fact_Ventes_Details[MontantTTC])), Dim_TypeDocument[EstRemboursement] = TRUE())
+		formatString: #,##0.00
+		displayFolder: 01. Revenue & Sales
+		lineageTag: 6f690cfd-b763-5cf6-aeb4-a2688d51c42f
+
+	measure 'Top 10 Document Revenue' =
+			VAR AllDocs =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(
+			            SUMMARIZE(Fact_Ventes_Details, Fact_Ventes_Details[DocumentNumber]),
+			            "@DocRev", CALCULATE(SUM(Fact_Ventes_Details[MontantTTC]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE())
+			        ),
+			        ALLSELECTED()
+			    )
+			VAR TopDocs = SELECTCOLUMNS(TOPN(10, AllDocs, [@DocRev], DESC), "DocumentNumber", Fact_Ventes_Details[DocumentNumber])
+			RETURN
+			IF(
+			    ISINSCOPE(Fact_Ventes_Details[DocumentNumber]),
+			    CALCULATE([Total Revenue], KEEPFILTERS(TopDocs))
+			)
+		formatString: #,##0.00
+		displayFolder: 01. Revenue & Sales
+		lineageTag: b8d8228e-e479-5ec7-81bc-8fdcc0e591b7
+
+	measure 'Bottom 10 Document Revenue' =
+			VAR AllDocs =
+			    FILTER(
+			        CALCULATETABLE(
+			            ADDCOLUMNS(
+			                SUMMARIZE(Fact_Ventes_Details, Fact_Ventes_Details[DocumentNumber]),
+			                "@DocRev", CALCULATE(SUM(Fact_Ventes_Details[MontantTTC]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE())
+			            ),
+			            ALLSELECTED()
+			        ),
+			        [@DocRev] > 0
+			    )
+			VAR BotDocs = SELECTCOLUMNS(TOPN(10, AllDocs, [@DocRev], ASC), "DocumentNumber", Fact_Ventes_Details[DocumentNumber])
+			RETURN
+			IF(
+			    ISINSCOPE(Fact_Ventes_Details[DocumentNumber]),
+			    CALCULATE([Total Revenue], KEEPFILTERS(BotDocs))
+			)
+		formatString: #,##0.00
+		displayFolder: 01. Revenue & Sales
+		lineageTag: 1355cf05-6f72-53f3-852a-21fbc0ccacce
+
+	measure 'Gross Margin (Cost-Covered)' = CALCULATE(SUM(Fact_Ventes_Details[MargeBrute]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE(), NOT ISBLANK(Fact_Ventes_Details[MargeBrute]))
+		formatString: #,##0.00
+		displayFolder: 02. Margin & Cost Coverage
+		lineageTag: 7025322d-7805-58ee-b491-b28dcc924c47
+
+	measure 'Revenue HT (Cost-Covered)' = CALCULATE(SUM(Fact_Ventes_Details[MontantNetHT]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE(), NOT ISBLANK(Fact_Ventes_Details[MargeBrute]))
+		formatString: #,##0.00
+		displayFolder: 02. Margin & Cost Coverage
+		lineageTag: 19c21a73-2034-56c4-88e7-f41b4e87a823
+
+	measure 'Gross Margin %' = DIVIDE([Gross Margin (Cost-Covered)], [Revenue HT (Cost-Covered)])
+		formatString: 0.0%
+		displayFolder: 02. Margin & Cost Coverage
+		lineageTag: bb7fdc18-b16f-5613-b920-b343981a42fb
+
+	measure 'Cost Coverage %' = DIVIDE([Revenue HT (Cost-Covered)], [Total Revenue HT])
+		formatString: 0.0%
+		displayFolder: 02. Margin & Cost Coverage
+		lineageTag: 13949b63-f639-52b8-8ca2-b4c6a86cc0b6
+
+	measure 'Below-Cost Lines' = CALCULATE(COUNTROWS(Fact_Ventes_Details), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE(), Fact_Ventes_Details[MargeBrute] < 0)
+		formatString: #,##0
+		displayFolder: 02. Margin & Cost Coverage
+		lineageTag: 8945091d-3348-5bcf-844a-1d6c77efec83
+
+	measure 'Previous Month Revenue' = CALCULATE([Total Revenue], DATEADD(Dim_Date[FullDate], -1, MONTH))
+		formatString: #,##0.00
+		displayFolder: 03. Time Intelligence
+		lineageTag: c0b7163f-fdd7-564f-8d54-89224f010479
+
+	measure 'Previous Year Revenue' = CALCULATE([Total Revenue], SAMEPERIODLASTYEAR(Dim_Date[FullDate]))
+		formatString: #,##0.00
+		displayFolder: 03. Time Intelligence
+		lineageTag: a1352288-123b-5599-9229-9f3b1b1b5d7d
+
+	measure 'Month-over-Month Growth' = DIVIDE([Total Revenue] - [Previous Month Revenue], [Previous Month Revenue])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03. Time Intelligence
+		lineageTag: b7050210-130a-525e-bfd5-98553b769f5d
+
+	measure 'Year-over-Year Growth' = DIVIDE([Total Revenue] - [Previous Year Revenue], [Previous Year Revenue])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03. Time Intelligence
+		lineageTag: e6ad137a-316d-5a9f-98b2-722ffc40363c
+
+	measure 'Revenue Growth %' = [Month-over-Month Growth]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 03. Time Intelligence
+		lineageTag: 172e2de4-3769-5d7a-aeb7-3777b173ac20
+
+	measure 'Running Total' = CALCULATE([Total Revenue], FILTER(ALLSELECTED(Dim_Date), Dim_Date[FullDate] <= MAX(Dim_Date[FullDate])))
+		formatString: #,##0.00
+		displayFolder: 03. Time Intelligence
+		lineageTag: dc1aef97-5f50-540e-b91c-75e78e4fc688
+
+	measure 'YTD Revenue' = CALCULATE([Total Revenue], DATESYTD(Dim_Date[FullDate]))
+		formatString: #,##0.00
+		displayFolder: 03. Time Intelligence
+		lineageTag: bc81a505-5529-584b-abcb-f6d5a57dcf1b
+
+	measure 'Total Payments' = CALCULATE(SUM(Fact_Paiements[Montant]), Fact_Paiements[EstAchat] = FALSE(), Fact_Paiements[EstSupprime] = FALSE())
+		formatString: #,##0.00
+		displayFolder: 04. Collections & Payments
+		lineageTag: e2c8634f-0237-50b0-af1f-4cc3c78df6a9
+
+	measure 'Total Supplier Payments' = CALCULATE(SUM(Fact_Paiements[Montant]), Fact_Paiements[EstAchat] = TRUE(), Fact_Paiements[EstSupprime] = FALSE())
+		formatString: #,##0.00
+		displayFolder: 04. Collections & Payments
+		lineageTag: 15ef1582-8da3-52e5-9829-888aba53a6ff
+
+	measure 'Financial Variance' = [Total Payments] - [Total Revenue]
+		formatString: +#,##0.00;-#,##0.00;0.00
+		displayFolder: 04. Collections & Payments
+		lineageTag: cb8714c9-08be-5d48-8a56-9e74b63825cf
+
+	measure 'Collection Rate %' = DIVIDE([Total Payments], [Total Revenue])
+		formatString: 0.0%
+		displayFolder: 04. Collections & Payments
+		lineageTag: 8e4204ac-bacb-503c-9a78-3e2a8a1a2a02
+
+	measure 'Cash Inflows' = CALCULATE(SUM(Fact_Reglements_Tresorerie[Montant]), Fact_Reglements_Tresorerie[EstAchat] = FALSE(), Fact_Reglements_Tresorerie[EstSupprime] = FALSE(), Fact_Reglements_Tresorerie[Montant] > 0)
+		formatString: #,##0.00
+		displayFolder: 05. Treasury & Cash Flow
+		lineageTag: 32c8e28f-2810-5e99-a055-bf3fc8d26458
+
+	measure 'Cash Outflows' = CALCULATE(ABS(SUM(Fact_Reglements_Tresorerie[Montant])), Fact_Reglements_Tresorerie[EstAchat] = TRUE(), Fact_Reglements_Tresorerie[EstSupprime] = FALSE())
+		formatString: #,##0.00
+		displayFolder: 05. Treasury & Cash Flow
+		lineageTag: 588605d4-bbf1-55db-8811-30825dcefff3
+
+	measure 'Cash Outflows Signed' = CALCULATE(SUM(Fact_Reglements_Tresorerie[Montant]), Fact_Reglements_Tresorerie[EstAchat] = TRUE(), Fact_Reglements_Tresorerie[EstSupprime] = FALSE())
+		formatString: +#,##0.00;-#,##0.00;0.00
+		displayFolder: 05. Treasury & Cash Flow
+		lineageTag: f3e01013-c98a-5e3b-9fa4-064522eb3b6e
+
+	measure 'Net Cash Flow' = [Cash Inflows] - [Cash Outflows]
+		formatString: +#,##0.00;-#,##0.00;0.00
+		displayFolder: 05. Treasury & Cash Flow
+		lineageTag: 530b3b2b-4c1c-507f-9da7-c7017e90fff4
+
+	measure 'Cumulative Net Cash Position' = CALCULATE([Net Cash Flow], FILTER(ALLSELECTED(Dim_Date), Dim_Date[FullDate] <= MAX(Dim_Date[FullDate])))
+		formatString: +#,##0.00;-#,##0.00;0.00
+		displayFolder: 05. Treasury & Cash Flow
+		lineageTag: 2db52fde-f0b5-5b11-95e7-6b146061154b
+
+	measure 'Total Treasury Transactions' = CALCULATE(COUNTROWS(Fact_Reglements_Tresorerie), Fact_Reglements_Tresorerie[EstSupprime] = FALSE())
+		formatString: #,##0
+		displayFolder: 05. Treasury & Cash Flow
+		lineageTag: 89542fde-4bfc-5e6d-a5f8-c57ff7278191
+
+	measure 'All Treasury Records Count' = COUNTROWS(Fact_Reglements_Tresorerie)
+		formatString: #,##0
+		displayFolder: 05. Treasury & Cash Flow
+		lineageTag: a11e9c92-6a35-5a3c-8c3a-4973e308518c
+
+	measure 'Cash Register Share %' = DIVIDE(CALCULATE([Total Treasury Transactions], Fact_Reglements_Tresorerie[EstOperationCaisse] = TRUE()), [Total Treasury Transactions])
+		formatString: 0.0%
+		displayFolder: 05. Treasury & Cash Flow
+		lineageTag: f6042d9a-eacc-5030-867f-2ee61759f960
+
+	measure 'Largest Inflow' = CALCULATE(MAX(Fact_Reglements_Tresorerie[Montant]), Fact_Reglements_Tresorerie[EstAchat] = FALSE(), Fact_Reglements_Tresorerie[EstSupprime] = FALSE())
+		formatString: #,##0.00
+		displayFolder: 05. Treasury & Cash Flow
+		lineageTag: 03341fe1-961e-5b64-bc9a-c4c7d42cc659
+
+	measure 'Largest Outflow' = CALCULATE(ABS(MIN(Fact_Reglements_Tresorerie[Montant])), Fact_Reglements_Tresorerie[EstAchat] = TRUE(), Fact_Reglements_Tresorerie[EstSupprime] = FALSE())
+		formatString: #,##0.00
+		displayFolder: 05. Treasury & Cash Flow
+		lineageTag: 3e524b0b-4987-50aa-953e-19b2d0abcdfa
+
+	measure 'Total Customers' = CALCULATE(DISTINCTCOUNT(Fact_Ventes_Details[ClientKey]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE(), Dim_Client[EstClientIdentifie] = TRUE())
+		formatString: #,##0
+		displayFolder: 06. Customers & Geography
+		lineageTag: 6c3b6283-87e0-518b-97db-624091e0da7b
+
+	measure 'Identified Customers' = CALCULATE(DISTINCTCOUNT(Fact_Ventes_Details[ClientKey]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE(), Dim_Client[EstClientIdentifie] = TRUE())
+		formatString: #,##0
+		displayFolder: 06. Customers & Geography
+		lineageTag: 2e1d9d16-f07a-5d88-bb4a-359f7c1c8bd3
+
+	measure 'Avg Spending per Customer' = DIVIDE([Identified Customers Revenue], [Identified Customers])
+		formatString: #,##0.00
+		displayFolder: 06. Customers & Geography
+		lineageTag: a262ff37-c005-5b34-b343-773588b14604
+
+	measure 'Customer Frequency' = DIVIDE([Total Sales], [Total Customers])
+		formatString: 0.0
+		displayFolder: 06. Customers & Geography
+		lineageTag: 0414786b-9543-5185-9416-23e08fe8b9e7
+
+	measure 'Customer Contribution %' = DIVIDE([Total Revenue], CALCULATE([Total Revenue], ALLSELECTED(Dim_Client)))
+		formatString: 0.0%
+		displayFolder: 06. Customers & Geography
+		lineageTag: 5d6d98f0-6a43-56ce-983f-f515459e28ac
+
+	measure 'Top Customers Revenue' = CALCULATE([Total Revenue], TOPN(10, ALLSELECTED(Dim_Client), [Total Revenue], DESC))
+		formatString: #,##0.00
+		displayFolder: 06. Customers & Geography
+		lineageTag: 0320b9a7-461b-5c63-8baf-01863a716bdc
+
+	measure 'Top 10 Customer Concentration %' = DIVIDE([Top Customers Revenue], CALCULATE([Total Revenue], ALLSELECTED(Dim_Client)))
+		formatString: 0.0%
+		displayFolder: 06. Customers & Geography
+		lineageTag: a527dfc4-8470-5883-ae6d-5bde1d538a26
+
+	measure 'Identified Customers Revenue' = CALCULATE([Total Revenue], Dim_Client[EstClientIdentifie] = TRUE())
+		formatString: #,##0.00
+		displayFolder: 06. Customers & Geography
+		lineageTag: 4a0d86f7-b544-5da7-99e0-a94b0843063a
+
+	measure 'Top 10 Customer Revenue' =
+			VAR TopCust = TOPN(10, ALLSELECTED(Dim_Client[NomClient]), [Total Revenue], DESC)
+			RETURN
+			IF(ISINSCOPE(Dim_Client[NomClient]), CALCULATE([Total Revenue], KEEPFILTERS(TopCust)))
+		formatString: #,##0.00
+		displayFolder: 06. Customers & Geography
+		lineageTag: 92e61473-d056-528c-9600-0693242430d3
+
+	measure 'Top 10 Customer Sales' =
+			VAR TopCust = TOPN(10, ALLSELECTED(Dim_Client[NomClient]), [Total Sales], DESC)
+			RETURN
+			IF(ISINSCOPE(Dim_Client[NomClient]), CALCULATE([Total Sales], KEEPFILTERS(TopCust)))
+		formatString: #,##0
+		displayFolder: 06. Customers & Geography
+		lineageTag: a8eecf7d-8635-5b40-b9a5-76a1809e12fd
+
+	measure 'Total Products Sold' = CALCULATE(DISTINCTCOUNT(Fact_Ventes_Details[ProduitKey]), Fact_Ventes_Details[EstChiffreAffairesValide] = TRUE())
+		formatString: #,##0
+		displayFolder: 07. Products & Pareto
+		lineageTag: ca9d3ab5-9411-5e1a-9cd0-f55e075d24ac
+
+	measure 'Product Contribution %' = DIVIDE([Total Revenue], CALCULATE([Total Revenue], ALLSELECTED(Dim_Produit)))
+		formatString: 0.0%
+		displayFolder: 07. Products & Pareto
+		lineageTag: 4a2c74da-dd59-5dcc-8499-5f92fd5eb19f
+
+	measure 'Top Products Revenue' = CALCULATE([Total Revenue], TOPN(10, ALLSELECTED(Dim_Produit), [Total Revenue], DESC))
+		formatString: #,##0.00
+		displayFolder: 07. Products & Pareto
+		lineageTag: 03b26c8a-e3e4-5249-9b2a-5e28aed018db
+
+	measure 'Bottom Products Revenue' = CALCULATE([Total Revenue], TOPN(10, FILTER(ALLSELECTED(Dim_Produit), [Total Revenue] > 0), [Total Revenue], ASC))
+		formatString: #,##0.00
+		displayFolder: 07. Products & Pareto
+		lineageTag: 42fdf8af-45bd-5f36-b2ec-45dfd993d1b2
+
+	measure 'Top 8 Product Revenue' =
+			VAR TopProds = TOPN(8, ALLSELECTED(Dim_Produit[Designation]), [Total Revenue], DESC)
+			RETURN
+			IF(ISINSCOPE(Dim_Produit[Designation]), CALCULATE([Total Revenue], KEEPFILTERS(TopProds)))
+		formatString: #,##0.00
+		displayFolder: 07. Products & Pareto
+		lineageTag: 8cad2615-ae1c-5bcc-a6ee-260c4c93b72a
+
+	measure 'Top 10 Product Revenue' =
+			VAR TopProds = TOPN(10, ALLSELECTED(Dim_Produit[Designation]), [Total Revenue], DESC)
+			RETURN
+			IF(ISINSCOPE(Dim_Produit[Designation]), CALCULATE([Total Revenue], KEEPFILTERS(TopProds)))
+		formatString: #,##0.00
+		displayFolder: 07. Products & Pareto
+		lineageTag: 958253fa-2811-53c3-ae0c-4c2d0e7ecd86
+
+	measure 'Top 10 Product Qty' =
+			VAR TopProds = TOPN(10, ALLSELECTED(Dim_Produit[Designation]), [Total Quantity Sold], DESC)
+			RETURN
+			IF(ISINSCOPE(Dim_Produit[Designation]), CALCULATE([Total Quantity Sold], KEEPFILTERS(TopProds)))
+		formatString: #,##0
+		displayFolder: 07. Products & Pareto
+		lineageTag: 443cee5a-0630-5d7e-aa2b-836c9982800b
+
+	measure 'Bottom 10 Product Revenue' =
+			VAR PosProds = FILTER(ALLSELECTED(Dim_Produit[Designation]), [Total Revenue] > 0)
+			VAR BotProds = TOPN(10, PosProds, [Total Revenue], ASC)
+			RETURN
+			IF(ISINSCOPE(Dim_Produit[Designation]), CALCULATE([Total Revenue], KEEPFILTERS(BotProds)))
+		formatString: #,##0.00
+		displayFolder: 07. Products & Pareto
+		lineageTag: ffb6af30-8e00-5116-bca1-01ea661ff31e
+
+	measure 'Active Family Revenue' = IF([Total Revenue] > 0, [Total Revenue])
+		formatString: #,##0.00
+		displayFolder: 07. Products & Pareto
+		lineageTag: b7560c33-d74c-540b-985f-9225ce580b30
+
+	measure 'Product Rank' = IF(NOT ISINSCOPE(Dim_Produit[Designation]), BLANK(), RANKX(ALLSELECTED(Dim_Produit[Designation]), [Total Revenue], , DESC, Dense))
+		formatString: #,##0
+		displayFolder: 07. Products & Pareto
+		lineageTag: 3892a690-55ef-5b9f-86dd-b28acfbac77f
+
+	measure 'Cumulative Family Revenue %' =
+			VAR CurrRev = [Total Revenue]
+			VAR TotalRev = CALCULATE([Total Revenue], ALLSELECTED(Dim_Produit[Famille]))
+			VAR CumRev = SUMX(FILTER(ALLSELECTED(Dim_Produit[Famille]), [Total Revenue] >= CurrRev), [Total Revenue])
+			RETURN IF(ISBLANK(CurrRev), BLANK(), DIVIDE(CumRev, TotalRev))
+		formatString: 0.0%
+		displayFolder: 07. Products & Pareto
+		lineageTag: 2b8bbefb-4ce6-58ca-8c09-eb11cb4ee563
+
+	measure 'Cumulative Product Revenue %' =
+			VAR CurrRev = [Total Revenue]
+			VAR TotalRev = CALCULATE([Total Revenue], ALLSELECTED(Dim_Produit))
+			VAR CumRev = SUMX(FILTER(ALLSELECTED(Dim_Produit[Designation]), [Total Revenue] >= CurrRev), [Total Revenue])
+			RETURN IF(ISBLANK(CurrRev), BLANK(), DIVIDE(CumRev, TotalRev))
+		formatString: 0.0%
+		displayFolder: 07. Products & Pareto
+		lineageTag: da117254-9915-5b7d-957b-3004f4f1d503
+
+	measure 'Flagged / Removed Treasury Count' = CALCULATE(COUNTROWS(Fact_Reglements_Tresorerie), Fact_Reglements_Tresorerie[EstSupprime] = TRUE())
+		formatString: #,##0
+		displayFolder: 08. Anomaly & Audit Rules
+		lineageTag: 8726dca2-ec3e-5268-a9ce-6c6ae1a71e60
+
+	measure 'High-Value Movements (>=5K)' = CALCULATE(COUNTROWS(Fact_Reglements_Tresorerie), Fact_Reglements_Tresorerie[EstSupprime] = FALSE(), ABS(Fact_Reglements_Tresorerie[Montant]) >= 5000)
+		formatString: #,##0
+		displayFolder: 08. Anomaly & Audit Rules
+		lineageTag: ae85deeb-c65d-5633-a513-9e8991a9296c
+
+	measure 'Treasury Audit Flag' = SELECTEDVALUE(Fact_Reglements_Tresorerie[TreasuryAuditFlag], "Multi-Statut")
+		displayFolder: 08. Anomaly & Audit Rules
+		lineageTag: e9b660cb-6a5a-56df-8ea7-536609d3aadf
+
+	measure 'Treasury Flag Color' =
+			VAR Flg = [Treasury Audit Flag]
+			RETURN SWITCH(Flg, "Annulé / Supprimé", "#F43F5E", "Montant Élevé (>= 5 000)", "#F59E0B", "Micro-mouvement (< 1)", "#38BDF8", "#10B981")
+		displayFolder: 08. Anomaly & Audit Rules
+		lineageTag: 852e3fae-3187-5c14-9eae-c21ebe066542
+
+	measure 'Title Executive Overview' = "EXECUTIVE OVERVIEW  |  " & IF(ISFILTERED(Dim_Date[AnneeMois]), SELECTEDVALUE(Dim_Date[AnneeMois], "Multi-Period"), "Sep 2024 – Apr 2025")
+		displayFolder: 09. Dynamic Titles & Insights
+		lineageTag: f9a70a65-c7c4-5058-87b0-361b5fb1743e
+
+	measure 'Title Product Analytics' = "PRODUCT & COMMERCIAL ANALYTICS  |  " & FORMAT([Total Products Sold], "#,##0") & " Active SKUs"
+		displayFolder: 09. Dynamic Titles & Insights
+		lineageTag: 90e84335-a732-508e-ab53-122ccc266902
+
+	measure 'Title Customer Geography' = "CUSTOMER & GEOGRAPHICAL INTELLIGENCE  |  " & FORMAT([Total Customers], "#,##0") & " Customers"
+		displayFolder: 09. Dynamic Titles & Insights
+		lineageTag: a70e3998-3162-5e1b-96f3-b087607fe1eb
+
+	measure 'Title Treasury Cash' = "TREASURY & CASH REGISTER MANAGEMENT  |  Net Cash Flow: " & FORMAT([Net Cash Flow], "+#,##0;-#,##0")
+		displayFolder: 09. Dynamic Titles & Insights
+		lineageTag: 6fcac23e-4c7e-54cc-be74-046498960b1b
+
+	measure 'Title Financial Diagnostics' = "FINANCIAL PERFORMANCE & DIAGNOSTICS  |  Collection Rate: " & FORMAT([Collection Rate %], "0.0%")
+		displayFolder: 09. Dynamic Titles & Insights
+		lineageTag: 535aace2-cf81-5e88-9268-4e6176d1fed8
+
+	measure 'Title Transaction Explorer' = "TRANSACTION EXPLORER & DRILL-THROUGH AUDIT  |  " & FORMAT([Total Sales], "#,##0") & " Documents"
+		displayFolder: 09. Dynamic Titles & Insights
+		lineageTag: 34f2313a-cd4b-5273-a703-45e18c0ba4ae
+
+	measure 'Executive Cash Flow Insight' = "Invoiced Revenue: " & FORMAT([Total Revenue], "Standard") & "  |  Collected Payments: " & FORMAT([Total Payments], "Standard") & " (" & FORMAT([Collection Rate %], "0.0%") & ")  |  Treasury Net Cash Flow: " & IF([Net Cash Flow]>=0, "+", "") & FORMAT([Net Cash Flow], "Standard") & "  |  Catalog Margin (" & FORMAT([Cost Coverage %], "0.0%") & " cost coverage): " & FORMAT([Gross Margin %], "0.0%")
+		displayFolder: 09. Dynamic Titles & Insights
+		lineageTag: adc99ee6-c455-5f39-9de9-df18c38d1887
+
+	measure 'ML Best CV Score' = CALCULATE(SUM(ML_Forecast_Activity[PredRev]), ML_Forecast_Activity[Phase] = "Future")
+		formatString: #,##0
+		displayFolder: 10. ML Analytics
+		lineageTag: 97268a75-5ea1-558a-98c6-2fb742e69518
+
+	measure 'ML Best Test Score' = CALCULATE(SUM(ML_Forecast_Activity[PredRev]), ML_Forecast_Activity[SortOrder] = 8)
+		formatString: #,##0
+		displayFolder: 10. ML Analytics
+		lineageTag: 3ef8739f-4221-5c78-aab1-4126f252d5cc
+
+	measure 'ML SVM Gap' = 0.112
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 10. ML Analytics
+		lineageTag: fe571fc4-0c33-5b89-9247-e5fe8b209139
+
+	measure 'ML Naive Bayes Speed' = [Collection Rate %]
+		formatString: 0.0%
+		displayFolder: 10. ML Analytics
+		lineageTag: 7e1f8ba4-69ea-5560-bd20-1f1e9a7a8783
+
+	measure 'ML Live AUC' = [Gross Margin %]
+		formatString: 0.0%
+		displayFolder: 10. ML Analytics
+		lineageTag: e90553ae-4f94-5f08-b42b-d143d83de60e
+
+	measure 'ML KMeans Silhouette' = DIVIDE(CALCULATE(MAX(ML_Product_Clusters[RevSharePct]), ML_Product_Clusters[ClusterName] = "Locomotives & Best-Sellers"), 100)
+		formatString: 0.0%
+		displayFolder: 10. ML Analytics
+		lineageTag: bc517c75-30d6-5245-b083-7c8a7e9ac0ee
+
+	measure 'ML CAH ARI' = CALCULATE(MAX(ML_Product_Clusters[ProductCount]), ML_Product_Clusters[ClusterName] = "Locomotives & Best-Sellers")
+		formatString: #,##0
+		displayFolder: 10. ML Analytics
+		lineageTag: 22b2a47f-74e5-5e34-9476-9b0444059320
+
+	measure 'ML DBSCAN Outliers' = DIVIDE(CALCULATE(MAX(ML_Product_Clusters[RevSharePct]), ML_Product_Clusters[ClusterName] = "Soins & Dermo Premium"), 100)
+		formatString: 0.0%
+		displayFolder: 10. ML Analytics
+		lineageTag: 2428819d-f4a3-58ad-baca-08d02e2abfb9
+
+	measure 'ML ACP Kaiser Axes' = DIVIDE(CALCULATE([Total Revenue], Dim_Client[EstClientIdentifie] = FALSE()), [Total Revenue])
+		formatString: 0.0%
+		displayFolder: 10. ML Analytics
+		lineageTag: 1e2f7c04-f36e-525c-bd7a-0e6c8d502dfb
+
+	measure 'ML Apriori Rules Count' = [Total Revenue] - [Total Payments]
+		formatString: #,##0
+		displayFolder: 10. ML Analytics
+		lineageTag: 72ed3420-41d4-56d6-ac9b-699b3610b9c8
+
+	measure 'ML F1 Train' = AVERAGE(ML_Supervised_Models[F1_Train])
+		formatString: 0.000
+		displayFolder: 10. ML Analytics
+		lineageTag: 185e3172-e616-51ce-bb37-b46bc3960af9
+
+	measure 'ML F1 CV' = AVERAGE(ML_Supervised_Models[F1_CV])
+		formatString: 0.000
+		displayFolder: 10. ML Analytics
+		lineageTag: 1ccb2ec3-8696-50b2-b18b-f20112092873
+
+	measure 'ML F1 Test' = AVERAGE(ML_Supervised_Models[F1_Test])
+		formatString: 0.000
+		displayFolder: 10. ML Analytics
+		lineageTag: 610e2ad2-7210-5c6b-a484-825a97dd2aa6
+
+	measure 'ML Overfit Gap' = AVERAGE(ML_Supervised_Models[Ecart_Train_Test])
+		formatString: 0.000
+		displayFolder: 10. ML Analytics
+		lineageTag: 06e546af-5a06-5700-ac7a-6907e5df6de3
+
+	measure 'ML KMeans Inertia' = SUM(ML_KMeans_Elbow[Inertie])
+		formatString: #,##0.0
+		displayFolder: 10. ML Analytics
+		lineageTag: 1b7d2982-0041-5f8a-8dfa-c0881b439ba6
+
+	measure 'ML Cluster Avg HT' = AVERAGE(ML_KMeans_Clusters[AvgTotalHt])
+		formatString: #,##0.00
+		displayFolder: 10. ML Analytics
+		lineageTag: 89ce05f7-7203-5eb2-ba1a-6c1ac7abc7ae
+
+	measure 'ML Cluster Share %' = SUM(ML_KMeans_Clusters[PctDocs])
+		formatString: 0.0%
+		displayFolder: 10. ML Analytics
+		lineageTag: f56cb3f3-28bc-51cc-8b50-d1c97ed4a838
+
+	measure 'ML PCA Eigenvalue' = SUM(ML_PCA_Eigen[ValeurPropre])
+		formatString: 0.000
+		displayFolder: 10. ML Analytics
+		lineageTag: 1c9f1b50-625e-5f83-b430-8cbd93f3afb2
+
+	measure 'ML PCA Cum Var %' = MAX(ML_PCA_Eigen[VarianceCumulPct])
+		formatString: 0.0%
+		displayFolder: 10. ML Analytics
+		lineageTag: 5958ef16-2ec1-57f8-a9c9-cfc122e79f87
+
+	measure 'ML Metric Value' = AVERAGE(ML_Apriori_And_Live[MetricValue])
+		formatString: 0.000
+		displayFolder: 10. ML Analytics
+		lineageTag: 728deef1-1395-5f8d-a215-9a0319bbc7d6
+
+	measure 'ML Secondary Value' = AVERAGE(ML_Apriori_And_Live[SecondaryValue])
+		formatString: #,##0.0
+		displayFolder: 10. ML Analytics
+		lineageTag: 07bcf9d5-c74d-5d1c-9015-a7ddf8a5ebc2
+
+	measure 'Title ML Supervised' = "SALES FORECAST & PROFITABLE PRODUCTS  |  Supervised ML : Ridge (revenue) · Logistic Regression (profitability)"
+		displayFolder: 09. Dynamic Titles & Insights
+		lineageTag: d32866c5-0508-5ce3-854f-bc5a0f7f20b0
+
+	measure 'Title ML Clustering' = "SALES SEGMENTS, BRAND BASKETS & ANOMALIES  |  Unsupervised ML : K-Means · Apriori · DBSCAN"
+		displayFolder: 09. Dynamic Titles & Insights
+		lineageTag: 7c143d55-7714-536f-a2d9-b21ebc646c6b
+
+	measure 'Title Failure Study' = "COLLECTIONS RISK & CASH FORECAST  |  Supervised ML : Gradient Boosting (unpaid risk) · Seasonal rule (cash)"
+		displayFolder: 09. Dynamic Titles & Insights
+		lineageTag: 1082cb57-e4a0-5a1f-aa4d-f342a865a9b2
+
+	measure 'Failure Global Score' = 17.8 + 6.2 + 10.1 + 25 * [Failure Top10 Share]
+		formatString: 0.0
+		displayFolder: 10. ML Analytics
+		lineageTag: 275d631a-7bd4-52fd-b5b2-a096e41dfa7e
+
+	measure 'Failure Top10 Share' = VAR Ident = FILTER(ALLSELECTED(Dim_Client), Dim_Client[EstClientIdentifie] = TRUE()) VAR Top10 = TOPN(10, Ident, [Total Revenue], DESC) RETURN DIVIDE(CALCULATE([Total Revenue], Top10), CALCULATE([Total Revenue], Ident))
+		formatString: 0.0%
+		displayFolder: 10. ML Analytics
+		lineageTag: bd1b204b-9f76-563b-ac69-b3002ae2302c
+
+	measure 'Failure Collection Gap' = [Total Revenue] - [Total Payments]
+		formatString: #,##0
+		displayFolder: 10. ML Analytics
+		lineageTag: 27f338a5-e9ff-5e1a-938f-4c441fb2ee1d
+
+	measure 'Failure IForest Count' = 255
+		formatString: #,##0
+		displayFolder: 10. ML Analytics
+		lineageTag: 4a71b87e-451d-508b-bdfc-6667f74f28d8
+
+	measure 'Failure NegMargin Invoices' = 20
+		formatString: #,##0
+		displayFolder: 10. ML Analytics
+		lineageTag: 954e0b9f-4df9-5eb7-8095-eab5c62e37a8
+
+	measure 'Failure Metric1' = SUM(ML_Failure_Study[Metric1])
+		formatString: #,##0.0
+		displayFolder: 10. ML Analytics
+		lineageTag: 9eec999c-0f97-5e42-b6bc-a799f100f437
+
+	measure 'Failure Metric2' = SUM(ML_Failure_Study[Metric2])
+		formatString: #,##0
+		displayFolder: 10. ML Analytics
+		lineageTag: ffa932d3-b572-594b-853d-7b72e538c8c3
+
+	measure 'Failure Metric3 %' = AVERAGE(ML_Failure_Study[Metric3])
+		formatString: 0.0%
+		displayFolder: 10. ML Analytics
+		lineageTag: 8d65a74d-3bd6-5a89-a8b6-a840e3388d34
+
+	measure 'KPI Forecast Revenue NQ' = SUM(ML_Forecast_Family[Forecast_Next_Quarter])
+		formatString: #,##0
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: 9edf8809-e2a9-414b-9687-3c4856c79e62
+
+	measure 'KPI Family Forecast Error' = CALCULATE(SUM(ML_KPI[Value]), ML_KPI[Kpi] = "Family forecast error")
+		formatString: 0.0%
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: 41bdb2b4-4f89-47ed-8fb8-61bd1fd21676
+
+	measure 'KPI Priority Products' = CALCULATE(SUM(ML_KPI[Value]), ML_KPI[Kpi] = "Priority products")
+		formatString: #,##0
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: b99f4525-a283-4cf4-aea1-d0d377db0555
+
+	measure 'KPI Top Margin Precision' = CALCULATE(SUM(ML_KPI[Value]), ML_KPI[Kpi] = "Top margin precision")
+		formatString: 0.0%
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: 290a02d7-b51f-4d3d-b24c-b4da85fb6da3
+
+	measure 'KPI Top15 Forecast' = SUM(ML_Priority_Products[Forecast_Revenue_3M])
+		formatString: #,##0
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: 31608cd0-449d-4dc0-9be5-29f0d63261a6
+
+	measure 'KPI Segments' = CALCULATE(SUM(ML_KPI[Value]), ML_KPI[Kpi] = "Segments")
+		formatString: 0
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: 75f627df-4494-419b-9bb2-d93c3607c409
+
+	measure 'KPI Big Invoices Revenue Share' = CALCULATE(SUM(ML_Sales_Segments[Share_Revenue]), ML_Sales_Segments[SortOrder] = 1)
+		formatString: 0.0%
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: 521213a1-4104-4e11-ae0f-cbe7c8dd817b
+
+	measure 'KPI Big Invoices Doc Share' = CALCULATE(SUM(ML_Sales_Segments[Share_Documents]), ML_Sales_Segments[SortOrder] = 1)
+		formatString: 0.0%
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: 899f899e-bca7-4d44-b9b7-4a3d867eb28d
+
+	measure 'KPI Brand Rules' = CALCULATE(SUM(ML_KPI[Value]), ML_KPI[Kpi] = "Brand rules")
+		formatString: #,##0
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: 0ab5d437-ace2-46f1-a5d1-324cba4831ec
+
+	measure 'KPI Atypical Documents' = CALCULATE(SUM(ML_KPI[Value]), ML_KPI[Kpi] = "Atypical documents")
+		formatString: #,##0
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: ddb8c49c-8339-4439-9c6d-4817cc0df654
+
+	measure 'KPI Unpaid Amount' = SUM(ML_Receivables_Aging[Unpaid_Amount_TTC])
+		formatString: #,##0
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: e04aaa3c-30e5-4615-b9d4-1235780b533e
+
+	measure 'KPI Unpaid Over 90 Share' = DIVIDE(CALCULATE(SUM(ML_Receivables_Aging[Unpaid_Amount_TTC]), ML_Receivables_Aging[SortOrder] = 4), SUM(ML_Receivables_Aging[Unpaid_Amount_TTC]))
+		formatString: 0.0%
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: 61b4b625-4d5c-4d76-955c-63189e32c5a3
+
+	measure 'KPI Unpaid Recall' = CALCULATE(SUM(ML_KPI[Value]), ML_KPI[Kpi] = "Unpaid recall")
+		formatString: 0.0%
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: a85f0adc-09aa-4512-9dc5-7c320e999737
+
+	measure 'KPI Cash Next 7 Days' = SUM(ML_Cash_Next_7_Days[Forecast_Cash_In])
+		formatString: #,##0
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: 54dac923-6716-4fed-9d72-9fb918a24c90
+
+	measure 'KPI Weekly Cash Error' = CALCULATE(SUM(ML_KPI[Value]), ML_KPI[Kpi] = "Weekly cash error")
+		formatString: 0.0%
+		displayFolder: 11. ML Decision KPIs
+		lineageTag: d50146cb-66bc-4240-a8d2-7301c5d21928
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		lineageTag: 30f08dbf-91eb-54b1-a335-a84098136f57
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Placeholder = Int64.Type], {})
+				in
+				    Source
+
